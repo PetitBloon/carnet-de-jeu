@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1611">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Playbook Ultimate</title>
+<style>
+  :root{
+    --bg:#0d1611; --panel:#15211a; --panel2:#1d2c23; --line:#2a3b31;
+    --ink:#eef5f0; --mute:#93a89b; --acc:#facc15; --acc-ink:#1a1500;
+    --off:#1e3a8a; --def:#dc2626; --danger:#f87171;
+    --r:14px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);
+    font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  button,input,textarea,select{font:inherit;color:inherit}
+  input,textarea{font-size:16px} /* avoids iOS zoom */
+  button{touch-action:manipulation;border:0;background:none;cursor:pointer}
+
+  .layout{display:flex;height:100dvh}
+  #app{flex:1;display:flex;flex-direction:column;min-width:0;height:100dvh}
+
+  /* top bar */
+  .top{display:flex;align-items:center;gap:4px;padding:calc(6px + var(--safe-t)) 6px 6px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+  .icon-btn:active{background:var(--panel2)}
+  .icon-btn:disabled{opacity:.3}
+  .title{flex:1;min-width:0;display:flex;flex-direction:column}
+  #name{background:none;border:0;border-radius:8px;padding:2px 6px;font-weight:700;font-size:17px;width:100%;text-overflow:ellipsis}
+  #name:focus{outline:none;background:var(--panel2)}
+  #catLabel{font-size:12px;color:var(--mute);padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* field */
+  .stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:8px}
+  svg#field{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+  .piece,.handle{cursor:grab}
+  .badge{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;pointer-events:none}
+
+  /* note */
+  .note{padding:0 10px 6px}
+  #note{width:100%;resize:none;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 12px;min-height:42px;max-height:96px;line-height:1.35}
+  #note:focus{outline:none;border-color:var(--acc)}
+  #note::placeholder{color:var(--mute)}
+
+  /* timeline */
+  .timeline{display:flex;align-items:center;gap:6px;padding:4px 10px 8px}
+  .play{width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:22px;display:grid;place-items:center;flex:none;box-shadow:0 4px 14px rgba(250,204,21,.25)}
+  .play:active{transform:scale(.95)}
+  .nav{width:40px;height:44px;border-radius:12px;background:var(--panel);font-size:18px;flex:none}
+  .nav:disabled{opacity:.3}
+  .steps{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+  .steps::-webkit-scrollbar{display:none}
+  .chip{min-width:44px;height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-weight:700;flex:none}
+  .chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .chip.add{color:var(--acc);border-style:dashed;font-size:20px}
+
+  /* toolbar */
+  .toolbar{display:flex;justify-content:space-around;gap:2px;padding:6px 6px calc(6px + var(--safe-b));background:var(--panel);border-top:1px solid var(--line)}
+  .tool{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;font-size:11px;color:var(--mute)}
+  .tool:active{background:var(--panel2)}
+  .tool:disabled{opacity:.3}
+  .tool .ic{height:24px;display:grid;place-items:center}
+  .tool.danger{color:var(--danger)}
+  .tool.on{background:var(--acc);color:var(--acc-ink)}
+  .dot{width:20px;height:20px;border-radius:50%;border:2px solid #fff}
+  .disc{width:18px;height:18px;border-radius:50%;background:#facc15;box-shadow:inset 0 0 0 4px #facc15,inset 0 0 0 5px #a16207}
+  .cone{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid #f97316}
+
+  /* drawer (library) */
+  .drawer{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);background:var(--panel);z-index:30;transform:translateX(-102%);transition:transform .25s ease;display:flex;flex-direction:column;padding-top:var(--safe-t);border-right:1px solid var(--line)}
+  .drawer.open{transform:none}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 6px}
+  .drawer-head h2{margin:0;font-size:18px}
+  .pill{background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:999px;padding:9px 14px}
+  #search{margin:6px 12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+  #search:focus{outline:none;border-color:var(--acc)}
+  #library{flex:1;overflow:auto;padding:0 8px calc(12px + var(--safe-b))}
+  .cat{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:14px 8px 6px}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:12px;border-radius:12px;min-height:48px}
+  .item:active{background:var(--panel2)}
+  .item.active{background:var(--panel2);box-shadow:inset 3px 0 0 var(--acc)}
+  .item small{color:var(--mute);flex:none}
+
+  /* bottom sheets */
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+  .backdrop.show{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-radius:20px 20px 0 0;padding:8px 14px calc(16px + var(--safe-b));transform:translateY(105%);transition:transform .25s ease;max-height:85dvh;overflow:auto;max-width:560px;margin:0 auto}
+  .sheet.open{transform:none}
+  .grip{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+  .sheet h3{margin:4px 4px 10px;font-size:16px}
+  .sheet .label{font-size:12px;color:var(--mute);margin:14px 4px 6px;text-transform:uppercase;letter-spacing:.06em}
+  .list-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 12px;border-radius:12px;min-height:48px}
+  .list-btn:active{background:var(--panel2)}
+  .list-btn .e{width:24px;text-align:center;font-size:18px}
+  .list-btn.danger{color:var(--danger)}
+  .sheet input[type=text]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+  .seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;gap:3px}
+  .seg button{flex:1;padding:10px;border-radius:10px;font-weight:600;color:var(--mute)}
+  .seg button.on{background:var(--panel2);color:var(--ink)}
+  .seg.wrap{flex-wrap:wrap}
+  .seg.wrap button{flex:1 1 30%}
+  .switch{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;min-height:48px}
+  .switch input{width:44px;height:26px;appearance:none;-webkit-appearance:none;background:var(--line);border-radius:999px;position:relative;transition:background .2s;cursor:pointer}
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+  .switch input:checked{background:var(--acc)}
+  .switch input:checked::after{transform:translateX(18px)}
+
+  [hidden]{display:none!important}
+  .hint{color:var(--mute);font-size:12px;margin:6px 4px 0}
+  .tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:6px;background:var(--panel2);color:var(--acc);margin-right:6px}
+  #syncStatus{font-size:12px;color:var(--mute);padding:0 14px 4px}
+  #btnPublish{position:relative}
+  #btnPublish.dirty::after{content:"";position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+  .sheet input[type=password]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+  .list-btn:disabled{opacity:.35}
+
+  #toast{position:fixed;left:50%;bottom:calc(150px + var(--safe-b));transform:translateX(-50%) translateY(10px);background:#f8fafc;color:#0f172a;padding:10px 16px;border-radius:999px;font-weight:600;opacity:0;transition:all .2s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+
+  /* large screens: library always visible */
+  @media (min-width:1000px){
+    .drawer{position:static;transform:none;height:100dvh}
+    #btnMenu{display:none}
+    .backdrop.drawer-bd{display:none}
+    .timeline,.note,.toolbar{max-width:900px;width:100%;margin:0 auto}
+    .toolbar{border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <h2>Systèmes</h2>
+      <button class="pill" id="btnNew">+ Nouveau</button>
+    </div>
+    <input id="search" type="search" placeholder="Rechercher…">
+    <div id="syncStatus"></div>
+    <div id="library"></div>
+  </aside>
+
+  <div id="app">
+    <header class="top">
+      <button class="icon-btn" id="btnMenu" aria-label="Mes systèmes">☰</button>
+      <div class="title">
+        <input id="name" placeholder="Nom du système" aria-label="Nom du système">
+        <span id="catLabel"></span>
+      </div>
+      <button class="icon-btn" id="btnUndo" aria-label="Annuler">↶</button>
+      <button class="icon-btn" id="btnPublish" aria-label="Publier sur le site" title="Publier sur le site" hidden>⤴</button>
+      <button class="icon-btn" id="btnMore" aria-label="Plus d'options">⋯</button>
+    </header>
+
+    <div class="stage" id="stage">
+      <svg id="field" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="badge" id="badge"></div>
+      <div class="badge" id="dirBadge" style="left:auto;right:12px">Attaque ▲</div>
+    </div>
+
+    <div class="note"><textarea id="note" rows="1" placeholder="Consigne de l'étape (qui coupe, où va le disque…)"></textarea></div>
+
+    <div class="timeline">
+      <button class="nav" id="btnPrev" aria-label="Étape précédente">‹</button>
+      <button class="play" id="btnPlay" aria-label="Lecture">▶</button>
+      <button class="nav" id="btnNext" aria-label="Étape suivante">›</button>
+      <div class="steps" id="steps"></div>
+    </div>
+
+    <nav class="toolbar">
+      <button class="tool" id="addO"><span class="ic"><span class="dot" style="background:var(--off)"></span></span>Attaquant</button>
+      <button class="tool" id="addD"><span class="ic"><span class="dot" style="background:#fff;border-color:var(--def);border-width:3px"></span></span>Défenseur</button>
+      <button class="tool" id="addDisc"><span class="ic"><span class="disc"></span></span>Disque</button>
+      <button class="tool" id="addCone"><span class="ic"><span class="cone"></span></span>Plot</button>
+      <button class="tool" id="btnForm"><span class="ic" style="font-size:20px">⚑</span>Formation</button>
+      <button class="tool" id="btnMulti" aria-label="Sélection multiple"><span class="ic" style="font-size:20px">⧉</span>Multi</button>
+      <button class="tool danger" id="delSel" disabled><span class="ic" style="font-size:20px">✕</span><span id="delSelLabel">Retirer</span></button>
+    </nav>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+
+<section class="sheet" id="sheetForm">
+  <div class="grip"></div>
+  <h3>Placer en formation <small style="color:var(--mute);font-weight:400">(étape en cours)</small></h3>
+  <div class="label">Attaque</div>
+  <button class="list-btn" data-f="vert"><span class="e">⋮</span>Vertical stack</button>
+  <button class="list-btn" data-f="ho"><span class="e">⋯</span>Horizontal stack</button>
+  <button class="list-btn" data-f="side"><span class="e">⫶</span>Side stack</button>
+  <div class="label">Défense</div>
+  <button class="list-btn" data-f="man"><span class="e">👥</span>Homme à homme <small style="color:var(--mute)">· défense côté ouvert</small></button>
+  <button class="list-btn" data-f="zone"><span class="e">🛡️</span>Zone 3-3-1</button>
+  <div class="label">Sélectionner pour déplacer</div>
+  <button class="list-btn" data-team="o"><span class="e">●</span>Toute l'attaque</button>
+  <button class="list-btn" data-team="d"><span class="e">○</span>Toute la défense</button>
+</section>
+
+<section class="sheet" id="sheetMore">
+  <div class="grip"></div>
+  <div class="label" style="margin-top:4px">Publication</div>
+  <div class="hint" id="pubStatus" style="margin:0 4px 4px"></div>
+  <button class="list-btn" id="btnPubOne"><span class="e">⤴</span>Publier ce système</button>
+  <button class="list-btn" id="btnPubAll"><span class="e">⇪</span><span id="pubAllLabel">Publier toutes les modifications</span></button>
+  <button class="list-btn" id="btnRevert"><span class="e">↺</span>Revenir à la version publiée</button>
+  <button class="list-btn" id="btnPubSettings"><span class="e">⚙</span>Paramètres de publication</button>
+  <div class="label">Catégorie</div>
+  <div class="seg" id="category">
+    <button data-v="Attaque">Attaque</button><button data-v="Défense">Défense</button>
+  </div>
+  <div class="label">Lecture</div>
+  <div class="seg" id="speed">
+    <button data-v="0.5">0,5×</button><button data-v="1" class="on">1×</button><button data-v="2">2×</button>
+  </div>
+  <label class="switch">Lecture en boucle <input type="checkbox" id="loop"></label>
+  <div class="label" id="forceLabel">Force de la défense</div>
+  <div class="seg wrap" id="force">
+    <button data-v="fh">Coup droit</button><button data-v="bh">Revers</button><button data-v="line">Ligne</button>
+    <button data-v="middle">Milieu</button><button data-v="none">Aucune</button>
+  </div>
+  <div class="hint" style="color:var(--mute);font-size:12px;margin:6px 4px 0">Le marqueur ferme le côté fermé (break), les défenseurs se placent côté ouvert (open). Touchez « ouvert » ou « fermé » sur le terrain pour inverser.</div>
+  <label class="switch">Afficher la force sur le terrain <input type="checkbox" id="showForce" checked></label>
+  <label class="switch">Trajectoire du disque <input type="checkbox" id="showDisc" checked></label>
+  <label class="switch">Courses des joueurs <input type="checkbox" id="showTrails" checked></label>
+  <div class="label">Partager</div>
+  <button class="list-btn" id="btnShare"><span class="e">🔗</span>Copier le lien du système</button>
+  <button class="list-btn" id="btnPng"><span class="e">🖼️</span>Image de l'étape (PNG)</button>
+  <button class="list-btn" id="btnExport"><span class="e">⬇️</span>Exporter tout le playbook</button>
+  <button class="list-btn" id="btnImport"><span class="e">⬆️</span>Importer un fichier</button>
+  <div class="label">Modifier</div>
+  <button class="list-btn" id="btnDup"><span class="e">⧉</span>Dupliquer le système</button>
+  <button class="list-btn danger" id="delStep"><span class="e">−</span>Supprimer l'étape en cours</button>
+  <button class="list-btn danger" id="btnDel"><span class="e">🗑</span>Supprimer le système</button>
+  <input type="file" id="fileImport" accept=".json,application/json" hidden>
+</section>
+
+<section class="sheet" id="sheetPub">
+  <div class="grip"></div>
+  <h3>Publication sur le site</h3>
+  <div class="hint">Réservé aux éditeurs. Chaque publication enregistre le système dans le dépôt GitHub du site ; l'équipe le voit au bout d'une à deux minutes.</div>
+  <div class="label">Dépôt GitHub (compte/nom)</div>
+  <input type="text" id="ghRepo" placeholder="moncompte/playbook-ultimate" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div class="label">Branche</div>
+  <input type="text" id="ghBranch" placeholder="main" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div class="label">Jeton d'accès</div>
+  <input type="password" id="ghToken" placeholder="github_pat_…" autocomplete="off">
+  <div class="hint">Jeton « fine-grained » limité à ce dépôt, avec la permission <b>Contents : Read and write</b>. Il est gardé uniquement dans ce navigateur.</div>
+  <button class="pill" id="ghSave" style="width:100%;margin-top:14px">Vérifier et enregistrer</button>
+  <button class="list-btn danger" id="ghForget" style="margin-top:6px"><span class="e">✕</span>Oublier le jeton sur cet appareil</button>
+</section>
+
+<div id="toast"></div>
+
+<script>
+const STORE = 'ultiPlaybook.v1';
+const W = 100, H = 37, EZ = 18, PAD = 3;
+const $ = id => document.getElementById(id);
+const svg = $('field');
+const uid = () => Math.random().toString(36).slice(2, 9);
+const clone = o => JSON.parse(JSON.stringify(o));
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* ---------- data ---------- */
+function makePlay(name, category) {
+  const pieces = [];
+  for (let i = 1; i <= 7; i++) pieces.push({ id: 'o' + i, type: 'o', label: String(i) });
+  pieces.push({ id: 'disc', type: 'disc' });
+  const p = { id: uid(), name, category, force: 'fh', pieces, steps: [{ note: '', pos: {} }] };
+  FORMATIONS.vert(p, 0);
+  return p;
+}
+
+function samplePlay() {
+  const pieces = [];
+  for (let i = 1; i <= 7; i++) pieces.push({ id: 'o' + i, type: 'o', label: String(i) });
+  for (let i = 1; i <= 7; i++) pieces.push({ id: 'd' + i, type: 'd', label: String(i) });
+  pieces.push({ id: 'disc', type: 'disc' });
+  const stack = [[40,18.5],[44,18.5],[48,18.5],[52,18.5],[56,18.5],[60,18.5]];
+  const off = [
+    [[28,18.5], ...stack],
+    [[28,18.5],[35,8],[44,18.5],[48,18.5],[52,18.5],[56,18.5],[60,18.5]],
+    [[31,15],[37,7],[44,18.5],[48,18.5],[52,18.5],[56,18.5],[70,12]],
+    [[33,13],[39,8],[45,17],[49,18.5],[52,18.5],[56,18.5],[85,8]],
+  ];
+  const holder = [0, 0, 1, 6];
+  const notes = [
+    'Mise en place : vertical stack, force coup droit. Le marqueur ferme le revers, les défenseurs couvrent l\'ouvert. Le handler 1 a le disque.',
+    'Le 2 (tête de pile) coupe en under côté open.',
+    'Passe au 2. Le 7 (fond de pile) attaque la profondeur.',
+    'Long (huck) vers le 7 en zone d\'en-but.',
+  ];
+  let lastDisc = null;
+  const steps = off.map((o, s) => {
+    const pos = {};
+    // force coup droit: mark on the break side (left), defenders deny the open side (right)
+    o.forEach(([x, y], i) => {
+      pos['o' + (i + 1)] = [x, y];
+      pos['d' + (i + 1)] = i === holder[s] ? [x + 2, y - 2.6] : [x + 0.6, y + 3.1];
+    });
+    const h = o[holder[s]];
+    // the first thrower holds it on the open side; each catch keeps it on the side it arrives from
+    if (s === 0) pos.disc = [h[0] + 0.6, h[1] + 2.4];
+    else if (holder[s] !== holder[s - 1]) pos.disc = catchSpot(h, lastDisc, 1);
+    else pos.disc = lastDisc;   // same thrower, standing still
+    lastDisc = pos.disc;
+    return { note: notes[s], pos };
+  });
+  steps[3].bend = -7;   // the huck curves (outside-in)
+  return { id: uid(), name: 'Vertical stack — under puis huck', category: 'Attaque', force: 'fh', pieces, steps };
+}
+
+/* Where a caught disc sits: on the receiver's edge, facing where it came from.
+   (A function declaration so the sample play, built earlier in the script, can use it.) */
+function catchSpot(r, from, sg) {
+  const dx = from[0] - r[0], dy = from[1] - r[1], len = Math.hypot(dx, dy);
+  if (len < 1) return [r[0] + 0.6, r[1] + 2.4 * sg];   // nowhere to face: hold it on the open side
+  return [+(r[0] + dx / len * 1.4).toFixed(2), +(r[1] + dy / len * 1.4).toFixed(2)];
+}
+
+/* ---------- categories & publication state ----------
+   p.pub = { path, updated, hash }: where the play lives in the repo, when it was published
+   and a hash of the published content. No pub = draft; hash differs = unpublished changes. */
+const CATS = ['Attaque', 'Défense'];
+const normCat = c => /d[ée]f/i.test(c || '') ? 'Défense' : 'Attaque';
+function hashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+const hashPlay = p => hashStr(JSON.stringify([p.name, p.category, p.force || 'fh', p.pieces, p.steps]));
+const publicPlay = p => { const d = clone(p); delete d.pub; delete d.sample; return d; };
+const isDirty = p => !p.pub || p.pub.hash !== hashPlay(p);
+const stateOf = p => !p.pub ? 'draft' : isDirty(p) ? 'modified' : 'published';
+
+function loadLib() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+  if (!d || !Array.isArray(d.plays) || !d.plays.length) {
+    const s = samplePlay(); s.sample = hashPlay(s);   // dropped once the site has plays, unless edited
+    d = { plays: [s] };
+  }
+  d.plays.forEach(p => { p.category = normCat(p.category); });
+  return d;
+}
+let lib = loadLib();
+let saveWarned = false;
+const save = () => {
+  try { localStorage.setItem(STORE, JSON.stringify(lib)); }
+  catch (e) { if (!saveWarned) { saveWarned = true; toast('Sauvegarde locale indisponible : exportez votre playbook'); } }
+};
+
+let play = lib.plays[0];
+let stepIdx = 0, sel = new Set(), playing = false, undo = [];
+let multiMode = false, lasso = null;   // lasso: [[x1, y1], [x2, y2]] while drawing a selection box
+let speed = 1, portrait = false;
+
+function pushUndo() { undo.push(JSON.stringify(play)); if (undo.length > 60) undo.shift(); }
+function mutate(fn) { pushUndo(); fn(); save(); renderAll(); }
+function doUndo() {
+  if (!undo.length) return;
+  const pub = play.pub;   // publishing is not undone
+  Object.assign(play, JSON.parse(undo.pop()));
+  if (pub) play.pub = pub; else delete play.pub;
+  stepIdx = Math.min(stepIdx, play.steps.length - 1);
+  sel = new Set(); save(); renderAll();
+}
+
+/* position of a piece at a step (falls back to earlier, then later steps) */
+function posAt(s, id) {
+  for (let i = s; i >= 0; i--) { const p = play.steps[i].pos[id]; if (p) return p; }
+  for (let i = s + 1; i < play.steps.length; i++) { const p = play.steps[i].pos[id]; if (p) return p; }
+  return [W / 2, H / 2];
+}
+
+/* ---------- formations ---------- */
+function ensurePieces(p, type, n) {
+  const have = p.pieces.filter(x => x.type === type).length;
+  for (let i = have + 1; i <= n; i++) p.pieces.push({ id: type + uid(), type, label: String(i) });
+  return p.pieces.filter(x => x.type === type);
+}
+function place(p, s, list, coords) { list.forEach((pc, i) => { if (coords[i]) p.steps[s].pos[pc.id] = coords[i]; }); }
+function stickDisc(p, s, holderId) {
+  const disc = p.pieces.find(x => x.type === 'disc');
+  const h = p.steps[s].pos[holderId];
+  if (disc && h) p.steps[s].pos[disc.id] = discSpot(h, openSignAt(p, s, h[1]));
+}
+/* ---- force ----
+   Set for the play (p.force) and optionally changed from a given step on (step.force).
+   Open side, seen by attackers going up the field (toward x = W), +1 = right (+y), -1 = left:
+   coup droit (right-handed) → right; revers → left; ligne → toward the thrower's nearest sideline;
+   milieu → toward the middle; aucune → no force. */
+const FORCES = { fh: 'Coup droit', bh: 'Revers', line: 'Ligne', middle: 'Milieu', none: 'Aucune' };
+function forceAt(p, s) {
+  for (let i = s; i >= 1; i--) if (p.steps[i] && p.steps[i].force) return p.steps[i].force;
+  return p.force || 'fh';
+}
+function openSideOf(force, ty) {
+  if (force === 'fh') return 1;
+  if (force === 'bh') return -1;
+  if (force === 'line') return ty < H / 2 ? -1 : 1;
+  if (force === 'middle') return ty < H / 2 ? 1 : -1;
+  return 0;
+}
+/* open side at step s for placing players (never 0); ty = thrower's lateral position if known */
+function openSignAt(p, s, ty) {
+  if (ty === undefined) { const h = discHolder(p, s); ty = h ? posAt(s, h)[1] : H / 2; }
+  return openSideOf(forceAt(p, s), ty) || 1;
+}
+/* set the force from step s on (step 0 = the whole play) */
+function setForceFrom(p, s, v) {
+  if (s === 0) { p.force = v; delete p.steps[0].force; return; }
+  if (forceAt(p, s - 1) === v) delete p.steps[s].force; else p.steps[s].force = v;
+}
+const markerSpot = ([x, y], sg) => [x + 2, y - 2.6 * sg];     // just upfield, on the break side
+const denySpot   = ([x, y], sg) => [x + 0.6, y + 3.1 * sg];   // beside the attacker, on the open side
+const discSpot   = ([x, y], sg) => [x + 0.6, y + 2.4 * sg];   // held clear of the thrower, easy to grab
+/* the attacker holding the disc at step s (nearest one within 3 m), or null */
+function discHolder(p, s) {
+  const disc = p.pieces.find(x => x.type === 'disc');
+  if (!disc) return null;
+  const dp = posAt(s, disc.id);
+  let best = null, bd = 3;
+  for (const o of p.pieces.filter(x => x.type === 'o')) {
+    const op = posAt(s, o.id), dd = Math.hypot(op[0] - dp[0], op[1] - dp[1]);
+    if (dd < bd) { bd = dd; best = o.id; }
+  }
+  return best;
+}
+const offense = coords => (p, s) => { const o = ensurePieces(p, 'o', 7); place(p, s, o, coords); stickDisc(p, s, o[0].id); };
+const FORMATIONS = {
+  vert: offense([[28,18.5],[38,18.5],[42,18.5],[46,18.5],[50,18.5],[54,18.5],[58,18.5]]),
+  ho:   offense([[28,18.5],[26,8],[26,29],[42,4],[42,13.5],[42,23.5],[42,33]]),
+  side: offense([[28,18.5],[38,33],[42,33],[46,33],[50,33],[54,33],[58,33]]),
+  /* Man-to-man with a force: the marker shuts the break side of the thrower,
+     every other defender stands on the open side of their attacker to deny open-side passes. */
+  man(p, s) {
+    const o = p.pieces.filter(x => x.type === 'o');
+    const d = ensurePieces(p, 'd', Math.max(7, o.length));
+    const sg = openSignAt(p, s), holder = discHolder(p, s);
+    d.forEach((pc, i) => {
+      const t = o[i] ? posAt(s, o[i].id) : [60, 4 + i * 4];
+      p.steps[s].pos[pc.id] = o[i] && o[i].id === holder ? markerSpot(t, sg) : denySpot(t, sg);
+    });
+    // the disc is left where it is: moving it here would bend the flight of a catch
+  },
+  zone(p, s) {
+    const d = ensurePieces(p, 'd', 7);
+    const disc = p.pieces.find(x => x.type === 'disc');
+    const [x, y] = disc ? posAt(s, disc.id) : [28, 18.5];
+    place(p, s, d, [[x+2.5,y],[x+4,y-6],[x+4,y+6],[x+12,18.5],[x+12,7],[x+12,30],[x+27,18.5]]);
+  },
+};
+
+/* ---------- rendering ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/* The field is always shown in portrait, attacking upward.
+   Set FORCE_PORTRAIT to false to pick whichever orientation shows the field biggest. */
+const FORCE_PORTRAIT = true;
+function layoutField() {
+  const st = $('stage'), w = st.clientWidth - 16, h = st.clientHeight - 16;
+  const fw = W + 2 * PAD, fh = H + 2 * PAD;
+  portrait = FORCE_PORTRAIT || Math.min(w / fh, h / fw) > Math.min(w / fw, h / fh);
+  svg.setAttribute('viewBox', portrait ? `${-PAD} ${-PAD} ${fh} ${fw}` : `${-PAD} ${-PAD} ${fw} ${fh}`);
+}
+const worldTransform = () => portrait ? `matrix(0 -1 1 0 0 ${W})` : '';
+const upright = () => portrait ? 'rotate(90)' : '';
+
+/* ---------- colours: "Feutre marine" on a white field ---------- */
+const T = {
+  field: '#ffffff', stripe: '#f8fafc', endzone: '#eef2f7', line: '#94a3b8', label: '#94a3b8',
+  off:  { fill: '#1e3a8a', stroke: '#ffffff', text: '#ffffff', trail: '#4f6bbf', width: .25 },
+  def:  { fill: '#ffffff', stroke: '#dc2626', text: '#dc2626', trail: '#f08a8a', width: .4 },   // hollow red
+  disc: { fill: '#facc15', stroke: '#713f12', ring: '#a16207' },
+  pass: '#b45309',        // dark amber: ties the flight to the yellow disc and reads well on white
+  cone: '#f97316', coneStroke: '#9a3412',
+  select: '#111827', shadow: .22,
+  force: { tint: '#dc2626', alpha: .05, open: '#1e3a8a', closed: '#dc2626' },
+};
+
+/* Force: the break half (from the thrower's line to the break-side sideline) is lightly tinted,
+   with small "ouvert" / "fermé" labels fixed above the bottom end zone. Tapping a label flips the force. */
+let forceLabels = [];
+function drawForce(g, positions, s) {
+  forceLabels = [];
+  if (!$('showForce').checked) return;
+  const force = forceAt(play, s), disc = discPiece();
+  if (force === 'none' || !disc) return;
+  const dp = positions[disc.id];
+  let tp = dp, bd = 3;   // thrower in this frame: the attacker nearest the disc
+  for (const o of play.pieces) if (o.type === 'o') {
+    const q = positions[o.id], d = Math.hypot(q[0] - dp[0], q[1] - dp[1]);
+    if (d < bd) { bd = d; tp = q; }
+  }
+  const ty = tp[1], sg = openSideOf(force, ty), split = clamp(ty, 0, H);
+  const y0 = sg > 0 ? 0 : split, y1 = sg > 0 ? split : H;
+  el('rect', { x: 0, y: y0, width: W, height: y1 - y0, fill: T.force.tint, 'fill-opacity': T.force.alpha }, g);
+  el('line', { x1: 0, y1: split, x2: W, y2: split, stroke: T.force.tint, 'stroke-opacity': .22, 'stroke-width': .15, 'stroke-dasharray': '.8 .8' }, g);
+  // labels stay put just above the bottom end zone, away from the play, each centred in its half
+  const lx = EZ + 1.8;
+  const label = (side, text, color) => {   // side: +1 right of the split line, -1 left
+    const mid = side > 0 ? (split + H) / 2 : split / 2;
+    const y = clamp(mid, 3.6, H - 3.6);   // keep the whole word inside the field
+    const t = el('g', { transform: `translate(${lx} ${y})` }, g);
+    el('text', { transform: upright(), 'font-size': 1.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: color, opacity: .7, 'font-weight': 700, 'letter-spacing': .08 }, t).textContent = text;
+    forceLabels.push([lx, y]);
+  };
+  label(sg, sg > 0 ? 'ouvert ›' : '‹ ouvert', T.force.open);
+  label(-sg, 'fermé', T.force.closed);
+}
+
+function drawField(g) {
+  el('rect', { x: -PAD, y: -PAD, width: W + 2 * PAD, height: H + 2 * PAD, rx: 2, fill: T.field }, g);
+  for (let i = 0; i < 10; i++) el('rect', { x: i * 10, y: 0, width: 5, height: H, fill: T.stripe }, g);
+  el('rect', { x: 0, y: 0, width: EZ, height: H, fill: T.endzone }, g);
+  el('rect', { x: W - EZ, y: 0, width: EZ, height: H, fill: T.endzone }, g);
+  const line = { stroke: T.line, 'stroke-width': .3, fill: 'none' };
+  el('rect', { x: 0, y: 0, width: W, height: H, ...line }, g);
+  el('line', { x1: EZ, y1: 0, x2: EZ, y2: H, ...line }, g);
+  el('line', { x1: W - EZ, y1: 0, x2: W - EZ, y2: H, ...line }, g);
+  for (const bx of [EZ + 18, W - EZ - 18]) {
+    el('line', { x1: bx - .7, y1: H/2 - .7, x2: bx + .7, y2: H/2 + .7, ...line }, g);
+    el('line', { x1: bx - .7, y1: H/2 + .7, x2: bx + .7, y2: H/2 - .7, ...line }, g);
+  }
+  const lbl = { fill: T.label, opacity: .7, 'font-size': 3, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 800, 'letter-spacing': .4 };
+  const r1 = portrait ? 90 : -90, r2 = 90;
+  el('text', { x: EZ / 2, y: H / 2, ...lbl, transform: `rotate(${r1} ${EZ/2} ${H/2})` }, g).textContent = 'EN-BUT';
+  el('text', { x: W - EZ / 2, y: H / 2, ...lbl, transform: `rotate(${r2} ${W-EZ/2} ${H/2})` }, g).textContent = 'EN-BUT';
+}
+
+function defs() {
+  const d = el('defs', {}, svg);
+  for (const [id, color] of [['arO', T.off.trail], ['arD', T.def.trail], ['arDisc', T.pass]]) {
+    const m = el('marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 3.5, markerHeight: 3.5, orient: 'auto-start-reverse' }, d);
+    el('path', { d: 'M0,0 L10,5 L0,10 z', fill: color }, m);
+  }
+  const f = el('filter', { id: 'sh', x: '-50%', y: '-50%', width: '200%', height: '200%' }, d);
+  el('feDropShadow', { dx: 0, dy: .25, stdDeviation: .3, 'flood-opacity': T.shadow }, f);
+}
+
+function drawPiece(g, pc, [x, y], ghost) {
+  const grp = el('g', { class: ghost ? '' : 'piece', 'data-id': pc.id, transform: `translate(${x} ${y})`, opacity: ghost ? .3 : 1 }, g);
+  const isSel = !ghost && sel.has(pc.id);
+  // generous touch target, smaller for the disc so the thrower under it stays easy to grab
+  if (!ghost) el('circle', { r: pc.type === 'disc' ? 1.2 : 2.4, fill: '#000', 'fill-opacity': 0 }, grp);
+  if (isSel) el('circle', { r: pc.type === 'disc' ? 1.5 : 2.3, fill: 'none', stroke: T.select, 'stroke-width': .3, 'stroke-dasharray': '.6 .4' }, grp);
+  if (pc.type === 'o' || pc.type === 'd') {
+    const c = pc.type === 'o' ? T.off : T.def;
+    el('circle', { r: 1.6, fill: c.fill, stroke: c.stroke, 'stroke-width': c.width, filter: ghost ? '' : 'url(#sh)' }, grp);
+    if (!ghost) el('text', { 'font-size': 1.75, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: c.text, 'font-weight': 800, 'pointer-events': 'none', transform: upright() }, grp).textContent = pc.label;
+  } else if (pc.type === 'disc') {
+    el('circle', { r: 1.05, fill: T.disc.fill, stroke: T.disc.stroke, 'stroke-width': .2, filter: 'url(#sh)' }, grp);
+    el('circle', { r: .6, fill: 'none', stroke: T.disc.ring, 'stroke-width': .12 }, grp);
+  } else if (pc.type === 'cone') {
+    el('polygon', { points: '0,-1.1 1,.75 -1,.75', fill: T.cone, stroke: T.coneStroke, 'stroke-width': .12, transform: upright() }, grp);
+  }
+  return grp;
+}
+
+/* ---- disc flight: a quadratic curve bent sideways by step.bend (metres) ---- */
+const discPiece = () => play.pieces.find(p => p.type === 'disc');
+const bendAt = k => (play.steps[k] && play.steps[k].bend) || 0;   // bend of the pass that ends at step k
+function chord(a, b) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  return { len, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n: [-(b[1] - a[1]) / len, (b[0] - a[0]) / len] };
+}
+function curveCtrl(a, b, bend) { const { mid, n } = chord(a, b); return [mid[0] + n[0] * bend, mid[1] + n[1] * bend]; }
+const qb = (a, c, b, t) => [0, 1].map(i => (1 - t) ** 2 * a[i] + 2 * (1 - t) * t * c[i] + t * t * b[i]);
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+/* The bend handle of the pass ending at the current step: only while the disc alone is selected
+   and the pass is long enough to bend. Returns { seg, m } (m = handle position) or null. */
+function handlePoint() {
+  const d = discPiece();
+  if (playing || !d || stepIdx < 1 || sel.size !== 1 || !sel.has(d.id) || !$('showDisc').checked) return null;
+  const a = posAt(stepIdx - 1, d.id), b = posAt(stepIdx, d.id);
+  if (chord(a, b).len < 5) return null;
+  return { seg: stepIdx, m: qb(a, curveCtrl(a, b, bendAt(stepIdx)), b, .5) };
+}
+
+/* seg = index of the pass to highlight (the one ending at that step) */
+function drawDiscRoute(g, seg) {
+  const d = discPiece();
+  if (!d || play.steps.length < 2 || !$('showDisc').checked) return;
+  const last = play.steps.length - 1;
+  for (let k = 1; k <= last; k++) {
+    const a = posAt(k - 1, d.id), b = posAt(k, d.id);
+    const { len } = chord(a, b);
+    if (len < 0.4) continue;
+    const c = curveCtrl(a, b, bendAt(k));
+    if (k !== seg) {
+      el('path', { d: `M${a} Q${c} ${b}`, fill: 'none', stroke: T.pass, 'stroke-width': .22, opacity: .3, 'stroke-dasharray': '.6 .6' }, g);
+      el('circle', { cx: b[0], cy: b[1], r: .35, fill: T.pass, opacity: .45 }, g);
+      continue;
+    }
+    // current pass: bright, with arrow (curve cut short so the arrow tip stays visible)
+    const te = Math.max(0, 1 - 1.4 / len), c2 = lerp(a, c, te), e = qb(a, c, b, te);
+    el('path', { d: `M${a} Q${c2} ${e}`, fill: 'none', stroke: T.pass, 'stroke-width': .42, 'stroke-linecap': 'round', 'stroke-dasharray': '1 .55', 'marker-end': 'url(#arDisc)' }, g);
+    if (!playing) el('circle', { cx: a[0], cy: a[1], r: .9, fill: T.disc.fill, opacity: .4 }, g);   // where the disc comes from
+    const hp = handlePoint();
+    if (hp && hp.seg === k) {   // the bend handle shows only while the disc is selected
+      const h = el('g', { class: 'handle', transform: `translate(${hp.m})` }, g);
+      el('rect', { x: -.7, y: -.7, width: 1.4, height: 1.4, rx: .2, fill: T.disc.fill, stroke: T.disc.stroke, 'stroke-width': .18, transform: 'rotate(45)' }, h);
+    }
+  }
+}
+
+const ORDER = { cone: 0, d: 1, o: 2, disc: 3 };
+function renderField(positions, s, seg = s) {
+  svg.innerHTML = '';
+  defs();
+  const world = el('g', { id: 'world', transform: worldTransform() }, svg);
+  drawField(el('g', {}, world));
+  drawForce(el('g', {}, world), positions, s);
+  const trails = el('g', {}, world), route = el('g', {}, world), pieces = el('g', {}, world);
+  const sorted = [...play.pieces].sort((a, b) => ORDER[a.type] - ORDER[b.type]);
+
+  if (!playing && s > 0 && $('showTrails').checked) {
+    for (const pc of sorted) {
+      if (pc.type === 'disc') continue;
+      const a = posAt(s - 1, pc.id), b = positions[pc.id];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (len < 0.4) continue;
+      const color = pc.type === 'd' ? T.def.trail : T.off.trail;
+      const ex = b[0] - (b[0] - a[0]) * 2 / len, ey = b[1] - (b[1] - a[1]) * 2 / len;
+      el('line', { x1: a[0], y1: a[1], x2: ex, y2: ey, stroke: color, 'stroke-width': .28, 'stroke-linecap': 'round', 'stroke-dasharray': '1.3 .7', 'marker-end': `url(#${pc.type === 'd' ? 'arD' : 'arO'})` }, trails);
+      drawPiece(trails, pc, a, true);
+    }
+  }
+  drawDiscRoute(route, seg);
+  for (const pc of sorted) drawPiece(pieces, pc, positions[pc.id], false);
+  route.querySelectorAll('.handle').forEach(h => pieces.appendChild(h));   // handle above the players
+  if (lasso) {
+    const [[x1, y1], [x2, y2]] = lasso;
+    el('rect', { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1),
+      fill: T.off.fill, 'fill-opacity': .08, stroke: T.off.fill, 'stroke-width': .2, 'stroke-dasharray': '.8 .5', 'pointer-events': 'none' }, world);
+  }
+  setBadge(s);
+}
+
+const currentPositions = s => Object.fromEntries(play.pieces.map(pc => [pc.id, posAt(s, pc.id)]));
+
+function renderSteps() {
+  const box = $('steps'); box.innerHTML = '';
+  play.steps.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (i === stepIdx ? ' active' : '');
+    b.textContent = i + 1;
+    b.onclick = () => { stop(); stepIdx = i; renderAll(); };
+    box.appendChild(b);
+  });
+  const add = document.createElement('button');
+  add.className = 'chip add'; add.textContent = '+'; add.setAttribute('aria-label', 'Ajouter une étape');
+  add.onclick = addStep;
+  box.appendChild(add);
+  const act = box.children[stepIdx];
+  if (act) act.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $('btnPrev').disabled = stepIdx === 0;
+  $('btnNext').disabled = stepIdx === play.steps.length - 1;
+  $('delStep').disabled = play.steps.length < 2;
+}
+
+function renderLibrary() {
+  const q = $('search').value.trim().toLowerCase();
+  const box = $('library'); box.innerHTML = '';
+  const groups = {};
+  for (const p of lib.plays) {
+    if (q && !(p.name + ' ' + (p.category || '')).toLowerCase().includes(q)) continue;
+    (groups[p.category || 'Sans catégorie'] ||= []).push(p);
+  }
+  const rank = c => (CATS.indexOf(c) + 1) || 99;
+  for (const cat of Object.keys(groups).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))) {
+    const h = document.createElement('div'); h.className = 'cat'; h.textContent = cat; box.appendChild(h);
+    for (const p of groups[cat].sort((a, b) => a.name.localeCompare(b.name))) {
+      const it = document.createElement('button');
+      it.className = 'item' + (p === play ? ' active' : '');
+      it.innerHTML = '<span></span><small></small>';
+      it.firstChild.textContent = p.name || '(sans nom)';
+      it.lastChild.textContent = p.steps.length + ' ét.';
+      const st = stateOf(p);
+      if (st !== 'published') {
+        const t = document.createElement('span'); t.className = 'tag';
+        t.textContent = st === 'draft' ? 'brouillon' : 'modifié';
+        it.lastChild.prepend(t);
+      }
+      it.onclick = () => { selectPlay(p); closeAll(); };
+      box.appendChild(it);
+    }
+  }
+}
+
+function autosize() { const n = $('note'); n.style.height = 'auto'; n.style.height = Math.min(n.scrollHeight + 2, 96) + 'px'; }
+
+function renderAll() {
+  if (document.activeElement !== $('name')) $('name').value = play.name;
+  document.querySelectorAll('#category button').forEach(b => b.classList.toggle('on', b.dataset.v === play.category));
+  if (document.activeElement !== $('note')) { $('note').value = play.steps[stepIdx].note || ''; autosize(); }
+  renderPubState();
+  const force = forceAt(play, stepIdx), holder = discHolder(play, stepIdx);
+  const sg = openSideOf(force, holder ? posAt(stepIdx, holder)[1] : H / 2);
+  $('dirBadge').textContent = sg > 0 ? 'Attaque ▲ · Ouvert ▶' : sg < 0 ? '◀ Ouvert · Attaque ▲' : 'Attaque ▲';
+  $('forceLabel').textContent = stepIdx ? `Force à partir de l'étape ${stepIdx + 1}` : 'Force de la défense';
+  document.querySelectorAll('#force button').forEach(b => b.classList.toggle('on', b.dataset.v === force));
+  $('delSel').disabled = !sel.size;
+  $('delSelLabel').textContent = sel.size > 1 ? `Retirer (${sel.size})` : 'Retirer';
+  $('btnMulti').classList.toggle('on', multiMode);
+  $('btnUndo').disabled = !undo.length;
+  $('addDisc').disabled = play.pieces.some(p => p.type === 'disc');
+  renderSteps();
+  renderLibrary();
+  renderField(currentPositions(stepIdx), stepIdx);
+}
+
+function selectPlay(p) { stop(); play = p; stepIdx = 0; sel = new Set(); undo = []; renderAll(); }
+
+/* ---------- animation ---------- */
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function interp(s, t) {
+  const out = {};
+  for (const pc of play.pieces) {
+    const a = posAt(s, pc.id), b = posAt(s + 1, pc.id);
+    out[pc.id] = pc.type === 'disc' ? qb(a, curveCtrl(a, b, bendAt(s + 1)), b, t) : lerp(a, b, t);
+  }
+  return out;
+}
+function setBadge(n) { $('badge').textContent = `Étape ${n + 1} / ${play.steps.length}`; }
+function showNote(i) { $('note').value = play.steps[i].note || ''; autosize(); }
+function stop() { playing = false; $('btnPlay').textContent = '▶'; $('btnPlay').setAttribute('aria-label', 'Lecture'); }
+function start() {
+  const last = play.steps.length - 1;
+  if (last < 1) { toast('Ajoutez une 2ᵉ étape avec « + » pour animer'); return; }
+  if (stepIdx >= last) stepIdx = 0;
+  playing = true; sel = new Set(); $('delSel').disabled = true;
+  $('btnPlay').textContent = '❚❚'; $('btnPlay').setAttribute('aria-label', 'Pause');
+  let from = stepIdx, t0 = null;
+  showNote(from + 1);
+  const frame = ts => {
+    if (!playing) return;
+    const dur = 1300 / speed;
+    if (t0 === null) t0 = ts;
+    let t = (ts - t0) / dur;
+    if (t >= 1) {
+      from++; t0 = ts; t = 0;
+      stepIdx = from; renderSteps();
+      if (from >= last) {
+        if ($('loop').checked) {
+          from = 0; stepIdx = 0; t0 = null; renderSteps();
+          renderField(currentPositions(0), 0, 1); setBadge(0); showNote(1);
+          setTimeout(() => requestAnimationFrame(frame), 600); return;
+        }
+        stop(); renderAll(); return;
+      }
+      showNote(from + 1);
+    }
+    renderField(interp(from, ease(t)), from, from + 1);
+    setBadge(t > .5 ? from + 1 : from);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ---------- drag & drop ---------- */
+let drag = null;
+function fieldPoint(e) {
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  return pt.matrixTransform($('world').getScreenCTM().inverse());
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let curveHinted = false;
+/* The element closest to the finger, within its reach (metres). Picking by distance rather than
+   by the shape under the finger keeps the small disc easy to grab next to its thrower. */
+const REACH = { disc: 2.4, o: 2.4, d: 2.4, cone: 2 };
+function pickPiece(p) {
+  let best = null, bd = Infinity;
+  for (const pc of play.pieces) {
+    const [x, y] = posAt(stepIdx, pc.id);
+    const d = Math.hypot(x - p.x, y - p.y) - (pc.type === 'disc' ? 0.6 : 0);   // slight priority to the disc
+    if (d < REACH[pc.type] && d < bd) { bd = d; best = pc.id; }
+  }
+  return best;
+}
+svg.addEventListener('pointerdown', e => {
+  if (playing) stop();
+  e.preventDefault();
+  const p = fieldPoint(e), additive = multiMode || e.shiftKey || e.ctrlKey || e.metaKey;
+  const g = pickPiece(p);
+  if (!g && forceLabels.some(([x, y]) => Math.hypot(x - p.x, y - p.y) < 3)) {   // flip the force
+    const cur = openSignAt(play, stepIdx), v = cur > 0 ? 'bh' : 'fh';
+    mutate(() => setForceFrom(play, stepIdx, v));
+    toast(`Force ${FORCES[v].toLowerCase()}${stepIdx ? ` à partir de l'étape ${stepIdx + 1}` : ''}`);
+    return;
+  }
+  // the bend handle, unless the finger is on the disc or nearer to another element
+  const hp = handlePoint();
+  if (hp && g !== discPiece().id) {
+    const dh = Math.hypot(hp.m[0] - p.x, hp.m[1] - p.y);
+    const dg = g ? Math.hypot(posAt(stepIdx, g)[0] - p.x, posAt(stepIdx, g)[1] - p.y) : Infinity;
+    if (dh < 2 && dh < dg) {
+      pushUndo();
+      drag = { seg: hp.seg, moved: false };
+      svg.setPointerCapture(e.pointerId);
+      return;
+    }
+  }
+  if (!g) {   // empty field: draw a selection rectangle
+    drag = { lasso: true, additive, start: [p.x, p.y], moved: false };
+    svg.setPointerCapture(e.pointerId);
+    return;
+  }
+  const id = g;
+  const wasSelected = sel.has(id);
+  if (additive) sel.add(id);
+  else if (!wasSelected) sel = new Set([id]);
+  pushUndo();
+  // everything selected moves together; a selected thrower brings the disc along
+  const moving = new Set(sel);
+  const disc = discPiece(), holder = disc && discHolder(play, stepIdx);
+  if (disc && holder && moving.has(holder)) {
+    const dp = posAt(stepIdx, disc.id), hp = posAt(stepIdx, holder);
+    if (Math.hypot(dp[0] - hp[0], dp[1] - hp[1]) < 3) moving.add(disc.id);
+  }
+  const from = {};
+  moving.forEach(k => { from[k] = posAt(stepIdx, k); });
+  drag = { id, start: [p.x, p.y], from, moved: false, toggleOff: additive && wasSelected };
+  svg.setPointerCapture(e.pointerId);
+  renderAll();
+});
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = fieldPoint(e);
+  if (drag.lasso) {
+    lasso = [drag.start, [p.x, p.y]];
+    drag.moved = Math.hypot(p.x - drag.start[0], p.y - drag.start[1]) > 1;
+    renderField(currentPositions(stepIdx), stepIdx);
+    return;
+  }
+  if (drag.seg) {
+    // the handle sits at the curve's midpoint B(.5) = (a + 2c + b) / 4, so c = 2p - (a + b) / 2
+    const d = discPiece(), a = posAt(drag.seg - 1, d.id), b = posAt(drag.seg, d.id);
+    const { mid, n } = chord(a, b);
+    const c = [2 * p.x - mid[0], 2 * p.y - mid[1]];
+    const bend = (c[0] - mid[0]) * n[0] + (c[1] - mid[1]) * n[1];
+    play.steps[drag.seg].bend = Math.abs(bend) < 1 ? 0 : +clamp(bend, -40, 40).toFixed(2);
+    drag.moved = true;
+    renderField(currentPositions(stepIdx), stepIdx);
+    return;
+  }
+  // move the group by the same offset, keeping the whole group on the field
+  const pts = Object.values(drag.from);
+  const min = i => Math.min(...pts.map(q => q[i])), max = i => Math.max(...pts.map(q => q[i]));
+  const dx = clamp(p.x - drag.start[0], (-PAD + 1) - min(0), (W + PAD - 1) - max(0));
+  const dy = clamp(p.y - drag.start[1], (-PAD + 1) - min(1), (H + PAD - 1) - max(1));
+  if (!drag.moved && Math.hypot(dx, dy) < 0.3) return;   // ignore finger jitter on a tap
+  const st = play.steps[stepIdx];
+  for (const k in drag.from) st.pos[k] = [+(drag.from[k][0] + dx).toFixed(2), +(drag.from[k][1] + dy).toFixed(2)];
+  drag.moved = true;
+  renderField(currentPositions(stepIdx), stepIdx);
+});
+function endDrag() {
+  if (!drag) return;
+  if (drag.lasso) {
+    if (drag.moved && lasso) {
+      const [[x1, y1], [x2, y2]] = lasso;
+      const inBox = ([x, y]) => x >= Math.min(x1, x2) && x <= Math.max(x1, x2) && y >= Math.min(y1, y2) && y <= Math.max(y1, y2);
+      if (!drag.additive) sel = new Set();
+      play.pieces.forEach(pc => { if (inBox(posAt(stepIdx, pc.id))) sel.add(pc.id); });
+      if (sel.size > 1) toast(`${sel.size} éléments sélectionnés : glissez-en un pour tout déplacer`);
+    } else if (!drag.additive) sel = new Set();   // a tap on the grass clears the selection
+    lasso = null; drag = null; renderAll(); return;
+  }
+  if (drag.seg) {   // a tap on the handle straightens the pass
+    if (!drag.moved) {
+      if (bendAt(drag.seg)) { play.steps[drag.seg].bend = 0; toast('Passe redevenue droite'); }
+      else { undo.pop(); toast('Glissez le losange jaune pour courber la passe'); }
+    }
+    drag = null; save(); renderAll(); return;
+  }
+  const st = play.steps[stepIdx];
+  const pc = play.pieces.find(p => p.id === drag.id);
+  if (!drag.moved && drag.toggleOff) sel.delete(drag.id);   // multi mode: tap a selected element to drop it
+  if (pc && pc.type === 'disc' && drag.moved && Object.keys(drag.from).length === 1) {   // snap the disc to the nearest attacker
+    const [x, y] = posAt(stepIdx, pc.id);
+    let best = null, bd = 3;
+    for (const o of play.pieces.filter(p => p.type === 'o')) {
+      const op = posAt(stepIdx, o.id), d = Math.hypot(op[0] - x, op[1] - y);
+      if (d < bd) { bd = d; best = op; }
+    }
+    if (best) {
+      // a catch: the disc stays on the side it arrives from, so the flight ends on the receiver
+      // instead of hooking round to the throwing hand
+      const prev = stepIdx > 0 ? posAt(stepIdx - 1, pc.id) : null;
+      const from = prev && Math.hypot(prev[0] - best[0], prev[1] - best[1]) > 3 ? prev : drag.from[pc.id];
+      st.pos[pc.id] = catchSpot(best, from, openSignAt(play, stepIdx, best[1]));
+      buzz(12);
+    }
+    if (handlePoint() && !curveHinted) { curveHinted = true; setTimeout(() => toast('Glissez le losange jaune pour courber la passe'), 50); }
+  }
+  if (!drag.moved) undo.pop();
+  drag = null; save(); renderAll();
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+
+/* ---------- actions ---------- */
+function addPiece(type) {
+  mutate(() => {
+    const same = play.pieces.filter(p => p.type === type), n = same.length;
+    const id = type + uid(), pc = { id, type };
+    if (type === 'o' || type === 'd') pc.label = String(n + 1);
+    play.pieces.push(pc);
+    const at = type === 'o' ? [45, 3 + (n % 8) * 4.4] : type === 'd' ? [55, 3 + (n % 8) * 4.4]
+             : type === 'disc' ? [W / 2, H / 2] : [30 + (n % 10) * 4, H + 1.5];
+    play.steps[0].pos[id] = at;     // later steps inherit via posAt
+    sel = new Set([id]);
+  });
+  buzz(8);
+}
+function removeSelected() {
+  if (!sel.size) return;
+  mutate(() => {
+    play.pieces = play.pieces.filter(p => !sel.has(p.id));
+    play.steps.forEach(s => sel.forEach(k => delete s.pos[k]));
+    sel = new Set();
+  });
+}
+function selectTeam(type) {
+  sel = new Set(play.pieces.filter(p => p.type === type).map(p => p.id));
+  closeAll(); renderAll();
+  if (sel.size) toast(`${sel.size} sélectionnés : glissez-en un pour tout déplacer`);
+}
+function addStep() {
+  stop();
+  mutate(() => {
+    play.steps.splice(stepIdx + 1, 0, { note: '', pos: clone(currentPositions(stepIdx)) });
+    stepIdx++;
+  });
+  toast(`Étape ${stepIdx + 1} : déplacez les joueurs`);
+}
+
+$('addO').onclick = () => addPiece('o');
+$('addD').onclick = () => addPiece('d');
+$('addDisc').onclick = () => addPiece('disc');
+$('addCone').onclick = () => addPiece('cone');
+$('delSel').onclick = removeSelected;
+$('btnMulti').onclick = () => {
+  multiMode = !multiMode; renderAll();
+  toast(multiMode ? 'Sélection multiple : touchez les joueurs ou encadrez-les' : 'Sélection multiple désactivée');
+};
+document.querySelectorAll('#sheetForm [data-team]').forEach(b => b.onclick = () => selectTeam(b.dataset.team));
+$('btnUndo').onclick = doUndo;
+$('showTrails').onchange = renderAll;
+$('showDisc').onchange = renderAll;
+$('btnPrev').onclick = () => { stop(); if (stepIdx > 0) { stepIdx--; renderAll(); } };
+$('btnNext').onclick = () => { stop(); if (stepIdx < play.steps.length - 1) { stepIdx++; renderAll(); } };
+$('btnPlay').onclick = () => playing ? (stop(), renderAll()) : start();
+
+document.querySelectorAll('#sheetForm [data-f]').forEach(b => b.onclick = () => {
+  mutate(() => FORMATIONS[b.dataset.f](play, stepIdx)); closeAll();
+});
+document.querySelectorAll('#speed button').forEach(b => b.onclick = () => {
+  speed = parseFloat(b.dataset.v);
+  document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x === b));
+});
+
+$('showForce').onchange = renderAll;
+document.querySelectorAll('#force button').forEach(b => b.onclick = () => {
+  if (forceAt(play, stepIdx) === b.dataset.v) return;
+  mutate(() => setForceFrom(play, stepIdx, b.dataset.v));
+  const hasD = play.pieces.some(p => p.type === 'd');
+  toast(`Force ${FORCES[b.dataset.v].toLowerCase()}${stepIdx ? ` à partir de l'étape ${stepIdx + 1}` : ''}${hasD && b.dataset.v !== 'none' ? ' — réappliquez « Homme à homme »' : ''}`);
+});
+
+$('delStep').onclick = () => {
+  if (play.steps.length < 2) return;
+  mutate(() => {
+    const gone = play.steps[stepIdx], next = play.steps[stepIdx + 1];
+    if (next) for (const k in gone.pos) if (!next.pos[k]) next.pos[k] = gone.pos[k];
+    play.steps.splice(stepIdx, 1);
+    stepIdx = Math.max(0, stepIdx - 1);
+  });
+  closeAll();
+};
+
+$('name').oninput = e => { play.name = e.target.value; save(); renderLibrary(); renderPubState(); };
+$('name').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+document.querySelectorAll('#category button').forEach(b => b.onclick = () => {
+  if (play.category !== b.dataset.v) mutate(() => { play.category = b.dataset.v; });
+});
+$('note').oninput = e => { autosize(); if (!playing) { play.steps[stepIdx].note = e.target.value; save(); renderPubState(); } };
+$('search').oninput = renderLibrary;
+
+$('btnNew').onclick = () => {
+  const p = makePlay('Nouveau système', play.category || 'Attaque');
+  lib.plays.push(p); save(); selectPlay(p); closeAll();
+  setTimeout(() => $('name').select(), 300);
+};
+$('btnDup').onclick = () => {
+  const p = publicPlay(play); p.id = uid(); p.name += ' (copie)';
+  lib.plays.push(p); save(); selectPlay(p); closeAll(); toast('Système dupliqué');
+};
+$('btnDel').onclick = async () => {
+  const target = play;
+  if (target.pub && isEditor()) {
+    if (!confirm(`Supprimer « ${target.name} » du site, pour toute l'équipe ?`)) return;
+    if (!await unpublish(target)) return;
+  } else if (!confirm(target.pub
+      ? `Retirer « ${target.name} » de cet appareil ? Il est publié : il reviendra au prochain chargement du site.`
+      : `Supprimer « ${target.name} » ?`)) return;
+  lib.plays = lib.plays.filter(p => p !== target);
+  if (!lib.plays.length) lib.plays.push(makePlay('Nouveau système', 'Attaque'));
+  save(); selectPlay(lib.plays[0]); closeAll();
+};
+
+/* ---------- drawer & sheets ---------- */
+const backdrop = $('backdrop');
+function openPanel(id) { closeAll(); $(id).classList.add('open'); backdrop.classList.add('show'); }
+function closeAll() { document.querySelectorAll('.sheet.open,.drawer.open').forEach(x => x.classList.remove('open')); backdrop.classList.remove('show'); }
+backdrop.onclick = closeAll;
+$('btnMenu').onclick = () => openPanel('drawer');
+$('btnMore').onclick = () => openPanel('sheetMore');
+$('btnForm').onclick = () => openPanel('sheetForm');
+// swipe a sheet down to close it
+document.querySelectorAll('.sheet').forEach(sh => {
+  let y0 = null;
+  sh.addEventListener('touchstart', e => { y0 = sh.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  sh.addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 70) closeAll(); y0 = null; });
+});
+
+/* ---------- import / export / share ---------- */
+function download(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const validPlay = p => p && Array.isArray(p.pieces) && Array.isArray(p.steps) && p.steps.length;
+function addImported(p) {
+  delete p.pub; delete p.sample;
+  p.id = uid(); p.name ||= 'Système importé'; p.category = normCat(p.category);
+  lib.plays.push(p); return p;
+}
+
+$('btnExport').onclick = () => download('playbook-ultimate.json', new Blob([JSON.stringify(lib, null, 1)], { type: 'application/json' }));
+$('btnImport').onclick = () => $('fileImport').click();
+$('fileImport').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const ok = (Array.isArray(d.plays) ? d.plays : [d]).filter(validPlay).map(addImported);
+    if (!ok.length) throw new Error();
+    save(); selectPlay(ok[0]); closeAll(); toast(`${ok.length} système(s) importé(s)`);
+  } catch (err) { toast('Fichier invalide'); }
+};
+
+const enc = s => btoa(unescape(encodeURIComponent(s)));
+const dec = s => decodeURIComponent(escape(atob(s)));
+$('btnShare').onclick = async () => {
+  const data = publicPlay(play); delete data.id;
+  const url = location.href.split('#')[0] + '#p=' + encodeURIComponent(enc(JSON.stringify(data)));
+  try {
+    if (navigator.share) { await navigator.share({ title: play.name, url }); }
+    else { await navigator.clipboard.writeText(url); toast('Lien copié'); }
+  } catch (e) { if (e.name !== 'AbortError') prompt('Copiez ce lien :', url); }
+};
+function readHash() {
+  const m = location.hash.match(/^#p=(.+)$/);
+  if (!m) return;
+  try {
+    const p = JSON.parse(dec(decodeURIComponent(m[1])));
+    if (!validPlay(p)) throw new Error();
+    play = addImported(p); save();
+    toast(`« ${p.name} » ajouté à votre playbook`);
+  } catch (e) { toast('Lien de partage invalide'); }
+  history.replaceState(null, '', location.href.split('#')[0]);
+}
+
+$('btnPng').onclick = () => {
+  const vb = svg.viewBox.baseVal, k = 16;
+  const cw = Math.round(vb.width * k), ch = Math.round(vb.height * k);
+  const xml = new XMLSerializer().serializeToString(svg).replace('<svg', `<svg width="${cw}" height="${ch}"`);
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch + 70;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#0d1611'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 30px system-ui'; ctx.fillText(`${play.name} — étape ${stepIdx + 1}`, 20, 46);
+    ctx.drawImage(img, 0, 70, cw, ch);
+    c.toBlob(b => download(`${play.name.replace(/[^\w\- ]+/g, '')}-etape-${stepIdx + 1}.png`, b));
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+  closeAll();
+};
+
+/* ---------- site: published plays ----------
+   The repo holds plays/index.json (the list) and one file per play under plays/attaque/ and plays/defense/.
+   Everyone reads them from the site; editors publish with the GitHub API (one commit per publication). */
+const GH_STORE = 'ultiPlaybook.gh';
+function guessRepo() {
+  const m = location.hostname.match(/^([\w-]+)\.github\.io$/i);
+  if (!m) return '';
+  const seg = location.pathname.split('/').filter(Boolean)[0];
+  return seg && !seg.includes('.') ? `${m[1]}/${seg}` : `${m[1]}/${m[1]}.github.io`;
+}
+const ghCfg = (() => { try { return JSON.parse(localStorage.getItem(GH_STORE)) || {}; } catch (e) { return {}; } })();
+ghCfg.repo ||= guessRepo(); ghCfg.branch ||= 'main';
+const saveGh = () => { try { localStorage.setItem(GH_STORE, JSON.stringify(ghCfg)); } catch (e) {} };
+const isEditor = () => !!(ghCfg.token && ghCfg.repo);
+let busy = false;
+
+/* the site's files, bypassing the CDN cache so a fresh publication shows as soon as Pages has rebuilt */
+async function fetchSite(path) {
+  const r = await fetch(`${path}?v=${Date.now()}`, { cache: 'no-store' });
+  if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+  return r.json();
+}
+const setSync = t => { $('syncStatus').textContent = t; };
+function replacePlay(local, remote, pub) {
+  for (const k of Object.keys(local)) delete local[k];
+  Object.assign(local, remote, { pub });
+}
+
+async function syncFromSite() {
+  if (location.protocol === 'file:') { setSync('Version locale : ouvrez le site en ligne pour voir les systèmes publiés'); return; }
+  let entries;
+  try { const idx = await fetchSite('plays/index.json'); entries = Array.isArray(idx.plays) ? idx.plays : []; }
+  catch (e) { setSync(e.status === 404 ? 'Aucun système publié pour l\'instant' : 'Site injoignable : version locale'); return; }
+
+  // fetch only what is new or newer than our copy; local unpublished changes are never overwritten
+  const wanted = entries.filter(e => {
+    const local = lib.plays.find(p => p.id === e.id);
+    return !local || (!isDirty(local) && !(local.pub && local.pub.updated >= e.updated));
+  });
+  const got = await Promise.all(wanted.map(e => fetchSite(e.path).then(r => [e, r], () => null)));
+  let changed = false;
+  for (const item of got) {
+    if (!item || !validPlay(item[1])) continue;
+    const [e, remote] = item;
+    remote.id = e.id; remote.category = normCat(remote.category);
+    const pub = { path: e.path, updated: e.updated, hash: hashPlay(remote) };
+    const local = lib.plays.find(p => p.id === e.id);
+    if (local) { replacePlay(local, remote, pub); if (local === play) undo = []; }
+    else lib.plays.push({ ...remote, pub });
+    changed = true;
+  }
+  // plays removed from the site
+  const ids = new Set(entries.map(e => e.id)), recent = Date.now() - 15 * 60e3;
+  lib.plays = lib.plays.filter(p => {
+    if (!p.pub || ids.has(p.id) || Date.parse(p.pub.updated) > recent) return true;   // recent: site not rebuilt yet
+    if (isDirty(p)) { delete p.pub; return true; }   // keep the user's changes, as a draft
+    changed = true; return false;
+  });
+  if (entries.length) {   // the untouched sample play makes way for the team's plays
+    const before = lib.plays.length;
+    lib.plays = lib.plays.filter(p => !(p.sample && p.sample === hashPlay(p)));
+    if (lib.plays.length !== before) changed = true;
+  }
+  setSync(`${entries.length} système${entries.length > 1 ? 's' : ''} publié${entries.length > 1 ? 's' : ''} sur le site`);
+  if (!changed) { renderLibrary(); return; }
+  if (!lib.plays.length) lib.plays.push(makePlay('Nouveau système', 'Attaque'));
+  save();
+  if (drag) { renderLibrary(); return; }
+  stop();   // the play being animated may have just been replaced by a shorter version
+  if (!lib.plays.includes(play)) selectPlay(lib.plays[0]);
+  else { stepIdx = Math.min(stepIdx, play.steps.length - 1); renderAll(); }
+}
+
+/* ---- GitHub API ---- */
+async function ghApi(path, method = 'GET', body) {
+  const r = await fetch(`https://api.github.com/repos/${ghCfg.repo}${path}`, {
+    method, cache: 'no-store',
+    headers: { Authorization: `Bearer ${ghCfg.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!r.ok) {
+    const err = new Error(`GitHub ${r.status}`); err.status = r.status;
+    try { err.detail = (await r.json()).message; } catch (e) {}
+    throw err;
+  }
+  return r.status === 204 ? null : r.json();
+}
+const b64utf8 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
+async function remoteIndex(ref) {
+  try {
+    const f = await ghApi(`/contents/plays/index.json?ref=${ref}`);
+    const d = JSON.parse(b64utf8(f.content));
+    return { plays: Array.isArray(d.plays) ? d.plays : [] };
+  } catch (e) { if (e.status === 404) return { plays: [] }; throw e; }
+}
+/* One commit on the branch. build(index) edits the index and returns the files to write
+   ({ path, content }, content null = delete), or null to cancel. If someone published in between,
+   the branch has moved: start again from the new head (build runs again on the fresh index). */
+async function commitToRepo(message, build) {
+  const branch = ghCfg.branch || 'main';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const head = (await ghApi(`/git/ref/heads/${branch}`)).object.sha;
+    const base = (await ghApi(`/git/commits/${head}`)).tree.sha;
+    const index = await remoteIndex(head);
+    const files = build(index);
+    if (!files) return false;
+    if (!files.length) return true;
+    index.plays.sort((a, b) => ((CATS.indexOf(a.category) + 1) || 99) - ((CATS.indexOf(b.category) + 1) || 99) || a.name.localeCompare(b.name));
+    files.push({ path: 'plays/index.json', content: JSON.stringify(index, null, 1) + '\n' });
+    const tree = await ghApi('/git/trees', 'POST', {
+      base_tree: base,
+      tree: files.map(f => ({ path: f.path, mode: '100644', type: 'blob', ...(f.content === null ? { sha: null } : { content: f.content }) })),
+    });
+    const commit = await ghApi('/git/commits', 'POST', { message, tree: tree.sha, parents: [head] });
+    try { await ghApi(`/git/refs/heads/${branch}`, 'PATCH', { sha: commit.sha }); return true; }
+    catch (e) { if (e.status !== 422 && e.status !== 409) throw e; }
+  }
+  throw Object.assign(new Error('conflict'), { status: 409 });
+}
+function ghError(e) {
+  if (!e.status) return 'Pas de connexion à GitHub';
+  if (e.status === 401) return 'Jeton invalide ou expiré : vérifiez les paramètres de publication';
+  if (e.status === 403) return 'Le jeton n\'a pas le droit d\'écrire dans ce dépôt (Contents : Read and write)';
+  if (e.status === 404) return 'Dépôt ou branche introuvable (ou jeton sans accès à ce dépôt)';
+  if (e.status === 409) return 'D\'autres publications sont en cours : réessayez';
+  return `Erreur GitHub ${e.status}${e.detail ? ' : ' + e.detail : ''}`;
+}
+
+const slugify = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+function playPath(p, index) {
+  const dir = p.category === 'Défense' ? 'defense' : 'attaque';
+  let path = `plays/${dir}/${slugify(p.name) || p.id}.json`;
+  if (index.plays.some(e => e.path === path && e.id !== p.id)) path = path.replace(/\.json$/, `-${p.id}.json`);
+  return path;
+}
+
+async function publishPlays(list) {
+  if (!isEditor()) { openSettings(); return; }
+  if (busy || !list.length) return;
+  busy = true; renderPubState(); toast('Publication en cours…');
+  const stamp = {};
+  try {
+    const name = list.length === 1 ? `${list[0].name} (${list[0].category})` : `${list.length} systèmes`;
+    const ok = await commitToRepo(`Publication : ${name}`, index => {
+      const files = [], now = new Date().toISOString();
+      for (const p of list) {
+        const i = index.plays.findIndex(e => e.id === p.id), e = index.plays[i];
+        if (e && (!p.pub || e.updated !== p.pub.updated)
+            && !confirm(`« ${e.name} » a été republié par quelqu'un d'autre depuis votre dernière synchronisation.\nRemplacer sa version par la vôtre ?`)) return null;
+        const path = playPath(p, index);
+        if (e && e.path !== path) files.push({ path: e.path, content: null });   // renamed or moved to the other category
+        files.push({ path, content: JSON.stringify(publicPlay(p), null, 1) + '\n' });
+        const entry = { id: p.id, name: p.name, category: p.category, path, steps: p.steps.length, updated: now };
+        if (e) index.plays[i] = entry; else index.plays.push(entry);
+        stamp[p.id] = { path, updated: now, hash: hashPlay(p) };
+      }
+      return files;
+    });
+    if (ok) {
+      list.forEach(p => { p.pub = stamp[p.id]; delete p.sample; });
+      save();
+      toast(list.length > 1 ? `${list.length} systèmes publiés : visibles d'ici 1 à 2 min` : 'Publié : visible sur le site d\'ici 1 à 2 min');
+    } else toast('Publication annulée');
+  } catch (e) { toast(ghError(e)); }
+  busy = false; renderAll();
+}
+
+async function unpublish(p) {
+  busy = true; renderPubState();
+  try {
+    await commitToRepo(`Suppression : ${p.name} (${p.category})`, index => {
+      const e = index.plays.find(x => x.id === p.id);
+      if (!e) return [];
+      index.plays = index.plays.filter(x => x !== e);
+      return [{ path: e.path, content: null }];
+    });
+    toast('Système retiré du site');
+    return true;
+  } catch (e) { toast(ghError(e)); return false; }
+  finally { busy = false; renderPubState(); }
+}
+
+function renderPubState() {
+  const st = stateOf(play), editor = isEditor();
+  const txt = { draft: 'brouillon, non publié', modified: 'modifications non publiées', published: 'publié' }[st];
+  $('catLabel').textContent = `${play.category || 'Attaque'} · ${txt}`;
+  $('btnPublish').hidden = !editor;
+  $('btnPublish').disabled = busy || st === 'published';
+  $('btnPublish').classList.toggle('dirty', st !== 'published');
+  const n = lib.plays.filter(isDirty).length;
+  $('btnPubOne').hidden = $('btnPubAll').hidden = !editor;
+  $('btnPubOne').disabled = busy || st === 'published';
+  $('btnPubAll').disabled = busy || !n;
+  $('pubAllLabel').textContent = `Publier toutes les modifications${n ? ` (${n})` : ''}`;
+  $('btnRevert').hidden = st !== 'modified';
+  $('pubStatus').textContent = editor
+    ? `Dépôt ${ghCfg.repo} · ce système : ${txt}`
+    : 'Lecture seule : vos changements restent sur cet appareil. Ajoutez un jeton GitHub pour publier.';
+}
+
+function openSettings() {
+  $('ghRepo').value = ghCfg.repo || '';
+  $('ghBranch').value = ghCfg.branch || 'main';
+  $('ghToken').value = '';
+  $('ghToken').placeholder = ghCfg.token ? 'Jeton enregistré (laisser vide pour le garder)' : 'github_pat_…';
+  $('ghForget').hidden = !ghCfg.token;
+  openPanel('sheetPub');
+}
+$('btnPubSettings').onclick = openSettings;
+$('btnPublish').onclick = () => publishPlays([play]);
+$('btnPubOne').onclick = () => { closeAll(); publishPlays([play]); };
+$('btnPubAll').onclick = () => { closeAll(); publishPlays(lib.plays.filter(isDirty)); };
+$('btnRevert').onclick = async () => {
+  const target = play;
+  if (!target.pub || !confirm('Abandonner vos modifications et revenir à la version publiée ?')) return;
+  try {
+    const remote = await fetchSite(target.pub.path);
+    if (!validPlay(remote)) throw new Error();
+    remote.id = target.id; remote.category = normCat(remote.category);
+    replacePlay(target, remote, { ...target.pub, hash: hashPlay(remote) });
+    save(); if (target === play) { undo = []; stepIdx = 0; sel = new Set(); } closeAll(); renderAll();
+    toast('Version publiée rétablie');
+  } catch (e) { toast('Version publiée introuvable sur le site'); }
+};
+$('ghSave').onclick = async () => {
+  const repo = $('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/, '').replace(/\/+$/, '');
+  const branch = $('ghBranch').value.trim() || 'main';
+  const token = $('ghToken').value.trim() || ghCfg.token;
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { toast('Dépôt attendu sous la forme compte/nom'); return; }
+  if (!token) { toast('Collez votre jeton d\'accès GitHub'); return; }
+  const prev = { ...ghCfg };
+  Object.assign(ghCfg, { repo, branch, token });
+  try {
+    await ghApi(`/git/ref/heads/${branch}`);
+    saveGh(); closeAll(); renderAll();
+    toast('Connecté : vous pouvez publier');
+  } catch (e) {
+    Object.keys(ghCfg).forEach(k => delete ghCfg[k]); Object.assign(ghCfg, prev);
+    toast(ghError(e));
+  }
+};
+$('ghForget').onclick = () => {
+  delete ghCfg.token; saveGh(); closeAll(); renderAll();
+  toast('Jeton supprimé de cet appareil');
+};
+
+let toastT;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- keyboard (desktop) ---------- */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeAll(); if (sel.size) { sel = new Set(); renderAll(); } return; }
+  if (e.target.matches('input,textarea,select')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); sel = new Set(play.pieces.map(p => p.id)); renderAll(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); }
+  else if (e.key === 'ArrowLeft') $('btnPrev').click();
+  else if (e.key === 'ArrowRight') $('btnNext').click();
+  else if (e.key === ' ') { e.preventDefault(); $('btnPlay').click(); }
+});
+
+/* re-layout when the screen rotates or resizes */
+let lastPortrait = null;
+new ResizeObserver(() => {
+  layoutField();
+  if (portrait !== lastPortrait) { lastPortrait = portrait; if (!playing) renderField(currentPositions(stepIdx), stepIdx); }
+}).observe($('stage'));
+
+readHash();
+layoutField();
+renderAll();
+syncFromSite();
+</script>
+</body>
+</html>
