@@ -43,7 +43,7 @@
 
   /* note */
   .note{padding:0 10px 6px}
-  #note{width:100%;resize:none;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 12px;min-height:42px;max-height:96px;line-height:1.35}
+  #note{width:100%;resize:none;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 12px;min-height:42px;max-height:40dvh;line-height:1.35}
   #note:focus{outline:none;border-color:var(--acc)}
   #note::placeholder{color:var(--mute)}
 
@@ -112,6 +112,19 @@
   .switch input:checked::after{transform:translateX(18px)}
 
   [hidden]{display:none!important}
+
+  /* spectator / editor modes */
+  body.view .edit-only{display:none!important}
+  body:not(.view) .view-only{display:none!important}
+  body.view #name{pointer-events:none}
+  body.view #note{border-color:transparent;background:transparent;padding:4px 12px;min-height:0;cursor:default}
+  @media (max-width:600px){ body.view #note{font-size:15px;line-height:1.3} }
+  body.view .note.empty{display:none}
+  body.view svg#field .piece{cursor:default}
+  .legend{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:10px 12px calc(10px + var(--safe-b));background:var(--panel);border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+  .legend.off{display:none!important}
+  .legend .lg{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .legend svg{width:26px;height:16px;flex:none}
   .hint{color:var(--mute);font-size:12px;margin:6px 4px 0}
   .tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:6px;background:var(--panel2);color:var(--acc);margin-right:6px}
   #syncStatus{font-size:12px;color:var(--mute);padding:0 14px 4px}
@@ -128,8 +141,8 @@
     .drawer{position:static;transform:none;height:100dvh}
     #btnMenu{display:none}
     .backdrop.drawer-bd{display:none}
-    .timeline,.note,.toolbar{max-width:900px;width:100%;margin:0 auto}
-    .toolbar{border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+    .timeline,.note,.toolbar,.legend{max-width:900px;width:100%;margin:0 auto}
+    .toolbar,.legend{border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
   }
 </style>
 </head>
@@ -138,7 +151,7 @@
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
       <h2>Systèmes</h2>
-      <button class="pill" id="btnNew">+ Nouveau</button>
+      <button class="pill edit-only" id="btnNew">+ Nouveau</button>
     </div>
     <input id="search" type="search" placeholder="Rechercher…">
     <div id="syncStatus"></div>
@@ -152,8 +165,9 @@
         <input id="name" placeholder="Nom du système" aria-label="Nom du système">
         <span id="catLabel"></span>
       </div>
-      <button class="icon-btn" id="btnUndo" aria-label="Annuler">↶</button>
-      <button class="icon-btn" id="btnPublish" aria-label="Publier sur le site" title="Publier sur le site" hidden>⤴</button>
+      <button class="icon-btn edit-only" id="btnUndo" aria-label="Annuler">↶</button>
+      <button class="icon-btn edit-only" id="btnPublish" aria-label="Publier sur le site" title="Publier sur le site" hidden>⤴</button>
+      <button class="icon-btn" id="btnMode"></button>
       <button class="icon-btn" id="btnMore" aria-label="Plus d'options">⋯</button>
     </header>
 
@@ -173,7 +187,9 @@
       <div class="steps" id="steps"></div>
     </div>
 
-    <nav class="toolbar">
+    <div class="legend view-only" id="legend" aria-label="Légende"></div>
+
+    <nav class="toolbar edit-only">
       <button class="tool" id="addO"><span class="ic"><span class="dot" style="background:var(--off)"></span></span>Attaquant</button>
       <button class="tool" id="addD"><span class="ic"><span class="dot" style="background:#fff;border-color:var(--def);border-width:3px"></span></span>Défenseur</button>
       <button class="tool" id="addDisc"><span class="ic"><span class="disc"></span></span>Disque</button>
@@ -204,41 +220,53 @@
 
 <section class="sheet" id="sheetMore">
   <div class="grip"></div>
-  <div class="label" style="margin-top:4px">Publication</div>
-  <div class="hint" id="pubStatus" style="margin:0 4px 4px"></div>
-  <button class="list-btn" id="btnPubOne"><span class="e">⤴</span>Publier ce système</button>
-  <button class="list-btn" id="btnPubAll"><span class="e">⇪</span><span id="pubAllLabel">Publier toutes les modifications</span></button>
-  <button class="list-btn" id="btnRevert"><span class="e">↺</span>Revenir à la version publiée</button>
-  <button class="list-btn" id="btnPubSettings"><span class="e">⚙</span>Paramètres de publication</button>
-  <div class="label">Catégorie</div>
-  <div class="seg" id="category">
-    <button data-v="Attaque">Attaque</button><button data-v="Défense">Défense</button>
+  <div class="label" style="margin-top:4px">Mode</div>
+  <div class="seg" id="modeSeg">
+    <button data-v="view">👁 Spectateur</button><button data-v="edit">✎ Édition</button>
+  </div>
+  <div class="edit-only">
+    <div class="label">Publication</div>
+    <div class="hint" id="pubStatus" style="margin:0 4px 4px"></div>
+    <button class="list-btn" id="btnPubOne"><span class="e">⤴</span>Publier ce système</button>
+    <button class="list-btn" id="btnPubAll"><span class="e">⇪</span><span id="pubAllLabel">Publier toutes les modifications</span></button>
+    <button class="list-btn" id="btnRevert"><span class="e">↺</span>Revenir à la version publiée</button>
+    <button class="list-btn" id="btnPubSettings"><span class="e">⚙</span>Paramètres de publication</button>
+    <div class="label">Catégorie</div>
+    <div class="seg" id="category">
+      <button data-v="Attaque">Attaque</button><button data-v="Défense">Défense</button>
+    </div>
   </div>
   <div class="label">Lecture</div>
-  <div class="seg wrap" id="speed">
-    <button data-v="0.25">0,25×</button><button data-v="0.5">0,5×</button><button data-v="0.75">0,75×</button>
-    <button data-v="1">1×</button><button data-v="1.5">1,5×</button><button data-v="2">2×</button>
+  <div class="seg" id="speed">
+    <button data-v="0.5">0,5×</button><button data-v="1">1×</button><button data-v="1.5">1,5×</button>
   </div>
   <div class="hint">Le bouton de vitesse à côté de la lecture passe d'une vitesse à l'autre, même pendant l'animation.</div>
   <label class="switch">Lecture en boucle <input type="checkbox" id="loop"></label>
-  <div class="label" id="forceLabel">Force de la défense</div>
-  <div class="seg wrap" id="force">
-    <button data-v="fh">Coup droit</button><button data-v="bh">Revers</button><button data-v="line">Ligne</button>
-    <button data-v="middle">Milieu</button><button data-v="none">Aucune</button>
+  <div class="edit-only">
+    <div class="label" id="forceLabel">Force de la défense</div>
+    <div class="seg wrap" id="force">
+      <button data-v="fh">Coup droit</button><button data-v="bh">Revers</button><button data-v="line">Ligne</button>
+      <button data-v="middle">Milieu</button><button data-v="none">Aucune</button>
+    </div>
+    <div class="hint">Le marqueur ferme le côté fermé (break), les défenseurs se placent côté ouvert (open). Touchez « ouvert » ou « fermé » sur le terrain pour inverser.</div>
   </div>
-  <div class="hint" style="color:var(--mute);font-size:12px;margin:6px 4px 0">Le marqueur ferme le côté fermé (break), les défenseurs se placent côté ouvert (open). Touchez « ouvert » ou « fermé » sur le terrain pour inverser.</div>
+  <div class="label">Affichage</div>
   <label class="switch">Afficher la force sur le terrain <input type="checkbox" id="showForce" checked></label>
+  <label class="switch">Masque du côté fermé après l'étape 1 <input type="checkbox" id="forceMaskAll"></label>
   <label class="switch">Trajectoire du disque <input type="checkbox" id="showDisc" checked></label>
   <label class="switch">Courses des joueurs <input type="checkbox" id="showTrails" checked></label>
+  <label class="switch view-only">Afficher la légende <input type="checkbox" id="showLegend" checked></label>
   <div class="label">Partager</div>
   <button class="list-btn" id="btnShare"><span class="e">🔗</span>Copier le lien du système</button>
   <button class="list-btn" id="btnPng"><span class="e">🖼️</span>Image de l'étape (PNG)</button>
-  <button class="list-btn" id="btnExport"><span class="e">⬇️</span>Exporter tout le playbook</button>
-  <button class="list-btn" id="btnImport"><span class="e">⬆️</span>Importer un fichier</button>
-  <div class="label">Modifier</div>
-  <button class="list-btn" id="btnDup"><span class="e">⧉</span>Dupliquer le système</button>
-  <button class="list-btn danger" id="delStep"><span class="e">−</span>Supprimer l'étape en cours</button>
-  <button class="list-btn danger" id="btnDel"><span class="e">🗑</span>Supprimer le système</button>
+  <div class="edit-only">
+    <button class="list-btn" id="btnExport"><span class="e">⬇️</span>Exporter tout le playbook</button>
+    <button class="list-btn" id="btnImport"><span class="e">⬆️</span>Importer un fichier</button>
+    <div class="label">Modifier</div>
+    <button class="list-btn" id="btnDup"><span class="e">⧉</span>Dupliquer le système</button>
+    <button class="list-btn danger" id="delStep"><span class="e">−</span>Supprimer l'étape en cours</button>
+    <button class="list-btn danger" id="btnDel"><span class="e">🗑</span>Supprimer le système</button>
+  </div>
   <input type="file" id="fileImport" accept=".json,application/json" hidden>
 </section>
 
@@ -356,10 +384,11 @@ const save = () => {
 let play = lib.plays[0];
 let stepIdx = 0, sel = new Set(), playing = false, undo = [];
 let multiMode = false, lasso = null;   // lasso: [[x1, y1], [x2, y2]] while drawing a selection box
-const SPEED_STORE = 'ultiPlaybook.speed', STEP_MS = 1300;   // STEP_MS: one step at 1×
-const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2];
+const SPEED_STORE = 'ultiPlaybook.speed', STEP_MS = 2600;   // STEP_MS: one step at 1×
+const SPEEDS = [0.5, 1, 1.5];
 let speed = (() => { try { return parseFloat(localStorage.getItem(SPEED_STORE)) || 1; } catch (e) { return 1; } })();
 let portrait = false, playRun = 0;
+const isView = () => document.body.classList.contains('view');   // spectator mode: watch only
 
 function pushUndo() { undo.push(JSON.stringify(play)); if (undo.length > 60) undo.shift(); }
 function mutate(fn) { pushUndo(); fn(); save(); renderAll(); }
@@ -494,6 +523,7 @@ const T = {
 /* Force: the break half (from the thrower's line to the break-side sideline) is lightly tinted,
    with small "ouvert" / "fermé" labels fixed above the bottom end zone. Tapping a label flips the force. */
 let forceLabels = [];
+const forceMaskAt = s => s === 0 || $('forceMaskAll').checked;
 function drawForce(g, positions, s) {
   forceLabels = [];
   if (!$('showForce').checked) return;
@@ -506,13 +536,18 @@ function drawForce(g, positions, s) {
     if (d < bd) { bd = d; tp = q; }
   }
   const ty = tp[1], sg = openSideOf(force, ty), split = clamp(ty, 0, H);
-  const y0 = sg > 0 ? 0 : split, y1 = sg > 0 ? split : H;
-  el('rect', { x: 0, y: y0, width: W, height: y1 - y0, fill: T.force.tint, 'fill-opacity': T.force.alpha }, g);
-  el('line', { x1: 0, y1: split, x2: W, y2: split, stroke: T.force.tint, 'stroke-opacity': .22, 'stroke-width': .15, 'stroke-dasharray': '.8 .8' }, g);
-  // labels stay put just above the bottom end zone, away from the play, each centred in its half
+  // the red mask over the closed side shows on step 1 only, unless the viewer asks for it on every step
+  const mask = forceMaskAt(s);
+  if (mask) {
+    const y0 = sg > 0 ? 0 : split, y1 = sg > 0 ? split : H;
+    el('rect', { x: 0, y: y0, width: W, height: y1 - y0, fill: T.force.tint, 'fill-opacity': T.force.alpha }, g);
+    el('line', { x1: 0, y1: split, x2: W, y2: split, stroke: T.force.tint, 'stroke-opacity': .22, 'stroke-width': .15, 'stroke-dasharray': '.8 .8' }, g);
+  }
+  // labels sit just above the bottom end zone, away from the play: centred in each half with the mask,
+  // otherwise static, one on each side of the field
   const lx = EZ + 1.8;
   const label = (side, text, color) => {   // side: +1 right of the split line, -1 left
-    const mid = side > 0 ? (split + H) / 2 : split / 2;
+    const mid = !mask ? (side > 0 ? H * .75 : H * .25) : side > 0 ? (split + H) / 2 : split / 2;
     const y = clamp(mid, 3.6, H - 3.6);   // keep the whole word inside the field
     const t = el('g', { transform: `translate(${lx} ${y})` }, g);
     el('text', { transform: upright(), 'font-size': 1.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: color, opacity: .7, 'font-weight': 700, 'letter-spacing': .08 }, t).textContent = text;
@@ -531,10 +566,6 @@ function drawField(g) {
   el('rect', { x: 0, y: 0, width: W, height: H, ...line }, g);
   el('line', { x1: EZ, y1: 0, x2: EZ, y2: H, ...line }, g);
   el('line', { x1: W - EZ, y1: 0, x2: W - EZ, y2: H, ...line }, g);
-  for (const bx of [EZ + 18, W - EZ - 18]) {
-    el('line', { x1: bx - .7, y1: H/2 - .7, x2: bx + .7, y2: H/2 + .7, ...line }, g);
-    el('line', { x1: bx - .7, y1: H/2 + .7, x2: bx + .7, y2: H/2 - .7, ...line }, g);
-  }
   const lbl = { fill: T.label, opacity: .7, 'font-size': 3, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 800, 'letter-spacing': .4 };
   const r1 = portrait ? 90 : -90, r2 = 90;
   el('text', { x: EZ / 2, y: H / 2, ...lbl, transform: `rotate(${r1} ${EZ/2} ${H/2})` }, g).textContent = 'EN-BUT';
@@ -663,7 +694,7 @@ function renderSteps() {
     box.appendChild(b);
   });
   const add = document.createElement('button');
-  add.className = 'chip add'; add.textContent = '+'; add.setAttribute('aria-label', 'Ajouter une étape');
+  add.className = 'chip add edit-only'; add.textContent = '+'; add.setAttribute('aria-label', 'Ajouter une étape');
   add.onclick = addStep;
   box.appendChild(add);
   const act = box.children[stepIdx];
@@ -691,7 +722,7 @@ function renderLibrary() {
       it.firstChild.textContent = p.name || '(sans nom)';
       it.lastChild.textContent = p.steps.length + ' ét.';
       const st = stateOf(p);
-      if (st !== 'published') {
+      if (st !== 'published' && !isView()) {
         const t = document.createElement('span'); t.className = 'tag';
         t.textContent = st === 'draft' ? 'brouillon' : 'modifié';
         it.lastChild.prepend(t);
@@ -702,13 +733,16 @@ function renderLibrary() {
   }
 }
 
-function autosize() { const n = $('note'); n.style.height = 'auto'; n.style.height = Math.min(n.scrollHeight + 2, 96) + 'px'; }
+function autosize() { const n = $('note'); n.parentElement.classList.toggle('empty', !n.value.trim()); n.style.height = 'auto';
+  // the whole instruction shows (the field shrinks to make room), up to 40 % of the screen height
+  n.style.height = Math.min(n.scrollHeight + 2, Math.round(window.innerHeight * .4)) + 'px'; }
 
 function renderAll() {
   if (document.activeElement !== $('name')) $('name').value = play.name;
   document.querySelectorAll('#category button').forEach(b => b.classList.toggle('on', b.dataset.v === play.category));
   if (document.activeElement !== $('note')) { $('note').value = play.steps[stepIdx].note || ''; autosize(); }
   renderPubState();
+  renderMode();
   const force = forceAt(play, stepIdx), holder = discHolder(play, stepIdx);
   const sg = openSideOf(force, holder ? posAt(stepIdx, holder)[1] : H / 2);
   $('dirBadge').textContent = sg > 0 ? 'Attaque ▲ · Ouvert ▶' : sg < 0 ? '◀ Ouvert · Attaque ▲' : 'Attaque ▲';
@@ -794,6 +828,7 @@ function pickPiece(p) {
   return best;
 }
 svg.addEventListener('pointerdown', e => {
+  if (isView()) return;   // spectators watch: nothing on the field moves under their finger
   if (playing) stop();
   e.preventDefault();
   const p = fieldPoint(e), additive = multiMode || e.shiftKey || e.ctrlKey || e.metaKey;
@@ -1300,7 +1335,7 @@ async function unpublish(p) {
 function renderPubState() {
   const st = stateOf(play), editor = isEditor();
   const txt = { draft: 'brouillon, non publié', modified: 'modifications non publiées', published: 'publié' }[st];
-  $('catLabel').textContent = `${play.category || 'Attaque'} · ${txt}`;
+  $('catLabel').textContent = isView() ? (play.category || 'Attaque') : `${play.category || 'Attaque'} · ${txt}`;
   $('btnPublish').hidden = !editor;
   $('btnPublish').disabled = busy || st === 'published';
   $('btnPublish').classList.toggle('dirty', st !== 'published');
@@ -1361,6 +1396,69 @@ $('ghForget').onclick = () => {
   toast('Jeton supprimé de cet appareil');
 };
 
+/* ---------- spectator / editor modes ----------
+   Spectator: playback only (play, previous / next, numbered steps, speed, display toggles, sharing) and a legend.
+   Editor: the full set. The choice is remembered on the device; editors (a saved token) start in edit mode. */
+const MODE_STORE = 'ultiPlaybook.mode';
+function setMode(m, announce) {
+  document.body.classList.toggle('view', m === 'view');
+  try { localStorage.setItem(MODE_STORE, m); } catch (e) {}
+  if (m === 'view') { sel = new Set(); multiMode = false; closeAll(); }
+  renderAll();
+  if (announce) toast(m === 'view' ? 'Mode spectateur' : 'Mode édition');
+}
+function renderMode() {
+  const view = isView();
+  $('btnMode').textContent = view ? '✎' : '👁';
+  $('btnMode').setAttribute('aria-label', view ? 'Passer en mode édition' : 'Passer en mode spectateur');
+  $('btnMode').title = $('btnMode').getAttribute('aria-label');
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'view') === view));
+  $('name').readOnly = view;
+  $('note').readOnly = view;
+  $('note').placeholder = view ? '' : 'Consigne de l\'étape (qui coupe, où va le disque…)';
+  renderLegend();
+}
+
+/* Legend: only what this play actually shows */
+function renderLegend() {
+  const box = $('legend');
+  box.classList.toggle('off', !$('showLegend').checked);
+  if (!isView() || !$('showLegend').checked) return;
+  const has = t => play.pieces.some(p => p.type === t);
+  const moves = play.steps.length > 1;
+  const arrow = (color, dash) => `<line x1="2" y1="8" x2="19" y2="8" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}" stroke-linecap="round"/><path d="M18 3.5 L25 8 L18 12.5 z" fill="${color}"/>`;
+  const items = [];
+  if (has('o')) items.push([`<circle cx="13" cy="8" r="6.5" fill="${T.off.fill}" stroke="#fff" stroke-width="1"/>`, 'Attaquant']);
+  if (has('d')) items.push([`<circle cx="13" cy="8" r="6" fill="#fff" stroke="${T.def.stroke}" stroke-width="2"/>`, 'Défenseur']);
+  if (has('disc')) items.push([`<circle cx="13" cy="8" r="5" fill="${T.disc.fill}" stroke="${T.disc.stroke}" stroke-width="1"/><circle cx="13" cy="8" r="2.8" fill="none" stroke="${T.disc.ring}" stroke-width=".7"/>`, 'Disque']);
+  if (has('cone')) items.push([`<polygon points="13,2 19,14 7,14" fill="${T.cone}" stroke="${T.coneStroke}" stroke-width=".8"/>`, 'Plot']);
+  if (moves && $('showTrails').checked) {
+    if (has('o')) items.push([arrow(T.off.trail, '4 2.5'), has('d') ? 'Course attaque' : 'Course']);
+    if (has('d')) items.push([arrow(T.def.trail, '4 2.5'), has('o') ? 'Course défense' : 'Course']);
+  }
+  if (moves && has('disc') && $('showDisc').checked) items.push([arrow(T.pass, '3.5 2'), 'Passe']);
+  if ($('showForce').checked && has('disc') && forceAt(play, stepIdx) !== 'none' && forceMaskAt(stepIdx))
+    items.push([`<rect x="2" y="2" width="22" height="12" rx="2" fill="${T.force.tint}" fill-opacity=".12" stroke="${T.force.tint}" stroke-opacity=".35" stroke-dasharray="2 1.5"/>`, 'Côté fermé (break)']);
+  box.innerHTML = '';
+  for (const [icon, label] of items) {
+    const it = document.createElement('span'); it.className = 'lg';
+    it.innerHTML = `<svg viewBox="0 0 26 16" aria-hidden="true">${icon}</svg>`;   // icons are built here from constants only
+    it.appendChild(document.createTextNode(label));
+    box.appendChild(it);
+  }
+}
+
+$('btnMode').onclick = () => setMode(isView() ? 'edit' : 'view', true);
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { if ((b.dataset.v === 'view') !== isView()) setMode(b.dataset.v, true); });
+$('showLegend').onchange = () => { try { localStorage.setItem('ultiPlaybook.legend', $('showLegend').checked ? '1' : '0'); } catch (e) {} renderLegend(); };
+try { if (localStorage.getItem('ultiPlaybook.legend') === '0') $('showLegend').checked = false; } catch (e) {}
+$('forceMaskAll').onchange = () => { try { localStorage.setItem('ultiPlaybook.maskAll', $('forceMaskAll').checked ? '1' : '0'); } catch (e) {} renderAll(); };
+try { if (localStorage.getItem('ultiPlaybook.maskAll') === '1') $('forceMaskAll').checked = true; } catch (e) {}
+document.body.classList.toggle('view', (() => {
+  try { const m = localStorage.getItem(MODE_STORE); if (m) return m === 'view'; } catch (e) {}
+  return !isEditor();
+})());
+
 let toastT;
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -1371,6 +1469,12 @@ function toast(msg) {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeAll(); if (sel.size) { sel = new Set(); renderAll(); } return; }
   if (e.target.matches('input,textarea,select')) return;
+  if (isView()) {   // spectators keep only the playback keys
+    if (e.key === 'ArrowLeft') $('btnPrev').click();
+    else if (e.key === 'ArrowRight') $('btnNext').click();
+    else if (e.key === ' ') { e.preventDefault(); $('btnPlay').click(); }
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); sel = new Set(play.pieces.map(p => p.id)); renderAll(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
   else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); }
@@ -1380,6 +1484,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* re-layout when the screen rotates or resizes */
+window.addEventListener('resize', autosize);
 let lastPortrait = null;
 new ResizeObserver(() => {
   layoutField();
