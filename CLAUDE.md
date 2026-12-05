@@ -66,7 +66,10 @@ step  = { note, pos: { [pieceId]: [x, y] }, bend?, force? }
   Un fichier JSON par système dans `plays/attaque/` ou `plays/defense/`, listés dans `plays/index.json`.
   Le bouton Publier committe via l'API GitHub avec un jeton fine-grained gardé dans le navigateur de l'éditeur.
 - **Le jeton ne doit jamais être écrit dans le dépôt, un fichier ou un log.**
-- Le dossier local n'est **pas** un dépôt git : après modification, `index.html` doit être renvoyé à la main sur github.com.
+- Le dossier local est un clone du dépôt (branche `main`) : committer et pousser avec git
+  (identifiants GitHub déjà enregistrés sur la machine, `gh` non installé).
+  Les éditeurs publient aussi depuis l'outil : faire `git pull` avant de modifier `plays/`.
+- `tactiques-prioritaires.json` (ancien format, à importer via l'outil) reste local et n'est pas committé.
 
 ## Pièges connus
 
