@@ -1,3 +1,12 @@
 {
- "plays": []
+ "plays": [
+  {
+   "id": "i6blpfj",
+   "name": "Vertical stack — under puis huck",
+   "category": "Attaque",
+   "path": "plays/attaque/vertical-stack-under-puis-huck.json",
+   "steps": 4,
+   "updated": "2026-12-05T22:11:54.757Z"
+  }
+ ]
 }
