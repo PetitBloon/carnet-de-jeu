@@ -1,0 +1,82 @@
+# Playbook Ultimate — notes pour Claude
+
+Outil d'édition et de lecture de systèmes d'ultimate frisbee pour une équipe.
+Le [README.md](README.md) s'adresse aux utilisateurs (mise en place, jetons, publication) ; ce fichier décrit
+les conventions et les décisions à respecter quand on modifie le code.
+
+## Principes
+
+- **Mobile d'abord** : usage principal sur téléphone (~375 px de large), en **portrait, attaque vers le haut**.
+  Toujours vérifier un changement en 375×812 avant le desktop.
+- **Un seul fichier** : tout l'outil est dans `index.html` (HTML, CSS, JS vanilla, SVG). Pas de dépendance,
+  pas de build, pas de framework. Garder ce principe sauf demande explicite.
+- **Interface en français**, vocabulaire d'ultimate francophone (ouvert / fermé, coup droit / revers, en-but, stack…).
+- Deux modes : **spectateur** (lecture seule, légende) et **édition** (tout). Toute nouvelle commande d'édition
+  doit être masquée en mode spectateur (`body.view`).
+
+## Modèle de données
+
+```
+play  = { id, name, category: 'Attaque'|'Défense', force, pieces, steps, pub? }
+piece = { id, type: 'o'|'d'|'disc'|'cone', label }
+step  = { note, pos: { [pieceId]: [x, y] }, bend?, force? }
+```
+
+- `posAt(s, id)` : position d'une pièce à l'étape s, avec repli sur les étapes précédentes puis suivantes.
+- `step.bend` : courbure de la passe qui **arrive** à cette étape (décalage perpendiculaire en mètres, courbe de Bézier quadratique).
+- `step.force` : surcharge de la force à partir de cette étape (`forceAt` remonte jusqu'à la dernière définie, sinon `play.force`).
+- `pub` : métadonnées de publication locales (chemin, hash) ; retirées par `publicPlay` avant envoi.
+- **Le format des fichiers `plays/**/*.json` est publié** : toute évolution doit rester rétrocompatible
+  (les anciens fichiers doivent toujours se charger).
+
+## Repères du terrain
+
+- x = longueur (0 → 100 m, l'attaque va vers x = 100), y = largeur (0 → 37 m), en-buts de 18 m (`EZ`).
+- Le portrait est obtenu par une rotation du groupe « monde » (`matrix(0 -1 1 0 0 W)`) ;
+  les textes et plots sont redressés avec `upright()`.
+- **Droite de l'écran = +y.** Côté ouvert : coup droit = +1 (droite), revers = −1 (gauche).
+
+## Règles d'ultimate déjà actées (ne pas changer sans demande)
+
+- **Homme à homme** : le marqueur se place côté **fermé** (`markerSpot`), les autres défenseurs côté **ouvert** (`denySpot`) pour empêcher les passes dans l'ouvert.
+- **Réception** : le disque attrapé reste du côté d'où il arrive (`catchSpot`), jamais dans la main qui lance (sinon trajectoire en crochet).
+- **Force** : demi-terrain fermé légèrement teinté + ligne de séparation qui suivent le lanceur ;
+  mentions « ouvert / fermé » **fixes au-dessus de l'en-but du bas** (pas sur le jeu). Toucher une mention inverse la force.
+- Lanceurs supposés **droitiers**.
+- Après un changement de force, « Homme à homme » doit être réappliqué (limite connue).
+
+## Visuel
+
+- Palette **« Feutre marine »** sur fond blanc, centralisée dans l'objet `T` : passer par `T`, pas de couleur en dur.
+- Attaque bleu marine plein ; **défense en rouge « vide »** (fond blanc, contour rouge) : choix délibéré de l'utilisateur.
+- Affichage discret : éviter tout élément qui gêne la lecture de la tactique.
+
+## Interaction
+
+- Sélection par **distance** (`pickPiece`, `REACH`) avec **priorité au disque** ; pas de hit-test DOM.
+- La poignée de courbure (losange) n'apparaît que si le disque seul est sélectionné et que la passe fait ≥ 5 m.
+- Multi-sélection : ensemble `sel`, lasso, mode Multi, déplacement de groupe borné au terrain.
+- Toute modification passe par `mutate(fn)` (pile d'annulation + sauvegarde + rendu).
+
+## Stockage et publication
+
+- Clés localStorage : `ultiPlaybook.v1` (bibliothèque), `.speed`, `.gh` (dépôt + jeton), `.mode`, `.legend`, `.maskAll`.
+  Les accès sont toujours dans un `try/catch` (localStorage indisponible dans certains aperçus).
+- Publication : GitHub Pages, dépôt `PetitBloon/playbook-ultimate` (branche `main`).
+  Un fichier JSON par système dans `plays/attaque/` ou `plays/defense/`, listés dans `plays/index.json`.
+  Le bouton Publier committe via l'API GitHub avec un jeton fine-grained gardé dans le navigateur de l'éditeur.
+- **Le jeton ne doit jamais être écrit dans le dépôt, un fichier ou un log.**
+- Le dossier local n'est **pas** un dépôt git : après modification, `index.html` doit être renvoyé à la main sur github.com.
+
+## Pièges connus
+
+- Le système d'exemple (`samplePlay`) est construit avant la déclaration de certaines `const` :
+  utiliser des fonctions déclarées (hoistées, comme `catchSpot`) ou des valeurs en dur, sinon erreur TDZ.
+- Ne pas indiquer Claude comme auteur dans les commits.
+
+## Vérification
+
+- Tester dans le navigateur intégré en **375×812** puis en desktop, et contrôler la console (aucune erreur).
+- Pour simuler des gestes, déclencher des `PointerEvent` en JS plutôt que des clics à l'écran
+  (les clics de l'utilisateur dans le panneau perturbent les tests).
+- Penser à vérifier les deux modes (spectateur / édition) et un système avec plusieurs étapes.
