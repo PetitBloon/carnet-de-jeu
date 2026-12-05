@@ -53,6 +53,7 @@
   .play:active{transform:scale(.95)}
   .nav{width:40px;height:44px;border-radius:12px;background:var(--panel);font-size:18px;flex:none}
   .nav:disabled{opacity:.3}
+  .nav.speed{width:auto;min-width:48px;padding:0 8px;font-size:13px;font-weight:700;color:var(--acc)}
   .steps{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
   .steps::-webkit-scrollbar{display:none}
   .chip{min-width:44px;height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-weight:700;flex:none}
@@ -168,6 +169,7 @@
       <button class="nav" id="btnPrev" aria-label="Étape précédente">‹</button>
       <button class="play" id="btnPlay" aria-label="Lecture">▶</button>
       <button class="nav" id="btnNext" aria-label="Étape suivante">›</button>
+      <button class="nav speed" id="btnSpeed" aria-label="Vitesse de lecture">1×</button>
       <div class="steps" id="steps"></div>
     </div>
 
@@ -213,9 +215,11 @@
     <button data-v="Attaque">Attaque</button><button data-v="Défense">Défense</button>
   </div>
   <div class="label">Lecture</div>
-  <div class="seg" id="speed">
-    <button data-v="0.5">0,5×</button><button data-v="1" class="on">1×</button><button data-v="2">2×</button>
+  <div class="seg wrap" id="speed">
+    <button data-v="0.25">0,25×</button><button data-v="0.5">0,5×</button><button data-v="0.75">0,75×</button>
+    <button data-v="1">1×</button><button data-v="1.5">1,5×</button><button data-v="2">2×</button>
   </div>
+  <div class="hint">Le bouton de vitesse à côté de la lecture passe d'une vitesse à l'autre, même pendant l'animation.</div>
   <label class="switch">Lecture en boucle <input type="checkbox" id="loop"></label>
   <div class="label" id="forceLabel">Force de la défense</div>
   <div class="seg wrap" id="force">
@@ -352,7 +356,10 @@ const save = () => {
 let play = lib.plays[0];
 let stepIdx = 0, sel = new Set(), playing = false, undo = [];
 let multiMode = false, lasso = null;   // lasso: [[x1, y1], [x2, y2]] while drawing a selection box
-let speed = 1, portrait = false;
+const SPEED_STORE = 'ultiPlaybook.speed', STEP_MS = 1300;   // STEP_MS: one step at 1×
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2];
+let speed = (() => { try { return parseFloat(localStorage.getItem(SPEED_STORE)) || 1; } catch (e) { return 1; } })();
+let portrait = false, playRun = 0;
 
 function pushUndo() { undo.push(JSON.stringify(play)); if (undo.length > 60) undo.shift(); }
 function mutate(fn) { pushUndo(); fn(); save(); renderAll(); }
@@ -738,19 +745,20 @@ function start() {
   if (stepIdx >= last) stepIdx = 0;
   playing = true; sel = new Set(); $('delSel').disabled = true;
   $('btnPlay').textContent = '❚❚'; $('btnPlay').setAttribute('aria-label', 'Pause');
-  let from = stepIdx, t0 = null;
+  // progress accumulates frame by frame, so changing the speed mid-play doesn't make pieces jump
+  let from = stepIdx, t = 0, prev = null;
+  const run = ++playRun;   // a quick pause/play must not leave the previous loop running alongside
   showNote(from + 1);
   const frame = ts => {
-    if (!playing) return;
-    const dur = 1300 / speed;
-    if (t0 === null) t0 = ts;
-    let t = (ts - t0) / dur;
+    if (!playing || run !== playRun) return;
+    if (prev !== null) t += Math.min(ts - prev, 100) / (STEP_MS / speed);
+    prev = ts;
     if (t >= 1) {
-      from++; t0 = ts; t = 0;
+      from++; t = 0;
       stepIdx = from; renderSteps();
       if (from >= last) {
         if ($('loop').checked) {
-          from = 0; stepIdx = 0; t0 = null; renderSteps();
+          from = 0; stepIdx = 0; prev = null; renderSteps();
           renderField(currentPositions(0), 0, 1); setBadge(0); showNote(1);
           setTimeout(() => requestAnimationFrame(frame), 600); return;
         }
@@ -963,10 +971,19 @@ $('btnPlay').onclick = () => playing ? (stop(), renderAll()) : start();
 document.querySelectorAll('#sheetForm [data-f]').forEach(b => b.onclick = () => {
   mutate(() => FORMATIONS[b.dataset.f](play, stepIdx)); closeAll();
 });
-document.querySelectorAll('#speed button').forEach(b => b.onclick = () => {
-  speed = parseFloat(b.dataset.v);
-  document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x === b));
-});
+/* playback speed: chosen in the options sheet or cycled with the button next to Play; remembered on this device */
+const fmtSpeed = v => String(v).replace('.', ',') + '×';
+function setSpeed(v, announce) {
+  speed = v;
+  try { localStorage.setItem(SPEED_STORE, String(v)); } catch (e) {}
+  document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', parseFloat(x.dataset.v) === v));
+  $('btnSpeed').textContent = fmtSpeed(v);
+  $('btnSpeed').setAttribute('aria-label', `Vitesse de lecture : ${fmtSpeed(v)}`);
+  if (announce) toast(`Vitesse ${fmtSpeed(v)}`);
+}
+document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(parseFloat(b.dataset.v)));
+$('btnSpeed').onclick = () => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length], true);
+setSpeed(SPEEDS.includes(speed) ? speed : 1);
 
 $('showForce').onchange = renderAll;
 document.querySelectorAll('#force button').forEach(b => b.onclick = () => {
