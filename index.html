@@ -144,14 +144,22 @@
   .optgroup{display:flex;gap:3px;flex:none}
   .optchip{width:28px;height:24px;border-radius:7px;font-size:12px;font-weight:800;color:var(--opt);border:1.5px solid var(--opt);background:var(--panel);padding:0}
   .optchip.on{background:var(--opt);color:#fff}
-  /* the fork panel: one card per option */
+  /* the fork panel: one row of option pills (keeps the field from shrinking on the fork step);
+     the details of an option open below only once its pill is tapped */
   .fork{padding:0 10px 6px}
-  .fork-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin:0 2px 5px}
+  .fork-head{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin:0 2px}
+  #forkPills{flex:1;min-width:0;display:flex;gap:6px}
+  .fpill{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 4px;border-radius:999px;background:var(--panel);border:1.5px solid var(--opt);font-size:13px;font-weight:700;color:var(--ink);transition:opacity .15s}
+  .fpill .fl{margin-left:0}
+  .fpill .fa{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fpill .fa:empty{display:none}
+  .fpill.on{background:color-mix(in srgb,var(--opt) 28%,var(--panel))}
+  .fpill.dim{opacity:.35}
+  #forkCards:not(:empty){margin-top:5px}
   .fall{background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink);flex:none}
   .fall.on{background:var(--acc);color:var(--acc-ink)}
   #forkCards{display:flex;flex-direction:column;gap:5px}
-  .fcard{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 0;border-radius:0 10px 10px 0;background:var(--panel);border-left:4px solid var(--opt);cursor:pointer;transition:opacity .15s;min-height:44px}
-  .fcard.dim{opacity:.35}
+  .fcard{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 10px;border-radius:0 10px 10px 0;background:var(--panel);border-left:4px solid var(--opt);min-height:44px}
   .fl{flex:none;width:24px;height:24px;margin-left:8px;border-radius:50%;background:var(--opt);color:#fff;font-size:12px;display:grid;place-items:center}
   .ft{flex:1;min-width:0;font-size:14px;line-height:1.3}
   .ft b{color:var(--opt);filter:brightness(1.35)}
@@ -162,8 +170,7 @@
   .fgo:disabled{opacity:.4}
   .fdel{flex:none;width:34px;height:34px;border-radius:8px;color:var(--danger)}
   .fadd{align-self:flex-start;padding:7px 12px;border-radius:999px;border:1px dashed var(--line);color:var(--acc);font-weight:700;font-size:13px}
-  #forkHead{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .fork-head .fadd{flex:none;padding:5px 10px}
+  .fork-head .fadd{flex:none;align-self:auto;padding:0 10px;height:34px}
   @media (max-width:600px){
     .ft{font-size:13px} .fgo{padding:7px 8px;font-size:12px}
     .fcard{gap:6px} .fl{margin-left:6px}
@@ -227,7 +234,7 @@
     <div class="note"><textarea id="note" rows="1" placeholder="Consigne de l'étape (qui coupe, où va le disque…)"></textarea></div>
 
     <section class="fork" id="fork" hidden aria-label="Fourche : options">
-      <div class="fork-head"><span id="forkHead"></span><button id="btnAll" class="fall">▶ Tout voir</button></div>
+      <div class="fork-head"><div id="forkPills"></div><button id="btnAll" class="fall">▶ Tout voir</button></div>
       <div id="forkCards"></div>
     </section>
 
@@ -1388,29 +1395,57 @@ const canHover = matchMedia('(hover: hover)').matches;
 function setFocusOpt(i) {
   if (focusOpt === i) return;
   focusOpt = i;
-  document.querySelectorAll('#forkCards .fcard').forEach(c => c.classList.toggle('dim', focusOpt !== null && +c.dataset.i !== focusOpt));
+  document.querySelectorAll('#forkPills .fpill').forEach(c => c.classList.toggle('dim', focusOpt !== null && +c.dataset.i !== focusOpt));
   if (!playing) renderField(currentPositions(stepIdx), stepIdx);
 }
 function renderFork() {
   const box = $('fork'), show = atFork() && (!playing || $('btnAll').classList.contains('on'));
   box.hidden = !show;
   if (!show) return;
-  const cards = $('forkCards'), edit = !isView(), touring = playing;
+  const cards = $('forkCards'), pills = $('forkPills'), edit = !isView(), touring = playing;
   // keep the editor's inputs while they type
   if (edit && cards.contains(document.activeElement) && cards.dataset.n === String(opts().length)) return;
+  if (pinnedOpt !== null && !opts()[pinnedOpt]) pinnedOpt = null;
   cards.innerHTML = ''; cards.dataset.n = opts().length;
-  $('forkHead').textContent = edit ? 'Fourche · décrivez chaque option' : 'Fourche · selon ce qu\'il voit, le joueur choisit';
+  box.setAttribute('aria-label', edit ? 'Fourche : touchez une option pour la décrire' : 'Fourche : selon ce qu\'il voit, le joueur choisit');
+  // one pill per option: a tap pins it alone on the field and opens its details below; a second tap closes them.
+  // With a mouse, hovering previews an option and leaving returns to the pinned one.
+  pills.innerHTML = '';
   opts().forEach((o, i) => {
+    const pl = document.createElement('button');
+    pl.className = 'fpill' + (pinnedOpt === i ? ' on' : '') + (focusOpt !== null && focusOpt !== i ? ' dim' : '');
+    pl.dataset.i = i; pl.style.setProperty('--opt', OPT_COLORS[i]);
+    pl.setAttribute('aria-pressed', pinnedOpt === i);
+    pl.title = (o.read ? o.read + ' → ' : '') + (o.act || `Option ${LETTERS[i]}`);
+    const l = document.createElement('b'); l.className = 'fl'; l.textContent = LETTERS[i];
+    const a = document.createElement('span'); a.className = 'fa'; a.textContent = o.act || (edit ? 'à décrire' : '');
+    pl.append(l, a);
+    pl.onclick = () => {
+      if (touring) return;
+      pinnedOpt = pinnedOpt === i ? null : i;
+      renderFork();
+      setFocusOpt(pinnedOpt === null && canHover ? i : pinnedOpt);
+    };
+    if (canHover) {
+      pl.onmouseenter = () => { if (!touring) setFocusOpt(i); };
+      pl.onmouseleave = () => { if (!touring && !cards.contains(document.activeElement)) setFocusOpt(pinnedOpt); };
+    }
+    pills.appendChild(pl);
+  });
+  opts().forEach((o, i) => {
+    if (i !== pinnedOpt) return;   // details: the pinned option only
     const c = document.createElement('div');
-    c.className = 'fcard' + (focusOpt !== null && focusOpt !== i ? ' dim' : '');
+    c.className = 'fcard';
     c.dataset.i = i; c.style.setProperty('--opt', OPT_COLORS[i]);
-    const l = document.createElement('b'); l.className = 'fl'; l.textContent = LETTERS[i]; c.appendChild(l);
     if (edit) {
       const f = document.createElement('div'); f.className = 'ffields';
       for (const [key, ph] of [['read', 'Si… (ce qu\'il voit)'], ['act', '→ action']]) {
         const inp = document.createElement('input');
         inp.type = 'text'; inp.value = o[key] || ''; inp.placeholder = ph; inp.maxLength = 80;
-        inp.oninput = () => { o[key] = inp.value; save(); renderPubState(); };
+        inp.oninput = () => {
+          o[key] = inp.value; save(); renderPubState();
+          const pl = pills.children[i]; if (pl && key === 'act') pl.lastChild.textContent = o.act || 'à décrire';
+        };
         inp.onfocus = () => setFocusOpt(i);
         f.appendChild(inp);
       }
@@ -1434,17 +1469,6 @@ function renderFork() {
       del.onclick = e => { e.stopPropagation(); deleteOption(i); };
       c.appendChild(del);
     }
-    // a tap (or click) pins the option alone on the field, a second one shows them all again;
-    // with a mouse, hovering previews an option and leaving the card returns to the pinned one
-    c.onclick = e => {
-      if (touring || e.target.closest('input,button')) return;
-      pinnedOpt = pinnedOpt === i ? null : i;
-      setFocusOpt(pinnedOpt === null && canHover ? i : pinnedOpt);
-    };
-    if (canHover) {
-      c.onmouseenter = () => { if (!touring) setFocusOpt(i); };
-      c.onmouseleave = () => { if (!touring && !cards.contains(document.activeElement)) setFocusOpt(pinnedOpt); };
-    }
     cards.appendChild(c);
   });
   // "+ Option" sits in the header, next to "Tout voir", to keep the panel short on a phone
@@ -1452,7 +1476,8 @@ function renderFork() {
   head.querySelectorAll('.fadd').forEach(b => b.remove());
   if (edit && opts().length < MAX_OPTS) {
     const add = document.createElement('button');
-    add.className = 'fadd'; add.textContent = `+ Option ${LETTERS[opts().length]}`;
+    add.className = 'fadd'; add.textContent = `+ ${LETTERS[opts().length]}`;
+    add.title = `Ajouter l'option ${LETTERS[opts().length]}`; add.setAttribute('aria-label', add.title);
     add.onclick = addOption;
     head.insertBefore(add, $('btnAll'));
   }
