@@ -322,6 +322,7 @@
   <div class="label">Partager</div>
   <button class="list-btn" id="btnShare"><span class="e">🔗</span>Copier le lien du système</button>
   <button class="list-btn" id="btnPng"><span class="e">🖼️</span>Image de l'étape (PNG)</button>
+  <button class="list-btn" id="btnPngAll"><span class="e">🗂️</span>Planche de toutes les étapes (PNG)</button>
   <div class="edit-only">
     <button class="list-btn" id="btnExport"><span class="e">⬇️</span>Exporter tout le playbook</button>
     <button class="list-btn" id="btnImport"><span class="e">⬆️</span>Importer un fichier</button>
@@ -1640,22 +1641,136 @@ function readHash() {
   history.replaceState(null, '', location.href.split('#')[0]);
 }
 
-$('btnPng').onclick = () => {
+/* ---- PNG images ----
+   The field is drawn into an image as a standalone SVG: it no longer inherits the page's CSS,
+   so its font is written into it (otherwise the texts fall back on a serif font). */
+const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const PNG_BG = '#0d1611';
+function fieldImage(w, h) {
+  const xml = new XMLSerializer().serializeToString(svg)
+    .replace('<svg', `<svg width="${w}" height="${h}"`)
+    .replace('>', `><style>text{font-family:${FONT}}</style>`);
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => ok(img); img.onerror = ko;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+  });
+}
+const fileName = s => s.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim() || 'systeme';
+const savePng = (c, name) => c.toBlob(b => b ? download(name, b) : toast('Image trop grande pour ce navigateur'));
+/* text cut into lines of at most maxW pixels, max lines (the last one ends with … if cut) */
+function wrapText(ctx, text, maxW, max) {
+  const out = [];
+  for (const para of String(text).split('\n')) {
+    if (!para.trim()) continue;
+    let line = '';
+    for (const w of para.split(/\s+/)) {
+      const t = line ? line + ' ' + w : w;
+      if (ctx.measureText(t).width <= maxW || !line) line = t; else { out.push(line); line = w; }
+    }
+    if (line) out.push(line);
+  }
+  if (out.length > max) {
+    out.length = max;
+    let l = out[max - 1];
+    while (l && ctx.measureText(l + '…').width > maxW) l = l.slice(0, -1);
+    out[max - 1] = l + '…';
+  }
+  return out;
+}
+const forkLabel = () => `fourche : ${opts().map((o, i) => LETTERS[i] + (o.act ? ' ' + o.act : '')).join(', ')}`;
+
+$('btnPng').onclick = async () => {
+  closeAll();
   const vb = svg.viewBox.baseVal, k = 16;
   const cw = Math.round(vb.width * k), ch = Math.round(vb.height * k);
-  const xml = new XMLSerializer().serializeToString(svg).replace('<svg', `<svg width="${cw}" height="${ch}"`);
-  const img = new Image();
-  img.onload = () => {
-    const c = document.createElement('canvas'); c.width = cw; c.height = ch + 70;
+  try {
+    const img = await fieldImage(cw, ch);
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch + 96;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#0d1611'; ctx.fillRect(0, 0, c.width, c.height);
-    const lbl = atFork() ? `étape ${stepIdx + 1} (fourche : ${opts().map((o, i) => LETTERS[i] + (o.act ? ' ' + o.act : '')).join(', ')})` : `étape ${stepLabel(stepIdx)}`;
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 30px system-ui'; ctx.fillText(`${play.name} — ${lbl}`, 20, 46);
-    ctx.drawImage(img, 0, 70, cw, ch);
-    c.toBlob(b => download(`${play.name.replace(/[^\w\- ]+/g, '')}-etape-${stepLabel(stepIdx)}.png`, b));
-  };
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
-  closeAll();
+    ctx.fillStyle = PNG_BG; ctx.fillRect(0, 0, c.width, c.height);
+    const lbl = atFork() ? `Étape ${stepIdx + 1} · ${forkLabel()}` : `Étape ${stepLabel(stepIdx)}`;
+    ctx.fillStyle = '#fff'; ctx.font = `bold 30px ${FONT}`;
+    ctx.fillText(wrapText(ctx, play.name, cw - 40, 1)[0], 20, 42);
+    ctx.fillStyle = '#9fb3a8'; ctx.font = `22px ${FONT}`;
+    ctx.fillText(wrapText(ctx, lbl, cw - 40, 1)[0], 20, 78);
+    ctx.drawImage(img, 0, 96, cw, ch);
+    savePng(c, `${fileName(play.name)}-etape-${stepLabel(stepIdx)}.png`);
+  } catch (e) { toast('Image impossible à créer'); }
+};
+
+/* One sheet with every step: the common steps, then one row per option (its reading, then its steps).
+   Each step is drawn on the field as it shows on screen (trails, fading, players to read), with its note. */
+$('btnPngAll').onclick = async () => {
+  closeAll(); stopAll();
+  const keep = { branch, stepIdx, focusOpt, pinnedOpt, sel };
+  sel = new Set(); focusOpt = null;
+  const vb = svg.viewBox.baseVal;
+  const n = allSteps().length, COLS = Math.min(4, n);
+  // scale: sharp, but within what phones accept for a canvas (~16 Mpx)
+  let k = 10;
+  const rowsGuess = Math.ceil(play.steps.length / COLS) + opts().length * Math.ceil(Math.max(1, ...opts().map(o => o.steps.length)) / COLS);
+  while (k > 5 && (COLS * vb.width * k) * (rowsGuess * (vb.height * k + 200) + 160) > 14e6) k--;
+  const cw = Math.round(vb.width * k), ch = Math.round(vb.height * k);
+  const sections = [];
+  try {
+    const shoot = async i => {
+      stepIdx = i;
+      renderField(currentPositions(i), i);
+      return { img: await fieldImage(cw, ch), label: atFork(i) ? `Étape ${i + 1} · fourche` : `Étape ${stepLabel(i)}`, note: path()[i].note || '' };
+    };
+    branch = null;
+    const trunk = { items: [] };
+    for (let i = 0; i < play.steps.length; i++) trunk.items.push(await shoot(i));
+    sections.push(trunk);
+    for (let b = 0; b < opts().length; b++) {
+      branch = b;
+      const o = opts()[b], sec = { color: OPT_COLORS[b], letter: LETTERS[b], title: (o.read ? `Si ${o.read.replace(/^si\s+/i, '').replace(/^\p{Lu}(?!\p{Lu})/u, c => c.toLowerCase())} → ` : '') + (o.act || `option ${LETTERS[b]}`), items: [] };
+      for (let j = 0; j < o.steps.length; j++) sec.items.push(await shoot(play.steps.length + j));
+      sections.push(sec);
+    }
+  } catch (e) { toast('Image impossible à créer'); return; }
+  finally { branch = keep.branch; stepIdx = keep.stepIdx; focusOpt = keep.focusOpt; pinnedOpt = keep.pinnedOpt; sel = keep.sel; renderAll(); }
+
+  // layout
+  const GAP = 24, M = 32, LBL = 40, NOTE_LH = 24, NOTE_MAX = 5, HEAD = 110, SEC = 56;
+  const W = M * 2 + COLS * cw + (COLS - 1) * GAP;
+  const c = document.createElement('canvas'), ctx = c.getContext('2d');
+  ctx.font = `17px ${FONT}`;
+  const rows = [];
+  for (const sec of sections) {
+    for (let r = 0; r * COLS < sec.items.length; r++) {
+      const items = sec.items.slice(r * COLS, r * COLS + COLS).map(it => ({ ...it, lines: wrapText(ctx, it.note, cw, NOTE_MAX) }));
+      rows.push({ sec: r === 0 ? sec : null, items, h: LBL + ch + 12 + Math.max(1, ...items.map(it => it.lines.length)) * NOTE_LH });
+    }
+  }
+  c.width = W;
+  c.height = HEAD + rows.reduce((s, r) => s + r.h + GAP + (r.sec && r.sec.title ? SEC : 0), 0) + M - GAP;
+  ctx.fillStyle = PNG_BG; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#fff'; ctx.font = `bold 38px ${FONT}`;
+  ctx.fillText(wrapText(ctx, play.name, W - 2 * M, 1)[0], M, M + 38);
+  ctx.fillStyle = '#9fb3a8'; ctx.font = `20px ${FONT}`;
+  ctx.fillText(`${play.category} · ${play.steps.length} étape${play.steps.length > 1 ? 's' : ''}${opts().length ? ` + ${opts().length} options` : ''}`, M, M + 72);
+  let y = HEAD;
+  for (const row of rows) {
+    if (row.sec && row.sec.title) {
+      ctx.fillStyle = row.sec.color; ctx.beginPath(); ctx.arc(M + 16, y + 22, 16, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = `bold 18px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText(row.sec.letter, M + 16, y + 28);
+      ctx.textAlign = 'left'; ctx.font = `bold 22px ${FONT}`;
+      ctx.fillText(wrapText(ctx, row.sec.title, W - 2 * M - 48, 1)[0], M + 44, y + 30);
+      y += SEC;
+    }
+    row.items.forEach((it, col) => {
+      const x = M + col * (cw + GAP);
+      ctx.fillStyle = '#fff'; ctx.font = `bold 22px ${FONT}`; ctx.fillText(it.label, x, y + 26);
+      ctx.drawImage(it.img, x, y + LBL, cw, ch);
+      ctx.fillStyle = '#dce6e0'; ctx.font = `17px ${FONT}`;
+      it.lines.forEach((l, li) => ctx.fillText(l, x, y + LBL + ch + 12 + (li + 1) * NOTE_LH - 6));
+    });
+    y += row.h + GAP;
+  }
+  savePng(c, `${fileName(play.name)}-toutes-les-etapes.png`);
 };
 
 /* ---------- site: published plays ----------
