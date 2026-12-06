@@ -473,6 +473,7 @@ let portrait = false, playRun = 0;
 /* paused: the clock of the animation is frozen, pieces stay where they are; animT: progress of the move
    from stepIdx to the next step (0 when no move is under way) */
 let paused = false, animT = 0;
+let forkHold = false;   // playback stands on the fork, showing every option (holdFork)
 const isView = () => document.body.classList.contains('view');   // spectator mode: watch only
 
 /* ---- options (a fork) ----
@@ -759,7 +760,8 @@ function handlePoint() {
 function drawDiscRoute(g, seg) {
   const d = discPiece();
   if (!d || path().length < 2 || !$('showDisc').checked) return;
-  const last = path().length - 1;
+  // before the fork, what follows it depends on the option: only the trunk's passes are drawn
+  const f = forkIdx(), last = f >= 0 && seg < f ? f : path().length - 1;
   for (let k = 1; k <= last; k++) {
     const a = posAt(k - 1, d.id), b = posAt(k, d.id);
     const { len } = chord(a, b);
@@ -1082,7 +1084,7 @@ function renderPlayState() {
   setPlayIcon(playing && !paused);
 }
 function stop() {
-  playing = false; paused = false; animT = 0;
+  playing = false; paused = false; animT = 0; forkHold = false;
   renderPlayState();
   $('btnAll').classList.remove('on');
 }
@@ -1171,6 +1173,12 @@ async function start() {
   focusOpt = null;
   const run = beginPlay();
   for (;;) {
+    // through the fork with an option chosen: stop on the fork a moment, every option shown, the chosen one ahead
+    const f = forkIdx();
+    if (branch !== null && f >= 0 && stepIdx <= f && end() > f) {
+      if (stepIdx < f && !(await runAnim(stepIdx, f))) return;
+      if (!(await holdFork(run))) return;
+    }
     if (!(await runAnim(stepIdx, end()))) return;
     if (!$('loop').checked) break;
     stepIdx = 0; renderSteps(); renderField(currentPositions(0), 0); setBadge(0); showNote(0);
@@ -1179,6 +1187,16 @@ async function start() {
   }
   stop(); renderAll();
   if (atFork() && branch === null) toast('Fourche : choisissez une option, ou « Tout voir »');
+}
+/* Playing through the fork: the fork view (every option, the chosen one ahead) for a moment.
+   Resolves whether playback goes on. */
+async function holdFork(run) {
+  const f = forkIdx();
+  stepIdx = f; focusOpt = branch; forkHold = true;
+  renderSteps(); renderFork(); renderField(currentPositions(f), f); showNote(f);
+  await sleep(1500 / speed);
+  forkHold = false; focusOpt = null; renderFork();
+  return playing && run === playRun;
 }
 /* "Tout voir": the trunk, a pause on the fork with every option, then each option in turn,
    isolated on the fork before it plays, and back to the fork. */
@@ -1535,7 +1553,7 @@ function setFocusOpt(i) {
   if (!playing) renderField(currentPositions(stepIdx), stepIdx);
 }
 function renderFork() {
-  const box = $('fork'), show = atFork() && (!playing || $('btnAll').classList.contains('on'));
+  const box = $('fork'), show = atFork() && (!playing || forkHold || $('btnAll').classList.contains('on'));
   box.hidden = !show;
   document.body.classList.toggle('atfork', show);
   if (!show) return;

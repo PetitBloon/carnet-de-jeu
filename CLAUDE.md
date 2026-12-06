@@ -35,6 +35,8 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - **Fourche (options)** : au plus une par système, toujours sur la **dernière étape** de `play.steps` (le tronc) ;
   2 à 3 options (A, B, C), qui ne se rejoignent jamais. `branch` = option choisie, `path()` = tronc + étapes de l'option.
   Lire et écrire les étapes via `path()` / `stepsOf(p)`, jamais `play.steps` seul. Étapes affichées « 3A », « 4B » (`stepLabel`).
+  Avant la fourche, seules les passes du tronc sont tracées. En lecture avec une option choisie, arrêt d'environ 1,5 s
+  sur la fourche (`holdFork`) : toutes les options, celle choisie en avant, puis la suite de l'option.
 - **Joueurs estompés** : `autoActive` (règle automatique), corrigée par `step.on` / `step.off` ; `step.read` = joueurs
   « à lire » (halo orange, jamais estompés). Sur la fourche, règle propre : `forkActors`.
   L'aperçu de la fourche montre pour chaque option sa première étape où quelqu'un bouge (`previewIdx`).
