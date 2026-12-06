@@ -1176,7 +1176,8 @@ async function start() {
     // through the fork with an option chosen: stop on the fork a moment, every option shown, the chosen one ahead
     const f = forkIdx();
     if (branch !== null && f >= 0 && stepIdx <= f && end() > f) {
-      if (stepIdx < f && !(await runAnim(stepIdx, f))) return;
+      const into = forkArrival();
+      if (stepIdx < into && !(await runAnim(stepIdx, into))) return;
       if (!(await holdFork(run))) return;
     }
     if (!(await runAnim(stepIdx, end()))) return;
@@ -1187,6 +1188,14 @@ async function start() {
   }
   stop(); renderAll();
   if (atFork() && branch === null) toast('Fourche : choisissez une option, ou « Tout voir »');
+}
+/* The step after which playback goes straight to the fork: the fork itself, or the step before it
+   when nothing moves between them (the fork step is often a copy, with the question as its note) */
+function forkArrival() {
+  const f = forkIdx();
+  if (f < 1) return f;
+  const still = play.pieces.every(pc => { const a = posAt(f - 1, pc.id), b = posAt(f, pc.id); return Math.hypot(b[0] - a[0], b[1] - a[1]) < .4; });
+  return still ? f - 1 : f;
 }
 /* Playing through the fork: the fork view (every option, the chosen one ahead) for a moment.
    Resolves whether playback goes on. */
@@ -1206,7 +1215,8 @@ async function playAll() {
   $('btnAll').classList.add('on');
   const showFork = ms => { stepIdx = f; renderSteps(); renderFork(); renderField(currentPositions(f), f); showNote(f); return sleep(ms); };
   branch = null; focusOpt = null; stepIdx = 0; renderSteps();
-  if (f > 0) { renderField(currentPositions(0), 0); showNote(0); await sleep(500); if (!alive() || !(await runAnim(0, f))) return; }
+  const into = forkArrival();
+  if (into > 0) { renderField(currentPositions(0), 0); showNote(0); await sleep(500); if (!alive() || !(await runAnim(0, into))) return; }
   await showFork(1800 / speed); if (!alive()) return;
   for (let i = 0; i < opts().length; i++) {
     focusOpt = i; await showFork(1500 / speed); if (!alive()) return;
