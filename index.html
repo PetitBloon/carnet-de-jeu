@@ -652,7 +652,9 @@ const T = {
    with small "ouvert" / "fermé" labels fixed above the bottom end zone. Tapping a label flips the force. */
 let forceLabels = [];
 const forceMaskAt = s => s === 0 || $('forceMaskAll').checked;
-function drawForce(g, positions, s) {
+/* fade: 0 → 1 while leaving a step that shows the mask for one that doesn't (the mask fades away,
+   the labels slide to their usual place) */
+function drawForce(g, positions, s, fade = 0) {
   forceLabels = [];
   if (!$('showForce').checked) return;
   const force = forceAt(play, s), disc = discPiece();
@@ -665,17 +667,18 @@ function drawForce(g, positions, s) {
   }
   const ty = tp[1], sg = openSideOf(force, ty), split = clamp(ty, 0, H);
   // the red mask over the closed side shows on step 1 only, unless the viewer asks for it on every step
-  const mask = forceMaskAt(s);
+  const mask = forceMaskAt(s) && fade < 1, keep = 1 - fade;
   if (mask) {
     const y0 = sg > 0 ? 0 : split, y1 = sg > 0 ? split : H;
-    el('rect', { x: X0, y: y0, width: X1 - X0, height: y1 - y0, fill: T.force.tint, 'fill-opacity': T.force.alpha }, g);
-    el('line', { x1: X0, y1: split, x2: X1, y2: split, stroke: T.force.tint, 'stroke-opacity': .22, 'stroke-width': .15, 'stroke-dasharray': '.8 .8' }, g);
+    el('rect', { x: X0, y: y0, width: X1 - X0, height: y1 - y0, fill: T.force.tint, 'fill-opacity': T.force.alpha * keep }, g);
+    el('line', { x1: X0, y1: split, x2: X1, y2: split, stroke: T.force.tint, 'stroke-opacity': .22 * keep, 'stroke-width': .15, 'stroke-dasharray': '.8 .8' }, g);
   }
   // labels sit just above the bottom end zone, away from the play: centred in each half with the mask,
   // otherwise static, one on each side of the field
   const lx = EZ + 1.8;
   const label = (side, text, color) => {   // side: +1 right of the split line, -1 left
-    const mid = !mask ? (side > 0 ? H * .75 : H * .25) : side > 0 ? (split + H) / 2 : split / 2;
+    const still = side > 0 ? H * .75 : H * .25;
+    const mid = !mask ? still : (side > 0 ? (split + H) / 2 : split / 2) * keep + still * fade;
     const y = clamp(mid, 3.6, H - 3.6);   // keep the whole word inside the field
     const t = el('g', { transform: `translate(${lx} ${y})` }, g);
     el('text', { transform: upright(), 'font-size': 1.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: color, opacity: .7, 'font-weight': 700, 'letter-spacing': .08 }, t).textContent = text;
@@ -780,12 +783,14 @@ function drawDiscRoute(g, seg) {
 }
 
 const ORDER = { cone: 0, d: 1, o: 2, disc: 3 };
-function renderField(positions, s, seg = s) {
+/* t: progress of the move from s to seg, while animating */
+function renderField(positions, s, seg = s, t = 0) {
   svg.innerHTML = '';
   defs();
   const world = el('g', { id: 'world', transform: worldTransform() }, svg);
   drawField(el('g', {}, world));
-  drawForce(el('g', {}, world), positions, s);
+  // leaving step 1, the mask is gone by the middle of the move
+  drawForce(el('g', {}, world), positions, s, seg !== s && !forceMaskAt(seg) ? Math.min(1, t * 2) : 0);
   const trails = el('g', {}, world), route = el('g', {}, world), pieces = el('g', {}, world);
   const sorted = [...play.pieces].sort((a, b) => ORDER[a.type] - ORDER[b.type]);
 
@@ -1125,7 +1130,7 @@ function beginPlay() {
    false if playback was stopped or replaced. */
 /* one frame of the move from step `from` to the next one, at progress t (0 → 1) */
 function drawFrame(from, t) {
-  renderField(interp(from, ease(t)), from, from + 1);
+  renderField(interp(from, ease(t)), from, from + 1, t);
   setBadge(t > .5 ? from + 1 : from);
   const next = $('steps').querySelector(`[data-i="${from + 1}"]`);   // the step being reached fills up as the pieces travel
   if (next && next.firstChild) next.firstChild.style.width = (t * 100).toFixed(1) + '%';
@@ -1259,7 +1264,7 @@ svg.addEventListener('pointerdown', e => {
   }
   const from = {};
   moving.forEach(k => { from[k] = posAt(stepIdx, k); });
-  drag = { id, start: [p.x, p.y], from, moved: false, toggleOff: additive && wasSelected };
+  drag = { id, start: [p.x, p.y], from, moved: false, toggleOff: additive && wasSelected, retap: !additive && wasSelected };
   svg.setPointerCapture(e.pointerId);
   renderAll();
 });
@@ -1333,8 +1338,34 @@ function endDrag() {
     }
     if (handlePoint() && !curveHinted) { curveHinted = true; setTimeout(() => toast('Glissez le losange jaune pour courber la passe'), 50); }
   }
+  if (pc && pc.type === 'disc' && !drag.moved && sel.size === 1 && discHolder(play, stepIdx)) {
+    if (drag.retap) { flipDisc(); buzz(12); drag = null; save(); renderAll(); return; }   // a second tap: other side
+    if (!flipHinted) { flipHinted = true; toast('Touchez encore le disque pour le changer de côté'); }
+  }
   if (!drag.moved) undo.pop();
   drag = null; save(); renderAll();
+}
+/* The disc to the holder's other side (left ↔ right on screen), e.g. to catch it with the other hand.
+   The steps after it where the disc was left in the same spot (the holder standing still) follow. */
+let flipHinted = false;
+function flipDisc() {
+  const d = discPiece(), h = discHolder(play, stepIdx);
+  if (!d || !h) return;
+  const r = posAt(stepIdx, h), old = posAt(stepIdx, d.id);
+  let dx = old[0] - r[0], dy = old[1] - r[1];
+  if (Math.abs(dy) < .6) { dy = dy > 0 ? -1.4 : 1.4; dx /= 2; }   // straight in front or behind: to one side
+  else dy = -dy;
+  const nu = [+(r[0] + dx).toFixed(2), +(r[1] + dy).toFixed(2)];
+  const same = q => q && Math.hypot(q[0] - old[0], q[1] - old[1]) < .05;
+  const trunk = play.steps.length;
+  const later = stepIdx < trunk ? [play.steps.slice(stepIdx + 1), ...opts().map(o => o.steps)] : [path().slice(stepIdx + 1)];
+  for (const list of later) for (const st of list) {
+    const q = st.pos[d.id];
+    if (!q) continue;
+    if (!same(q)) break;
+    st.pos[d.id] = nu;
+  }
+  path()[stepIdx].pos[d.id] = nu;
 }
 svg.addEventListener('pointerup', endDrag);
 svg.addEventListener('pointercancel', endDrag);

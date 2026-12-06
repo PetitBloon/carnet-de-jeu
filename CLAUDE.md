@@ -59,6 +59,8 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 
 - **Homme à homme** : le marqueur se place côté **fermé** (`markerSpot`), les autres défenseurs côté **ouvert** (`denySpot`) pour empêcher les passes dans l'ouvert.
 - **Réception** : le disque attrapé reste du côté d'où il arrive (`catchSpot`), jamais dans la main qui lance (sinon trajectoire en crochet).
+  L'éditeur peut le passer de l'autre côté du joueur en touchant à nouveau le disque déjà sélectionné (`flipDisc`) ;
+  les étapes suivantes où le disque n'a pas bougé suivent.
 - **Force** : demi-terrain fermé légèrement teinté + ligne de séparation qui suivent le lanceur ;
   mentions « ouvert / fermé » **fixes au-dessus de l'en-but du bas** (pas sur le jeu). Toucher une mention inverse la force.
 - Lanceurs supposés **droitiers**.
