@@ -975,6 +975,15 @@ function updateNav() {
   $('btnPrev').disabled = stepIdx === 0 && !midMove();
   $('btnNext').disabled = stepIdx === st.length - 1 && !(atFork() && branch === null);
 }
+/* spectators' "Voir la suite": option i played from the fork to its end, every move animated */
+function playOption(i) {
+  stopAll(); branch = i; focusOpt = null; pinnedOpt = null; sel = new Set();
+  stepIdx = forkIdx();
+  const last = path().length - 1;
+  if (stepIdx < 0 || last <= stepIdx) { chooseOption(i); return; }
+  const run = beginPlay(); renderAll();
+  runAnim(stepIdx, last).then(ok => { if (ok && run === playRun) { stop(); renderAll(); } });
+}
 /* go to the first step of option i (the path now runs through it) */
 function chooseOption(i) {
   branch = i; focusOpt = null; pinnedOpt = null; sel = new Set();
@@ -1628,7 +1637,7 @@ function renderFork() {
     const w = document.createElement('span'); w.className = 'w'; w.textContent = edit ? 'Éditer ' : 'Voir la suite ';
     go.append(w, '›'); go.title = edit ? `Éditer l'option ${LETTERS[i]}` : `Voir la suite de l'option ${LETTERS[i]}`;
     go.disabled = touring;
-    go.onclick = e => { e.stopPropagation(); stopAll(); chooseOption(i); };
+    go.onclick = e => { e.stopPropagation(); if (edit) { stopAll(); chooseOption(i); } else playOption(i); };
     c.appendChild(go);
     if (edit) {
       const del = document.createElement('button');
