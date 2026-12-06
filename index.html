@@ -1173,14 +1173,16 @@ async function start() {
   focusOpt = null;
   const run = beginPlay();
   for (;;) {
-    // through the fork with an option chosen: stop on the fork a moment, every option shown, the chosen one ahead
+    // up to the fork: no empty move when nothing changes on the way into it, the choices show at once.
+    // With an option chosen, stop on the fork a moment (every option shown, the chosen one ahead), then go on.
     const f = forkIdx();
-    if (branch !== null && f >= 0 && stepIdx <= f && end() > f) {
+    if (f >= 0 && stepIdx <= f) {
       const into = forkArrival();
       if (stepIdx < into && !(await runAnim(stepIdx, into))) return;
-      if (!(await holdFork(run))) return;
+      if (branch !== null) { if (!(await holdFork(run))) return; }
+      else { stepIdx = f; renderSteps(); }
     }
-    if (!(await runAnim(stepIdx, end()))) return;
+    if (stepIdx < end() && !(await runAnim(stepIdx, end()))) return;
     if (!$('loop').checked) break;
     stepIdx = 0; renderSteps(); renderField(currentPositions(0), 0); setBadge(0); showNote(0);
     await sleep(600);
