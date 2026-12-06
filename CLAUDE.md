@@ -13,6 +13,11 @@ les conventions et les décisions à respecter quand on modifie le code.
 - **Interface en français**, vocabulaire d'ultimate francophone (ouvert / fermé, coup droit / revers, en-but, stack…).
 - Deux modes : **spectateur** (lecture seule, légende) et **édition** (tout). Toute nouvelle commande d'édition
   doit être masquée en mode spectateur (`body.view`).
+- **Spectateur : le terrain ne change jamais de taille** d'une étape à l'autre. La légende est derrière le bouton « i »
+  (en surimpression, ouverte seule une fois au premier passage) ; la consigne a une hauteur fixe de 3 lignes
+  (« ▾ suite » l'ouvre par-dessus le terrain) ; à la fourche, les pastilles prennent 2 de ces lignes.
+  Ne rien ajouter sous le terrain en mode spectateur qui ferait varier sa hauteur.
+- Gestes spectateur sur le terrain : balayer = étape suivante / précédente, toucher = lecture / pause.
 
 ## Modèle de données
 
