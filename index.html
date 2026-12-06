@@ -48,17 +48,22 @@
   #note::placeholder{color:var(--mute)}
 
   /* timeline */
-  .timeline{display:flex;align-items:center;gap:6px;padding:4px 10px 8px}
-  .play{width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:22px;display:grid;place-items:center;flex:none;box-shadow:0 4px 14px rgba(250,204,21,.25)}
+  /* two rows: a full-width strip of steps (fills up during playback), then the transport, centred */
+  .timeline{display:flex;flex-direction:column;gap:6px;padding:2px 10px 8px}
+  .steps{display:flex;gap:4px}
+  .chip{flex:1 1 0;min-width:0;height:24px;border-radius:7px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute);position:relative;overflow:hidden;padding:0}
+  .chip.done{background:var(--panel2)}
+  .chip.active{border-color:var(--ink);color:var(--ink)}
+  .chip .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--acc);opacity:.35;pointer-events:none}
+  .chip span{position:relative}
+  .steps.dense .chip span{display:none}       /* many steps: segments only, the badge gives the number */
+  .chip.add{flex:0 0 32px;color:var(--acc);border-style:dashed;font-size:16px}
+  .transport{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:14px}
+  .play{width:44px;height:44px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:19px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(250,204,21,.25)}
   .play:active{transform:scale(.95)}
-  .nav{width:40px;height:44px;border-radius:12px;background:var(--panel);font-size:18px;flex:none}
+  .nav{width:44px;height:40px;border-radius:12px;background:var(--panel);font-size:18px}
   .nav:disabled{opacity:.3}
-  .nav.speed{width:auto;min-width:48px;padding:0 8px;font-size:13px;font-weight:700;color:var(--acc)}
-  .steps{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
-  .steps::-webkit-scrollbar{display:none}
-  .chip{min-width:44px;height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-weight:700;flex:none}
-  .chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-  .chip.add{color:var(--acc);border-style:dashed;font-size:20px}
+  .speed{justify-self:start;height:40px;padding:0 6px;background:none;font-size:13px;font-weight:700;color:var(--mute)}
 
   /* toolbar */
   .toolbar{display:flex;justify-content:space-around;gap:2px;padding:6px 6px calc(6px + var(--safe-b));background:var(--panel);border-top:1px solid var(--line)}
@@ -133,6 +138,44 @@
   .sheet input[type=password]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
   .list-btn:disabled{opacity:.35}
 
+  /* fork: option letters in the step strip, steps of an option underlined in its colour */
+  .chip.fork{flex:1.4 1 0;border-style:dashed}
+  .chip[style*="--opt"]{box-shadow:inset 0 -3px 0 var(--opt)}
+  .optgroup{display:flex;gap:3px;flex:none}
+  .optchip{width:28px;height:24px;border-radius:7px;font-size:12px;font-weight:800;color:var(--opt);border:1.5px solid var(--opt);background:var(--panel);padding:0}
+  .optchip.on{background:var(--opt);color:#fff}
+  /* the fork panel: one card per option */
+  .fork{padding:0 10px 6px}
+  .fork-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin:0 2px 5px}
+  .fall{background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink);flex:none}
+  .fall.on{background:var(--acc);color:var(--acc-ink)}
+  #forkCards{display:flex;flex-direction:column;gap:5px}
+  .fcard{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 0;border-radius:0 10px 10px 0;background:var(--panel);border-left:4px solid var(--opt);cursor:pointer;transition:opacity .15s;min-height:44px}
+  .fcard.dim{opacity:.35}
+  .fl{flex:none;width:24px;height:24px;margin-left:8px;border-radius:50%;background:var(--opt);color:#fff;font-size:12px;display:grid;place-items:center}
+  .ft{flex:1;min-width:0;font-size:14px;line-height:1.3}
+  .ft b{color:var(--opt);filter:brightness(1.35)}
+  .ffields{flex:1;min-width:0;display:flex;gap:6px;flex-wrap:wrap}
+  .ffields input{flex:1 1 140px;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+  .ffields input:focus{outline:none;border-color:var(--opt)}
+  .fgo{flex:none;padding:7px 10px;border-radius:8px;background:var(--panel2);font-size:13px;font-weight:700;white-space:nowrap}
+  .fgo:disabled{opacity:.4}
+  .fdel{flex:none;width:34px;height:34px;border-radius:8px;color:var(--danger)}
+  .fadd{align-self:flex-start;padding:7px 12px;border-radius:999px;border:1px dashed var(--line);color:var(--acc);font-weight:700;font-size:13px}
+  #forkHead{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fork-head .fadd{flex:none;padding:5px 10px}
+  @media (max-width:600px){
+    .ft{font-size:13px} .fgo{padding:7px 8px;font-size:12px}
+    .fcard{gap:6px} .fl{margin-left:6px}
+    .ffields{flex-wrap:nowrap} .ffields input{flex:1 1 0;padding:6px 7px}
+    .ffields input+input{flex:0 0 92px}
+    body:not(.view) .fgo .w{display:none}
+  }
+  /* actions on the selected players, at the current step */
+  .selbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);padding:5px;border-radius:999px}
+  .selbar button{color:#fff;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;white-space:nowrap}
+  .selbar button.on{background:#f59e0b;color:#1a1200}
+  @media (min-width:1000px){ .fork{max-width:900px;width:100%;margin:0 auto} }
   #toast{position:fixed;left:50%;bottom:calc(150px + var(--safe-b));transform:translateX(-50%) translateY(10px);background:#f8fafc;color:#0f172a;padding:10px 16px;border-radius:999px;font-weight:600;opacity:0;transition:all .2s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
   #toast.show{opacity:1;transform:translateX(-50%)}
 
@@ -175,16 +218,28 @@
       <svg id="field" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="badge" id="badge"></div>
       <div class="badge" id="dirBadge" style="left:auto;right:12px">Attaque ▲</div>
+      <div class="selbar" id="selBar" hidden>
+        <button id="btnFocusSel" title="À cette étape : estomper ces joueurs, ou les mettre en avant">◌ Estomper</button>
+        <button id="btnReadSel" title="À cette étape : marquer le joueur que le porteur ou le coupeur doit lire">◎ À lire</button>
+      </div>
     </div>
 
     <div class="note"><textarea id="note" rows="1" placeholder="Consigne de l'étape (qui coupe, où va le disque…)"></textarea></div>
 
+    <section class="fork" id="fork" hidden aria-label="Fourche : options">
+      <div class="fork-head"><span id="forkHead"></span><button id="btnAll" class="fall">▶ Tout voir</button></div>
+      <div id="forkCards"></div>
+    </section>
+
     <div class="timeline">
-      <button class="nav" id="btnPrev" aria-label="Étape précédente">‹</button>
-      <button class="play" id="btnPlay" aria-label="Lecture">▶</button>
-      <button class="nav" id="btnNext" aria-label="Étape suivante">›</button>
-      <button class="nav speed" id="btnSpeed" aria-label="Vitesse de lecture">1×</button>
       <div class="steps" id="steps"></div>
+      <div class="transport">
+        <button class="speed" id="btnSpeed" aria-label="Vitesse de lecture">1×</button>
+        <button class="nav" id="btnPrev" aria-label="Étape précédente">‹</button>
+        <button class="play" id="btnPlay" aria-label="Lecture">▶</button>
+        <button class="nav" id="btnNext" aria-label="Étape suivante">›</button>
+        <span></span>
+      </div>
     </div>
 
     <div class="legend view-only" id="legend" aria-label="Légende"></div>
@@ -255,6 +310,7 @@
   <label class="switch">Masque du côté fermé après l'étape 1 <input type="checkbox" id="forceMaskAll"></label>
   <label class="switch">Trajectoire du disque <input type="checkbox" id="showDisc" checked></label>
   <label class="switch">Courses des joueurs <input type="checkbox" id="showTrails" checked></label>
+  <label class="switch">Estomper les joueurs non concernés <input type="checkbox" id="showFocus" checked></label>
   <label class="switch view-only">Afficher la légende <input type="checkbox" id="showLegend" checked></label>
   <div class="label">Partager</div>
   <button class="list-btn" id="btnShare"><span class="e">🔗</span>Copier le lien du système</button>
@@ -263,6 +319,7 @@
     <button class="list-btn" id="btnExport"><span class="e">⬇️</span>Exporter tout le playbook</button>
     <button class="list-btn" id="btnImport"><span class="e">⬆️</span>Importer un fichier</button>
     <div class="label">Modifier</div>
+    <button class="list-btn" id="btnFork"><span class="e">⑂</span>Créer une fourche à cette étape</button>
     <button class="list-btn" id="btnDup"><span class="e">⧉</span>Dupliquer le système</button>
     <button class="list-btn danger" id="delStep"><span class="e">−</span>Supprimer l'étape en cours</button>
     <button class="list-btn danger" id="btnDel"><span class="e">🗑</span>Supprimer le système</button>
@@ -290,6 +347,9 @@
 <script>
 const STORE = 'ultiPlaybook.v1';
 const W = 100, H = 37, EZ = 18, PAD = 3;
+// only the front EZV metres of each end zone are shown: the field reads bigger on a phone,
+// and plays rarely go deeper. The model keeps real coordinates (0–100).
+const EZV = 8, X0 = EZ - EZV, X1 = W - EZ + EZV;
 const $ = id => document.getElementById(id);
 const svg = $('field');
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -359,7 +419,7 @@ function catchSpot(r, from, sg) {
 const CATS = ['Attaque', 'Défense'];
 const normCat = c => /d[ée]f/i.test(c || '') ? 'Défense' : 'Attaque';
 function hashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
-const hashPlay = p => hashStr(JSON.stringify([p.name, p.category, p.force || 'fh', p.pieces, p.steps]));
+const hashPlay = p => hashStr(JSON.stringify([p.name, p.category, p.force || 'fh', p.pieces, p.steps, ...(p.options && p.options.length ? [p.options] : [])]));
 const publicPlay = p => { const d = clone(p); delete d.pub; delete d.sample; return d; };
 const isDirty = p => !p.pub || p.pub.hash !== hashPlay(p);
 const stateOf = p => !p.pub ? 'draft' : isDirty(p) ? 'modified' : 'published';
@@ -390,21 +450,60 @@ let speed = (() => { try { return parseFloat(localStorage.getItem(SPEED_STORE)) 
 let portrait = false, playRun = 0;
 const isView = () => document.body.classList.contains('view');   // spectator mode: watch only
 
+/* ---- options (a fork) ----
+   play.steps is the common trunk. play.options (up to 3) start after its last step, the fork:
+   { read: what the decision-maker sees, act: what they do, steps: [...] }. One fork per play,
+   options never merge back. The path being shown is the trunk followed by the chosen option. */
+const MAX_OPTS = 3, LETTERS = 'ABC', OPT_COLORS = ['#0d9488', '#7c3aed', '#ea580c'];
+let branch = null, focusOpt = null, pinnedOpt = null;   // chosen option (index) / option isolated on the fork view / pinned there by a tap
+const opts = (p = play) => p.options || [];
+const forkIdx = (p = play) => opts(p).length ? p.steps.length - 1 : -1;
+function stepsOf(p) {
+  if (p !== play) return p.steps;
+  const o = opts()[branch];
+  return o ? p.steps.concat(o.steps) : p.steps;
+}
+const path = () => stepsOf(play);
+const allSteps = (p = play) => p.steps.concat(...opts(p).map(o => o.steps));
+/* "4A": steps of an option carry its letter */
+const stepLabel = i => i < play.steps.length || branch === null ? String(i + 1) : `${i + 1}${LETTERS[branch]}`;
+const atFork = (s = stepIdx) => opts().length > 0 && s === forkIdx();
+/* where a piece stands at the first step of option i (seen from the fork, whatever option is chosen) */
+/* where piece id stands at step k of option i (falls back on the option's earlier steps, then the fork) */
+function optPosAt(i, k, id) {
+  const o = opts()[i];
+  for (let j = Math.min(k, o ? o.steps.length - 1 : -1); j >= 0; j--) if (o.steps[j].pos[id]) return o.steps[j].pos[id];
+  return posAt(forkIdx(), id);
+}
+/* the step the fork view previews for option i: its first step where something moves
+   (an option often starts as a copy of the fork step) */
+function previewIdx(i) {
+  const o = opts()[i], f = forkIdx();
+  if (!o) return 0;
+  for (let k = 0; k < o.steps.length; k++)
+    if (play.pieces.some(pc => { const a = posAt(f, pc.id), b = optPosAt(i, k, pc.id); return Math.hypot(b[0] - a[0], b[1] - a[1]) > .4; })) return k;
+  return 0;
+}
+function optPos(i, id) { return optPosAt(i, previewIdx(i), id); }
+
 function pushUndo() { undo.push(JSON.stringify(play)); if (undo.length > 60) undo.shift(); }
 function mutate(fn) { pushUndo(); fn(); save(); renderAll(); }
 function doUndo() {
   if (!undo.length) return;
   const pub = play.pub;   // publishing is not undone
+  delete play.options;    // a fork created since the snapshot must go too
   Object.assign(play, JSON.parse(undo.pop()));
   if (pub) play.pub = pub; else delete play.pub;
-  stepIdx = Math.min(stepIdx, play.steps.length - 1);
+  if (branch !== null && branch >= opts().length) branch = null;
+  stepIdx = Math.min(stepIdx, path().length - 1);
   sel = new Set(); save(); renderAll();
 }
 
-/* position of a piece at a step (falls back to earlier, then later steps) */
+/* position of a piece at a step of the current path (falls back to earlier, then later steps) */
 function posAt(s, id) {
-  for (let i = s; i >= 0; i--) { const p = play.steps[i].pos[id]; if (p) return p; }
-  for (let i = s + 1; i < play.steps.length; i++) { const p = play.steps[i].pos[id]; if (p) return p; }
+  const st = path();
+  for (let i = Math.min(s, st.length - 1); i >= 0; i--) { const p = st[i].pos[id]; if (p) return p; }
+  for (let i = s + 1; i < st.length; i++) { const p = st[i].pos[id]; if (p) return p; }
   return [W / 2, H / 2];
 }
 
@@ -414,11 +513,11 @@ function ensurePieces(p, type, n) {
   for (let i = have + 1; i <= n; i++) p.pieces.push({ id: type + uid(), type, label: String(i) });
   return p.pieces.filter(x => x.type === type);
 }
-function place(p, s, list, coords) { list.forEach((pc, i) => { if (coords[i]) p.steps[s].pos[pc.id] = coords[i]; }); }
+function place(p, s, list, coords) { list.forEach((pc, i) => { if (coords[i]) stepsOf(p)[s].pos[pc.id] = coords[i]; }); }
 function stickDisc(p, s, holderId) {
   const disc = p.pieces.find(x => x.type === 'disc');
-  const h = p.steps[s].pos[holderId];
-  if (disc && h) p.steps[s].pos[disc.id] = discSpot(h, openSignAt(p, s, h[1]));
+  const st = stepsOf(p)[s], h = st.pos[holderId];
+  if (disc && h) st.pos[disc.id] = discSpot(h, openSignAt(p, s, h[1]));
 }
 /* ---- force ----
    Set for the play (p.force) and optionally changed from a given step on (step.force).
@@ -427,7 +526,8 @@ function stickDisc(p, s, holderId) {
    milieu → toward the middle; aucune → no force. */
 const FORCES = { fh: 'Coup droit', bh: 'Revers', line: 'Ligne', middle: 'Milieu', none: 'Aucune' };
 function forceAt(p, s) {
-  for (let i = s; i >= 1; i--) if (p.steps[i] && p.steps[i].force) return p.steps[i].force;
+  const st = stepsOf(p);
+  for (let i = s; i >= 1; i--) if (st[i] && st[i].force) return st[i].force;
   return p.force || 'fh';
 }
 function openSideOf(force, ty) {
@@ -444,8 +544,9 @@ function openSignAt(p, s, ty) {
 }
 /* set the force from step s on (step 0 = the whole play) */
 function setForceFrom(p, s, v) {
-  if (s === 0) { p.force = v; delete p.steps[0].force; return; }
-  if (forceAt(p, s - 1) === v) delete p.steps[s].force; else p.steps[s].force = v;
+  const st = stepsOf(p);
+  if (s === 0) { p.force = v; delete st[0].force; return; }
+  if (forceAt(p, s - 1) === v) delete st[s].force; else st[s].force = v;
 }
 const markerSpot = ([x, y], sg) => [x + 2, y - 2.6 * sg];     // just upfield, on the break side
 const denySpot   = ([x, y], sg) => [x + 0.6, y + 3.1 * sg];   // beside the attacker, on the open side
@@ -475,7 +576,7 @@ const FORMATIONS = {
     const sg = openSignAt(p, s), holder = discHolder(p, s);
     d.forEach((pc, i) => {
       const t = o[i] ? posAt(s, o[i].id) : [60, 4 + i * 4];
-      p.steps[s].pos[pc.id] = o[i] && o[i].id === holder ? markerSpot(t, sg) : denySpot(t, sg);
+      stepsOf(p)[s].pos[pc.id] = o[i] && o[i].id === holder ? markerSpot(t, sg) : denySpot(t, sg);
     });
     // the disc is left where it is: moving it here would bend the flight of a catch
   },
@@ -501,9 +602,10 @@ function el(tag, attrs = {}, parent) {
 const FORCE_PORTRAIT = true;
 function layoutField() {
   const st = $('stage'), w = st.clientWidth - 16, h = st.clientHeight - 16;
-  const fw = W + 2 * PAD, fh = H + 2 * PAD;
+  const fw = X1 - X0 + 2 * PAD, fh = H + 2 * PAD;
   portrait = FORCE_PORTRAIT || Math.min(w / fh, h / fw) > Math.min(w / fw, h / fh);
-  svg.setAttribute('viewBox', portrait ? `${-PAD} ${-PAD} ${fh} ${fw}` : `${-PAD} ${-PAD} ${fw} ${fh}`);
+  // portrait maps world x to screen y = W - x, so the visible band [X0, X1] lands on [W - X1, W - X0]
+  svg.setAttribute('viewBox', portrait ? `${-PAD} ${W - X1 - PAD} ${fh} ${fw}` : `${X0 - PAD} ${-PAD} ${fw} ${fh}`);
 }
 const worldTransform = () => portrait ? `matrix(0 -1 1 0 0 ${W})` : '';
 const upright = () => portrait ? 'rotate(90)' : '';
@@ -517,6 +619,7 @@ const T = {
   pass: '#b45309',        // dark amber: ties the flight to the yellow disc and reads well on white
   cone: '#f97316', coneStroke: '#9a3412',
   select: '#111827', shadow: .22,
+  read: '#f59e0b', readInk: '#92400e',   // halo of the player to read
   force: { tint: '#dc2626', alpha: .05, open: '#1e3a8a', closed: '#dc2626' },
 };
 
@@ -540,8 +643,8 @@ function drawForce(g, positions, s) {
   const mask = forceMaskAt(s);
   if (mask) {
     const y0 = sg > 0 ? 0 : split, y1 = sg > 0 ? split : H;
-    el('rect', { x: 0, y: y0, width: W, height: y1 - y0, fill: T.force.tint, 'fill-opacity': T.force.alpha }, g);
-    el('line', { x1: 0, y1: split, x2: W, y2: split, stroke: T.force.tint, 'stroke-opacity': .22, 'stroke-width': .15, 'stroke-dasharray': '.8 .8' }, g);
+    el('rect', { x: X0, y: y0, width: X1 - X0, height: y1 - y0, fill: T.force.tint, 'fill-opacity': T.force.alpha }, g);
+    el('line', { x1: X0, y1: split, x2: X1, y2: split, stroke: T.force.tint, 'stroke-opacity': .22, 'stroke-width': .15, 'stroke-dasharray': '.8 .8' }, g);
   }
   // labels sit just above the bottom end zone, away from the play: centred in each half with the mask,
   // otherwise static, one on each side of the field
@@ -558,23 +661,24 @@ function drawForce(g, positions, s) {
 }
 
 function drawField(g) {
-  el('rect', { x: -PAD, y: -PAD, width: W + 2 * PAD, height: H + 2 * PAD, rx: 2, fill: T.field }, g);
-  for (let i = 0; i < 10; i++) el('rect', { x: i * 10, y: 0, width: 5, height: H, fill: T.stripe }, g);
-  el('rect', { x: 0, y: 0, width: EZ, height: H, fill: T.endzone }, g);
-  el('rect', { x: W - EZ, y: 0, width: EZ, height: H, fill: T.endzone }, g);
+  el('rect', { x: X0 - PAD, y: -PAD, width: X1 - X0 + 2 * PAD, height: H + 2 * PAD, rx: 2, fill: T.field }, g);
+  for (let i = 1; i < 9; i++) el('rect', { x: i * 10, y: 0, width: 5, height: H, fill: T.stripe }, g);
+  // end zones are cut short: open at the far end (no back line), so the crop doesn't pass for the real depth
+  el('rect', { x: X0, y: 0, width: EZV, height: H, fill: T.endzone }, g);
+  el('rect', { x: W - EZ, y: 0, width: EZV, height: H, fill: T.endzone }, g);
   const line = { stroke: T.line, 'stroke-width': .3, fill: 'none' };
-  el('rect', { x: 0, y: 0, width: W, height: H, ...line }, g);
+  for (const y of [0, H]) el('line', { x1: X0, y1: y, x2: X1, y2: y, ...line }, g);
   el('line', { x1: EZ, y1: 0, x2: EZ, y2: H, ...line }, g);
   el('line', { x1: W - EZ, y1: 0, x2: W - EZ, y2: H, ...line }, g);
   const lbl = { fill: T.label, opacity: .7, 'font-size': 3, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 800, 'letter-spacing': .4 };
-  const r1 = portrait ? 90 : -90, r2 = 90;
-  el('text', { x: EZ / 2, y: H / 2, ...lbl, transform: `rotate(${r1} ${EZ/2} ${H/2})` }, g).textContent = 'EN-BUT';
-  el('text', { x: W - EZ / 2, y: H / 2, ...lbl, transform: `rotate(${r2} ${W-EZ/2} ${H/2})` }, g).textContent = 'EN-BUT';
+  const r1 = portrait ? 90 : -90, r2 = 90, e1 = EZ - EZV / 2, e2 = W - EZ + EZV / 2;
+  el('text', { x: e1, y: H / 2, ...lbl, transform: `rotate(${r1} ${e1} ${H/2})` }, g).textContent = 'EN-BUT';
+  el('text', { x: e2, y: H / 2, ...lbl, transform: `rotate(${r2} ${e2} ${H/2})` }, g).textContent = 'EN-BUT';
 }
 
 function defs() {
   const d = el('defs', {}, svg);
-  for (const [id, color] of [['arO', T.off.trail], ['arD', T.def.trail], ['arDisc', T.pass]]) {
+  for (const [id, color] of [['arO', T.off.trail], ['arD', T.def.trail], ['arDisc', T.pass], ...OPT_COLORS.map((c, i) => ['arOpt' + i, c])]) {
     const m = el('marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 3.5, markerHeight: 3.5, orient: 'auto-start-reverse' }, d);
     el('path', { d: 'M0,0 L10,5 L0,10 z', fill: color }, m);
   }
@@ -582,9 +686,10 @@ function defs() {
   el('feDropShadow', { dx: 0, dy: .25, stdDeviation: .3, 'flood-opacity': T.shadow }, f);
 }
 
-function drawPiece(g, pc, [x, y], ghost) {
-  const grp = el('g', { class: ghost ? '' : 'piece', 'data-id': pc.id, transform: `translate(${x} ${y})`, opacity: ghost ? .3 : 1 }, g);
+function drawPiece(g, pc, [x, y], ghost, dim) {
   const isSel = !ghost && sel.has(pc.id);
+  // a dimmed piece the editor has selected stays readable, so the effect of "Estomper" shows
+  const grp = el('g', { class: ghost ? '' : 'piece', 'data-id': pc.id, transform: `translate(${x} ${y})`, opacity: ghost ? .3 : dim ? (isSel ? .5 : .25) : 1 }, g);
   // generous touch target, smaller for the disc so the thrower under it stays easy to grab
   if (!ghost) el('circle', { r: pc.type === 'disc' ? 1.2 : 2.4, fill: '#000', 'fill-opacity': 0 }, grp);
   if (isSel) el('circle', { r: pc.type === 'disc' ? 1.5 : 2.3, fill: 'none', stroke: T.select, 'stroke-width': .3, 'stroke-dasharray': '.6 .4' }, grp);
@@ -603,7 +708,7 @@ function drawPiece(g, pc, [x, y], ghost) {
 
 /* ---- disc flight: a quadratic curve bent sideways by step.bend (metres) ---- */
 const discPiece = () => play.pieces.find(p => p.type === 'disc');
-const bendAt = k => (play.steps[k] && play.steps[k].bend) || 0;   // bend of the pass that ends at step k
+const bendAt = k => (path()[k] && path()[k].bend) || 0;   // bend of the pass that ends at step k
 function chord(a, b) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
   return { len, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n: [-(b[1] - a[1]) / len, (b[0] - a[0]) / len] };
@@ -625,8 +730,8 @@ function handlePoint() {
 /* seg = index of the pass to highlight (the one ending at that step) */
 function drawDiscRoute(g, seg) {
   const d = discPiece();
-  if (!d || play.steps.length < 2 || !$('showDisc').checked) return;
-  const last = play.steps.length - 1;
+  if (!d || path().length < 2 || !$('showDisc').checked) return;
+  const last = path().length - 1;
   for (let k = 1; k <= last; k++) {
     const a = posAt(k - 1, d.id), b = posAt(k, d.id);
     const { len } = chord(a, b);
@@ -659,7 +764,10 @@ function renderField(positions, s, seg = s) {
   const trails = el('g', {}, world), route = el('g', {}, world), pieces = el('g', {}, world);
   const sorted = [...play.pieces].sort((a, b) => ORDER[a.type] - ORDER[b.type]);
 
-  if (!playing && s > 0 && $('showTrails').checked) {
+  // the fork, standing still on it: every option is laid out at once. Spectators see the options
+  // alone; the editor also keeps the way into the fork (trails, pass), which they may be editing.
+  const fork = seg === s && atFork(s);
+  if (!playing && s > 0 && $('showTrails').checked && !(fork && isView())) {
     for (const pc of sorted) {
       if (pc.type === 'disc') continue;
       const a = posAt(s - 1, pc.id), b = positions[pc.id];
@@ -671,8 +779,11 @@ function renderField(positions, s, seg = s) {
       drawPiece(trails, pc, a, true);
     }
   }
-  drawDiscRoute(route, seg);
-  for (const pc of sorted) drawPiece(pieces, pc, positions[pc.id], false);
+  if (!(fork && isView())) drawDiscRoute(route, seg);
+  const active = fork ? forkActors() : activeAt(seg);
+  if (fork) drawForkOptions(route, positions);
+  for (const pc of sorted) drawPiece(pieces, pc, positions[pc.id], false, active && !active.has(pc.id));
+  drawReads(pieces, positions, seg);
   route.querySelectorAll('.handle').forEach(h => pieces.appendChild(h));   // handle above the players
   if (lasso) {
     const [[x1, y1], [x2, y2]] = lasso;
@@ -684,24 +795,154 @@ function renderField(positions, s, seg = s) {
 
 const currentPositions = s => Object.fromEntries(play.pieces.map(pc => [pc.id, posAt(s, pc.id)]));
 
+/* Pieces taking part in step k (the move from k-1 to k): whoever moves, the thrower and the receiver,
+   plus the defender carrying the same number as an attacker taking part. Not the other way round:
+   in a zone every defender shifts, and that must not light up every attacker.
+   null = everyone takes part (first step, or nothing happens). */
+function autoActive(k) {
+  if (k < 1 || k >= path().length) return null;
+  const act = new Set();
+  for (const pc of play.pieces) {
+    if (pc.type === 'cone') { act.add(pc.id); continue; }
+    const a = posAt(k - 1, pc.id), b = posAt(k, pc.id);
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > .4) act.add(pc.id);
+  }
+  for (const h of [discHolder(play, k - 1), discHolder(play, k)]) if (h) act.add(h);
+  if (![...act].some(id => { const p = play.pieces.find(x => x.id === id); return p && (p.type === 'o' || p.type === 'd'); })) return null;
+  const players = play.pieces.filter(p => p.type === 'o' || p.type === 'd');
+  for (const pc of players) {
+    if (pc.type !== 'o' || !act.has(pc.id)) continue;
+    for (const mate of players) if (mate.type === 'd' && mate.label === pc.label) act.add(mate.id);
+  }
+  const disc = discPiece(); if (disc) act.add(disc.id);
+  return act.size >= play.pieces.length ? null : act;
+}
+/* What is shown at step k: the automatic set, corrected by hand (step.on / step.off), plus the
+   players to read (step.read), never dimmed. null = dim nobody (option off, or everyone takes part). */
+function activeAt(k) {
+  const st = path()[k];
+  if (!$('showFocus').checked || !st) return null;
+  const auto = autoActive(k), off = st.off || [];
+  if (!auto && !off.length) return null;
+  const act = new Set(auto || play.pieces.map(p => p.id));
+  (st.on || []).forEach(id => act.add(id));
+  off.forEach(id => act.delete(id));
+  (st.read || []).forEach(id => act.add(id));
+  return act.size >= play.pieces.length ? null : act;
+}
+
+/* ---- the fork view ---- */
+/* who matters at the fork: the attackers who move in any option, the thrower, the players to read */
+function forkActors(hand = true) {
+  if (hand && !$('showFocus').checked) return null;
+  const f = forkIdx(), act = new Set();
+  const disc = discPiece(); if (disc) act.add(disc.id);
+  const h = discHolder(play, f); if (h) act.add(h);
+  opts().forEach((o, i) => play.pieces.forEach(pc => {
+    if (pc.type !== 'o') return;
+    const a = posAt(f, pc.id), b = optPos(i, pc.id);
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > .4) act.add(pc.id);
+  }));
+  play.pieces.forEach(pc => { if (pc.type === 'cone') act.add(pc.id); });
+  if (!hand) return act;   // the automatic set, before the editor's corrections
+  const st = path()[f];
+  (st.on || []).forEach(id => act.add(id));
+  (st.off || []).forEach(id => act.delete(id));
+  (st.read || []).forEach(id => act.add(id));   // the player to read always shows
+  return act;
+}
+/* who is shown / who would be shown automatically at step k (the fork has its own rule) */
+const shownAt = k => atFork(k) ? forkActors() : activeAt(k);
+const autoAt = k => atFork(k) ? forkActors(false) : autoActive(k);
+/* Each option in its colour: the runs (solid), the pass (dashed, with its letter), and where each
+   runner ends up (a ghost carrying the player's number and the option's letter). */
+function drawForkOptions(g, positions) {
+  const f = forkIdx(), disc = discPiece();
+  opts().forEach((o, i) => {
+    const col = OPT_COLORS[i], dimmed = focusOpt !== null && focusOpt !== i;
+    const og = el('g', { opacity: dimmed ? .1 : 1 }, g), k = previewIdx(i);
+    for (const pc of play.pieces) {
+      if (pc.type !== 'o') continue;
+      const a = positions[pc.id], b = optPosAt(i, k, pc.id), len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (len < .4) continue;
+      const ex = b[0] - (b[0] - a[0]) * 2 / len, ey = b[1] - (b[1] - a[1]) * 2 / len;
+      el('line', { x1: a[0], y1: a[1], x2: ex, y2: ey, stroke: col, 'stroke-width': .32, 'stroke-linecap': 'round', 'marker-end': `url(#arOpt${i})` }, og);
+      ghostAt(og, b, pc.label, i);
+    }
+    if (disc) {
+      const a = positions[disc.id], b = optPosAt(i, k, disc.id), { len } = chord(a, b);
+      if (len > .4) {
+        const c = curveCtrl(a, b, (o.steps[k] && o.steps[k].bend) || 0);
+        const te = Math.max(0, 1 - 1.6 / len), c2 = lerp(a, c, te), e = qb(a, c, b, te);
+        el('path', { d: `M${a} Q${c2} ${e}`, fill: 'none', stroke: col, 'stroke-width': .38, 'stroke-linecap': 'round', 'stroke-dasharray': '1 .6', 'marker-end': `url(#arOpt${i})` }, og);
+      }
+    }
+  });
+}
+function ghostAt(g, [x, y], label, i) {
+  const col = OPT_COLORS[i];
+  const t = el('g', { transform: `translate(${x} ${y})`, 'pointer-events': 'none' }, g), u = el('g', { transform: upright() }, t);
+  el('circle', { r: 1.7, fill: '#fff', stroke: col, 'stroke-width': .3, 'stroke-dasharray': '.6 .35' }, u);
+  el('text', { 'font-size': 1.6, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: col, 'font-weight': 800 }, u).textContent = label;
+  el('circle', { cx: 1.7, cy: -1.6, r: 1.05, fill: col }, u);
+  el('text', { x: 1.7, y: -1.6, 'font-size': 1.2, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#fff', 'font-weight': 800 }, u).textContent = LETTERS[i];
+}
+/* the players to read at step k: an amber halo and "à lire" */
+function drawReads(g, positions, k) {
+  const st = path()[k];
+  for (const id of (st && st.read) || []) {
+    const p = positions[id]; if (!p) continue;
+    const t = el('g', { transform: `translate(${p[0]} ${p[1]})`, 'pointer-events': 'none' }, g), u = el('g', { transform: upright() }, t);
+    el('circle', { r: 2.7, fill: 'none', stroke: T.read, 'stroke-width': .38, 'stroke-dasharray': '.9 .5' }, u);
+    el('text', { y: -3.7, 'font-size': 1.35, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: T.readInk, 'font-weight': 800, stroke: '#fff', 'stroke-width': .35, 'paint-order': 'stroke' }, u).textContent = 'à lire';
+  }
+}
+
+/* The strip: the trunk, the fork (⑂), the option letters, then the steps of the chosen option ("4A"…) */
 function renderSteps() {
   const box = $('steps'); box.innerHTML = '';
-  play.steps.forEach((_, i) => {
+  const st = path(), trunk = play.steps.length, f = forkIdx();
+  box.classList.toggle('dense', st.length > 10);
+  const chip = i => {
     const b = document.createElement('button');
-    b.className = 'chip' + (i === stepIdx ? ' active' : '');
-    b.textContent = i + 1;
-    b.onclick = () => { stop(); stepIdx = i; renderAll(); };
+    b.className = 'chip' + (i === stepIdx ? ' active' : i < stepIdx ? ' done' : '') + (i === f ? ' fork' : '');
+    b.dataset.i = i;
+    b.setAttribute('aria-label', i === f ? `Étape ${i + 1}, fourche` : `Étape ${stepLabel(i)}`);
+    b.innerHTML = '<i class="fill"></i><span></span>';
+    b.lastChild.textContent = (i === f ? '⑂ ' : '') + stepLabel(i);
+    if (i >= trunk) b.style.setProperty('--opt', OPT_COLORS[branch]);
+    b.onclick = () => { stopAll(); stepIdx = i; renderAll(); };
     box.appendChild(b);
-  });
+  };
+  for (let i = 0; i < trunk; i++) chip(i);
+  if (f >= 0) {
+    const g = document.createElement('div'); g.className = 'optgroup';
+    opts().forEach((o, i) => {
+      const b = document.createElement('button');
+      b.className = 'optchip' + (i === branch ? ' on' : '');
+      b.style.setProperty('--opt', OPT_COLORS[i]);
+      b.textContent = LETTERS[i];
+      b.setAttribute('aria-label', `Option ${LETTERS[i]}${o.act ? ' : ' + o.act : ''}`);
+      b.title = [o.read, o.act].filter(Boolean).join(' → ');
+      b.onclick = () => { stopAll(); chooseOption(i); };
+      g.appendChild(b);
+    });
+    box.appendChild(g);
+  }
+  for (let i = trunk; i < st.length; i++) chip(i);
   const add = document.createElement('button');
   add.className = 'chip add edit-only'; add.textContent = '+'; add.setAttribute('aria-label', 'Ajouter une étape');
   add.onclick = addStep;
   box.appendChild(add);
-  const act = box.children[stepIdx];
-  if (act) act.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   $('btnPrev').disabled = stepIdx === 0;
-  $('btnNext').disabled = stepIdx === play.steps.length - 1;
-  $('delStep').disabled = play.steps.length < 2;
+  $('btnNext').disabled = stepIdx === st.length - 1 && !(atFork() && branch === null);
+  $('delStep').disabled = st.length < 2;
+}
+/* go to the first step of option i (the path now runs through it) */
+function chooseOption(i) {
+  branch = i; focusOpt = null; pinnedOpt = null; sel = new Set();
+  stepIdx = Math.min(play.steps.length, path().length - 1);
+  renderAll();
 }
 
 function renderLibrary() {
@@ -720,7 +961,7 @@ function renderLibrary() {
       it.className = 'item' + (p === play ? ' active' : '');
       it.innerHTML = '<span></span><small></small>';
       it.firstChild.textContent = p.name || '(sans nom)';
-      it.lastChild.textContent = p.steps.length + ' ét.';
+      it.lastChild.textContent = p.steps.length + ' ét.' + (opts(p).length ? ` · ⑂ ${opts(p).length}` : '');
       const st = stateOf(p);
       if (st !== 'published' && !isView()) {
         const t = document.createElement('span'); t.className = 'tag';
@@ -740,25 +981,30 @@ function autosize() { const n = $('note'); n.parentElement.classList.toggle('emp
 function renderAll() {
   if (document.activeElement !== $('name')) $('name').value = play.name;
   document.querySelectorAll('#category button').forEach(b => b.classList.toggle('on', b.dataset.v === play.category));
-  if (document.activeElement !== $('note')) { $('note').value = play.steps[stepIdx].note || ''; autosize(); }
+  if (branch !== null && branch >= opts().length) branch = null;
+  stepIdx = Math.max(0, Math.min(stepIdx, path().length - 1));
+  if (document.activeElement !== $('note')) { $('note').value = path()[stepIdx].note || ''; autosize(); }
   renderPubState();
   renderMode();
   const force = forceAt(play, stepIdx), holder = discHolder(play, stepIdx);
   const sg = openSideOf(force, holder ? posAt(stepIdx, holder)[1] : H / 2);
   $('dirBadge').textContent = sg > 0 ? 'Attaque ▲ · Ouvert ▶' : sg < 0 ? '◀ Ouvert · Attaque ▲' : 'Attaque ▲';
-  $('forceLabel').textContent = stepIdx ? `Force à partir de l'étape ${stepIdx + 1}` : 'Force de la défense';
+  $('forceLabel').textContent = stepIdx ? `Force à partir de l'étape ${stepLabel(stepIdx)}` : 'Force de la défense';
   document.querySelectorAll('#force button').forEach(b => b.classList.toggle('on', b.dataset.v === force));
   $('delSel').disabled = !sel.size;
   $('delSelLabel').textContent = sel.size > 1 ? `Retirer (${sel.size})` : 'Retirer';
   $('btnMulti').classList.toggle('on', multiMode);
   $('btnUndo').disabled = !undo.length;
   $('addDisc').disabled = play.pieces.some(p => p.type === 'disc');
+  $('btnFork').hidden = opts().length > 0;   // one fork per play
   renderSteps();
   renderLibrary();
+  renderFork();
+  renderSelBar();
   renderField(currentPositions(stepIdx), stepIdx);
 }
 
-function selectPlay(p) { stop(); play = p; stepIdx = 0; sel = new Set(); undo = []; renderAll(); }
+function selectPlay(p) { stopAll(); play = p; branch = null; focusOpt = null; stepIdx = 0; sel = new Set(); undo = []; renderAll(); }
 
 /* ---------- animation ---------- */
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -770,41 +1016,85 @@ function interp(s, t) {
   }
   return out;
 }
-function setBadge(n) { $('badge').textContent = `Étape ${n + 1} / ${play.steps.length}`; }
-function showNote(i) { $('note').value = play.steps[i].note || ''; autosize(); }
-function stop() { playing = false; $('btnPlay').textContent = '▶'; $('btnPlay').setAttribute('aria-label', 'Lecture'); }
-function start() {
-  const last = play.steps.length - 1;
-  if (last < 1) { toast('Ajoutez une 2ᵉ étape avec « + » pour animer'); return; }
-  if (stepIdx >= last) stepIdx = 0;
+function setBadge(n) { $('badge').textContent = `Étape ${stepLabel(n)} / ${path().length}`; }
+function showNote(i) { $('note').value = (path()[i] && path()[i].note) || ''; autosize(); }
+function stop() {
+  playing = false;
+  $('btnPlay').textContent = '▶'; $('btnPlay').setAttribute('aria-label', 'Lecture');
+  $('btnAll').classList.remove('on');
+}
+/* stop, and leave the fork tour: no option stays isolated */
+function stopAll() { stop(); focusOpt = null; pinnedOpt = null; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function beginPlay() {
   playing = true; sel = new Set(); $('delSel').disabled = true;
   $('btnPlay').textContent = '❚❚'; $('btnPlay').setAttribute('aria-label', 'Pause');
-  // progress accumulates frame by frame, so changing the speed mid-play doesn't make pieces jump
-  let from = stepIdx, t = 0, prev = null;
-  const run = ++playRun;   // a quick pause/play must not leave the previous loop running alongside
-  showNote(from + 1);
-  const frame = ts => {
-    if (!playing || run !== playRun) return;
-    if (prev !== null) t += Math.min(ts - prev, 100) / (STEP_MS / speed);
-    prev = ts;
-    if (t >= 1) {
-      from++; t = 0;
-      stepIdx = from; renderSteps();
-      if (from >= last) {
-        if ($('loop').checked) {
-          from = 0; stepIdx = 0; prev = null; renderSteps();
-          renderField(currentPositions(0), 0, 1); setBadge(0); showNote(1);
-          setTimeout(() => requestAnimationFrame(frame), 600); return;
-        }
-        stop(); renderAll(); return;
+  renderSelBar(); renderFork();
+  return ++playRun;   // a quick pause/play must not leave the previous loop running alongside
+}
+/* Animate from step `from` to step `last` of the current path. Resolves true at the end,
+   false if playback was stopped or replaced. */
+function runAnim(from, last) {
+  return new Promise(resolve => {
+    // progress accumulates frame by frame, so changing the speed mid-play doesn't make pieces jump
+    let t = 0, prev = null;
+    const run = playRun;
+    showNote(from + 1);
+    const frame = ts => {
+      if (!playing || run !== playRun) return resolve(false);
+      if (prev !== null) t += Math.min(ts - prev, 100) / (STEP_MS / speed);
+      prev = ts;
+      if (t >= 1) {
+        from++; t = 0;
+        stepIdx = from; renderSteps();
+        if (from >= last) { renderField(currentPositions(from), from); return resolve(true); }
+        showNote(from + 1);
       }
-      showNote(from + 1);
-    }
-    renderField(interp(from, ease(t)), from, from + 1);
-    setBadge(t > .5 ? from + 1 : from);
+      renderField(interp(from, ease(t)), from, from + 1);
+      setBadge(t > .5 ? from + 1 : from);
+      const next = $('steps').querySelector(`[data-i="${from + 1}"]`);   // the step being reached fills up as the pieces travel
+      if (next && next.firstChild) next.firstChild.style.width = (t * 100).toFixed(1) + '%';
+      requestAnimationFrame(frame);
+    };
     requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
+  });
+}
+/* Play: to the end of the path, or up to the fork when no option is chosen yet (it then waits there) */
+async function start() {
+  const end = () => opts().length && branch === null ? forkIdx() : path().length - 1;
+  if (path().length < 2 && !opts().length) { toast('Ajoutez une 2ᵉ étape avec « + » pour animer'); return; }
+  if (stepIdx >= end()) stepIdx = 0;
+  if (end() < 1) { toast('Choisissez une option (A, B…) pour la lire'); return; }
+  focusOpt = null;
+  const run = beginPlay();
+  for (;;) {
+    if (!(await runAnim(stepIdx, end()))) return;
+    if (!$('loop').checked) break;
+    stepIdx = 0; renderSteps(); renderField(currentPositions(0), 0); setBadge(0); showNote(0);
+    await sleep(600);
+    if (!playing || run !== playRun) return;
+  }
+  stop(); renderAll();
+  if (atFork() && branch === null) toast('Fourche : choisissez une option, ou « Tout voir »');
+}
+/* "Tout voir": the trunk, a pause on the fork with every option, then each option in turn,
+   isolated on the fork before it plays, and back to the fork. */
+async function playAll() {
+  if (!opts().length) return start();
+  const f = forkIdx(), run = beginPlay(), alive = () => playing && run === playRun;
+  $('btnAll').classList.add('on');
+  const showFork = ms => { stepIdx = f; renderSteps(); renderFork(); renderField(currentPositions(f), f); showNote(f); return sleep(ms); };
+  branch = null; focusOpt = null; stepIdx = 0; renderSteps();
+  if (f > 0) { renderField(currentPositions(0), 0); showNote(0); await sleep(500); if (!alive() || !(await runAnim(0, f))) return; }
+  await showFork(1800 / speed); if (!alive()) return;
+  for (let i = 0; i < opts().length; i++) {
+    focusOpt = i; await showFork(1500 / speed); if (!alive()) return;
+    branch = i; focusOpt = null; stepIdx = f; renderSteps();
+    if (!(await runAnim(f, path().length - 1))) return;
+    await sleep(1000 / speed); if (!alive()) return;
+    branch = null;
+  }
+  focusOpt = null; stop(); stepIdx = f; renderAll();
 }
 
 /* ---------- drag & drop ---------- */
@@ -829,14 +1119,14 @@ function pickPiece(p) {
 }
 svg.addEventListener('pointerdown', e => {
   if (isView()) return;   // spectators watch: nothing on the field moves under their finger
-  if (playing) stop();
+  if (playing) stopAll();
   e.preventDefault();
   const p = fieldPoint(e), additive = multiMode || e.shiftKey || e.ctrlKey || e.metaKey;
   const g = pickPiece(p);
   if (!g && forceLabels.some(([x, y]) => Math.hypot(x - p.x, y - p.y) < 3)) {   // flip the force
     const cur = openSignAt(play, stepIdx), v = cur > 0 ? 'bh' : 'fh';
     mutate(() => setForceFrom(play, stepIdx, v));
-    toast(`Force ${FORCES[v].toLowerCase()}${stepIdx ? ` à partir de l'étape ${stepIdx + 1}` : ''}`);
+    toast(`Force ${FORCES[v].toLowerCase()}${stepIdx ? ` à partir de l'étape ${stepLabel(stepIdx)}` : ''}`);
     return;
   }
   // the bend handle, unless the finger is on the disc or nearer to another element
@@ -889,7 +1179,7 @@ svg.addEventListener('pointermove', e => {
     const { mid, n } = chord(a, b);
     const c = [2 * p.x - mid[0], 2 * p.y - mid[1]];
     const bend = (c[0] - mid[0]) * n[0] + (c[1] - mid[1]) * n[1];
-    play.steps[drag.seg].bend = Math.abs(bend) < 1 ? 0 : +clamp(bend, -40, 40).toFixed(2);
+    path()[drag.seg].bend = Math.abs(bend) < 1 ? 0 : +clamp(bend, -40, 40).toFixed(2);
     drag.moved = true;
     renderField(currentPositions(stepIdx), stepIdx);
     return;
@@ -897,10 +1187,10 @@ svg.addEventListener('pointermove', e => {
   // move the group by the same offset, keeping the whole group on the field
   const pts = Object.values(drag.from);
   const min = i => Math.min(...pts.map(q => q[i])), max = i => Math.max(...pts.map(q => q[i]));
-  const dx = clamp(p.x - drag.start[0], (-PAD + 1) - min(0), (W + PAD - 1) - max(0));
+  const dx = clamp(p.x - drag.start[0], (X0 - PAD + 1) - min(0), (X1 + PAD - 1) - max(0));
   const dy = clamp(p.y - drag.start[1], (-PAD + 1) - min(1), (H + PAD - 1) - max(1));
   if (!drag.moved && Math.hypot(dx, dy) < 0.3) return;   // ignore finger jitter on a tap
-  const st = play.steps[stepIdx];
+  const st = path()[stepIdx];
   for (const k in drag.from) st.pos[k] = [+(drag.from[k][0] + dx).toFixed(2), +(drag.from[k][1] + dy).toFixed(2)];
   drag.moved = true;
   renderField(currentPositions(stepIdx), stepIdx);
@@ -919,12 +1209,12 @@ function endDrag() {
   }
   if (drag.seg) {   // a tap on the handle straightens the pass
     if (!drag.moved) {
-      if (bendAt(drag.seg)) { play.steps[drag.seg].bend = 0; toast('Passe redevenue droite'); }
+      if (bendAt(drag.seg)) { path()[drag.seg].bend = 0; toast('Passe redevenue droite'); }
       else { undo.pop(); toast('Glissez le losange jaune pour courber la passe'); }
     }
     drag = null; save(); renderAll(); return;
   }
-  const st = play.steps[stepIdx];
+  const st = path()[stepIdx];
   const pc = play.pieces.find(p => p.id === drag.id);
   if (!drag.moved && drag.toggleOff) sel.delete(drag.id);   // multi mode: tap a selected element to drop it
   if (pc && pc.type === 'disc' && drag.moved && Object.keys(drag.from).length === 1) {   // snap the disc to the nearest attacker
@@ -968,7 +1258,14 @@ function removeSelected() {
   if (!sel.size) return;
   mutate(() => {
     play.pieces = play.pieces.filter(p => !sel.has(p.id));
-    play.steps.forEach(s => sel.forEach(k => delete s.pos[k]));
+    allSteps().forEach(s => {
+      sel.forEach(k => delete s.pos[k]);
+      for (const key of ['on', 'off', 'read']) {
+        if (!s[key]) continue;
+        s[key] = s[key].filter(k => !sel.has(k));
+        if (!s[key].length) delete s[key];
+      }
+    });
     sel = new Set();
   });
 }
@@ -977,13 +1274,188 @@ function selectTeam(type) {
   closeAll(); renderAll();
   if (sel.size) toast(`${sel.size} sélectionnés : glissez-en un pour tout déplacer`);
 }
+/* step i of the path: the array it lives in (the trunk or the chosen option) and its index there */
+function locate(i) {
+  const trunk = play.steps.length;
+  return i < trunk || branch === null ? { arr: play.steps, j: i } : { arr: opts()[branch].steps, j: i - trunk };
+}
 function addStep() {
-  stop();
+  stopAll();
+  if (atFork() && branch === null) { toast('Choisissez d\'abord l\'option (A, B…) à prolonger'); return; }
   mutate(() => {
-    play.steps.splice(stepIdx + 1, 0, { note: '', pos: clone(currentPositions(stepIdx)) });
+    const step = { note: '', pos: clone(currentPositions(stepIdx)) };
+    if (atFork()) opts()[branch].steps.unshift(step);   // the new first step of the chosen option
+    else { const { arr, j } = locate(stepIdx); arr.splice(j + 1, 0, step); }
     stepIdx++;
   });
-  toast(`Étape ${stepIdx + 1} : déplacez les joueurs`);
+  toast(`Étape ${stepLabel(stepIdx)} : déplacez les joueurs`);
+}
+function deleteStep() {
+  if (path().length < 2) return;
+  const { arr, j } = locate(stepIdx);
+  if (arr === play.steps && arr.length === 1) { toast('Le tronc commun garde au moins une étape'); return; }
+  if (arr !== play.steps && arr.length === 1) { toast('Dernière étape de l\'option : supprimez l\'option depuis la fourche'); return; }
+  mutate(() => {
+    const gone = arr[j];
+    // what follows inherits the positions it relied on: the next step, or every option after the fork
+    const next = arr === play.steps && j === arr.length - 1 ? opts().map(o => o.steps[0]) : [arr[j + 1]];
+    for (const n of next) if (n) for (const k in gone.pos) if (!n.pos[k]) n.pos[k] = gone.pos[k];
+    arr.splice(j, 1);
+    stepIdx = Math.max(0, stepIdx - 1);
+  });
+}
+
+/* ---- options: create, add, describe, delete ---- */
+function createFork() {
+  if (opts().length) { toast('Une seule fourche par système'); return; }
+  stopAll();
+  mutate(() => {
+    const i = stepIdx, here = { note: '', pos: clone(currentPositions(i)) };
+    const tail = play.steps.splice(i + 1);   // what came after becomes option A
+    play.options = [
+      { read: '', act: '', steps: tail.length ? tail : [clone(here)] },
+      { read: '', act: '', steps: [here] },
+    ];
+    branch = null; focusOpt = null; stepIdx = i; sel = new Set();
+  });
+  closeAll();
+  toast('Fourche créée : décrivez chaque option, puis déplacez les joueurs dans chacune');
+}
+function addOption() {
+  if (opts().length >= MAX_OPTS) { toast(`${MAX_OPTS} options au maximum`); return; }
+  const f = forkIdx();
+  mutate(() => {
+    const saved = branch; branch = null;
+    const here = { note: '', pos: clone(currentPositions(f)) };
+    branch = saved;
+    play.options.push({ read: '', act: '', steps: [here] });
+  });
+  chooseOption(opts().length - 1);
+  toast(`Option ${LETTERS[opts().length - 1]} : déplacez les joueurs`);
+}
+function deleteOption(i) {
+  const last2 = opts().length === 2;
+  if (!confirm(last2
+    ? `Supprimer l'option ${LETTERS[i]} ? La fourche disparaît : l'option ${LETTERS[1 - i]} devient la suite du système.`
+    : `Supprimer l'option ${LETTERS[i]} et ses étapes ?`)) return;
+  stopAll();
+  mutate(() => {
+    if (last2) { play.steps.push(...opts()[1 - i].steps); delete play.options; branch = null; }
+    else { play.options.splice(i, 1); branch = branch === i ? null : branch > i ? branch - 1 : branch; }
+    stepIdx = Math.min(stepIdx, path().length - 1);
+  });
+}
+
+/* ---- hand corrections on the selected players, at the current step ---- */
+function toggleFocusSel() {
+  if (!sel.size) return;
+  mutate(() => {
+    const st = path()[stepIdx], auto = autoAt(stepIdx), shown = shownAt(stepIdx);
+    const allShown = [...sel].every(id => !shown || shown.has(id));
+    const on = new Set(st.on || []), off = new Set(st.off || []);
+    for (const id of sel) {
+      const autoOn = !auto || auto.has(id);
+      on.delete(id); off.delete(id);   // back to automatic, then correct only if it differs
+      if (allShown && autoOn) off.add(id);
+      if (!allShown && !autoOn) on.add(id);
+    }
+    if (on.size) st.on = [...on]; else delete st.on;
+    if (off.size) st.off = [...off]; else delete st.off;
+  });
+  if (!$('showFocus').checked) toast('Activez « Estomper les joueurs non concernés » pour voir l\'effet');
+}
+function toggleReadSel() {
+  if (!sel.size) return;
+  mutate(() => {
+    const st = path()[stepIdx], read = new Set(st.read || []);
+    const all = [...sel].every(id => read.has(id));
+    sel.forEach(id => all ? read.delete(id) : read.add(id));
+    if (read.size) st.read = [...read]; else delete st.read;
+  });
+}
+function renderSelBar() {
+  const show = !isView() && !playing && sel.size > 0;
+  $('selBar').hidden = !show;
+  if (!show) return;
+  const st = path()[stepIdx], shown = shownAt(stepIdx), read = new Set(st.read || []);
+  const allShown = [...sel].every(id => !shown || shown.has(id));
+  $('btnFocusSel').textContent = allShown ? '◌ Estomper' : '● Mettre en avant';
+  $('btnReadSel').classList.toggle('on', [...sel].every(id => read.has(id)));
+}
+
+/* ---- the fork panel: one card per option ---- */
+const canHover = matchMedia('(hover: hover)').matches;
+function setFocusOpt(i) {
+  if (focusOpt === i) return;
+  focusOpt = i;
+  document.querySelectorAll('#forkCards .fcard').forEach(c => c.classList.toggle('dim', focusOpt !== null && +c.dataset.i !== focusOpt));
+  if (!playing) renderField(currentPositions(stepIdx), stepIdx);
+}
+function renderFork() {
+  const box = $('fork'), show = atFork() && (!playing || $('btnAll').classList.contains('on'));
+  box.hidden = !show;
+  if (!show) return;
+  const cards = $('forkCards'), edit = !isView(), touring = playing;
+  // keep the editor's inputs while they type
+  if (edit && cards.contains(document.activeElement) && cards.dataset.n === String(opts().length)) return;
+  cards.innerHTML = ''; cards.dataset.n = opts().length;
+  $('forkHead').textContent = edit ? 'Fourche · décrivez chaque option' : 'Fourche · selon ce qu\'il voit, le joueur choisit';
+  opts().forEach((o, i) => {
+    const c = document.createElement('div');
+    c.className = 'fcard' + (focusOpt !== null && focusOpt !== i ? ' dim' : '');
+    c.dataset.i = i; c.style.setProperty('--opt', OPT_COLORS[i]);
+    const l = document.createElement('b'); l.className = 'fl'; l.textContent = LETTERS[i]; c.appendChild(l);
+    if (edit) {
+      const f = document.createElement('div'); f.className = 'ffields';
+      for (const [key, ph] of [['read', 'Si… (ce qu\'il voit)'], ['act', '→ action']]) {
+        const inp = document.createElement('input');
+        inp.type = 'text'; inp.value = o[key] || ''; inp.placeholder = ph; inp.maxLength = 80;
+        inp.oninput = () => { o[key] = inp.value; save(); renderPubState(); };
+        inp.onfocus = () => setFocusOpt(i);
+        f.appendChild(inp);
+      }
+      c.appendChild(f);
+    } else {
+      const t = document.createElement('span'); t.className = 'ft';
+      if (o.read) { const r = document.createElement('span'); r.textContent = o.read + ' → '; t.appendChild(r); }
+      const a = document.createElement('b'); a.textContent = o.act || `option ${LETTERS[i]}`; t.appendChild(a);
+      c.appendChild(t);
+    }
+    const go = document.createElement('button');
+    go.className = 'fgo';
+    const w = document.createElement('span'); w.className = 'w'; w.textContent = edit ? 'Éditer ' : 'Voir la suite ';
+    go.append(w, '›'); go.title = edit ? `Éditer l'option ${LETTERS[i]}` : `Voir la suite de l'option ${LETTERS[i]}`;
+    go.disabled = touring;
+    go.onclick = e => { e.stopPropagation(); stopAll(); chooseOption(i); };
+    c.appendChild(go);
+    if (edit) {
+      const del = document.createElement('button');
+      del.className = 'fdel'; del.textContent = '🗑'; del.setAttribute('aria-label', `Supprimer l'option ${LETTERS[i]}`);
+      del.onclick = e => { e.stopPropagation(); deleteOption(i); };
+      c.appendChild(del);
+    }
+    // a tap (or click) pins the option alone on the field, a second one shows them all again;
+    // with a mouse, hovering previews an option and leaving the card returns to the pinned one
+    c.onclick = e => {
+      if (touring || e.target.closest('input,button')) return;
+      pinnedOpt = pinnedOpt === i ? null : i;
+      setFocusOpt(pinnedOpt === null && canHover ? i : pinnedOpt);
+    };
+    if (canHover) {
+      c.onmouseenter = () => { if (!touring) setFocusOpt(i); };
+      c.onmouseleave = () => { if (!touring && !cards.contains(document.activeElement)) setFocusOpt(pinnedOpt); };
+    }
+    cards.appendChild(c);
+  });
+  // "+ Option" sits in the header, next to "Tout voir", to keep the panel short on a phone
+  const head = box.querySelector('.fork-head');
+  head.querySelectorAll('.fadd').forEach(b => b.remove());
+  if (edit && opts().length < MAX_OPTS) {
+    const add = document.createElement('button');
+    add.className = 'fadd'; add.textContent = `+ Option ${LETTERS[opts().length]}`;
+    add.onclick = addOption;
+    head.insertBefore(add, $('btnAll'));
+  }
 }
 
 $('addO').onclick = () => addPiece('o');
@@ -999,9 +1471,19 @@ document.querySelectorAll('#sheetForm [data-team]').forEach(b => b.onclick = () 
 $('btnUndo').onclick = doUndo;
 $('showTrails').onchange = renderAll;
 $('showDisc').onchange = renderAll;
-$('btnPrev').onclick = () => { stop(); if (stepIdx > 0) { stepIdx--; renderAll(); } };
-$('btnNext').onclick = () => { stop(); if (stepIdx < play.steps.length - 1) { stepIdx++; renderAll(); } };
-$('btnPlay').onclick = () => playing ? (stop(), renderAll()) : start();
+$('showFocus').onchange = () => { try { localStorage.setItem('ultiPlaybook.focus', $('showFocus').checked ? '1' : '0'); } catch (e) {} renderAll(); };
+try { if (localStorage.getItem('ultiPlaybook.focus') === '0') $('showFocus').checked = false; } catch (e) {}
+$('btnPrev').onclick = () => { stopAll(); if (stepIdx > 0) { stepIdx--; renderAll(); } };
+$('btnNext').onclick = () => {
+  stopAll();
+  if (atFork() && branch === null) chooseOption(0);   // past the fork: option A unless one is chosen
+  else if (stepIdx < path().length - 1) { stepIdx++; renderAll(); }
+};
+$('btnPlay').onclick = () => playing ? (stopAll(), renderAll()) : start();
+$('btnAll').onclick = () => playing ? (stopAll(), renderAll()) : playAll();
+$('btnFork').onclick = createFork;
+$('btnFocusSel').onclick = toggleFocusSel;
+$('btnReadSel').onclick = toggleReadSel;
 
 document.querySelectorAll('#sheetForm [data-f]').forEach(b => b.onclick = () => {
   mutate(() => FORMATIONS[b.dataset.f](play, stepIdx)); closeAll();
@@ -1025,26 +1507,17 @@ document.querySelectorAll('#force button').forEach(b => b.onclick = () => {
   if (forceAt(play, stepIdx) === b.dataset.v) return;
   mutate(() => setForceFrom(play, stepIdx, b.dataset.v));
   const hasD = play.pieces.some(p => p.type === 'd');
-  toast(`Force ${FORCES[b.dataset.v].toLowerCase()}${stepIdx ? ` à partir de l'étape ${stepIdx + 1}` : ''}${hasD && b.dataset.v !== 'none' ? ' — réappliquez « Homme à homme »' : ''}`);
+  toast(`Force ${FORCES[b.dataset.v].toLowerCase()}${stepIdx ? ` à partir de l'étape ${stepLabel(stepIdx)}` : ''}${hasD && b.dataset.v !== 'none' ? ' — réappliquez « Homme à homme »' : ''}`);
 });
 
-$('delStep').onclick = () => {
-  if (play.steps.length < 2) return;
-  mutate(() => {
-    const gone = play.steps[stepIdx], next = play.steps[stepIdx + 1];
-    if (next) for (const k in gone.pos) if (!next.pos[k]) next.pos[k] = gone.pos[k];
-    play.steps.splice(stepIdx, 1);
-    stepIdx = Math.max(0, stepIdx - 1);
-  });
-  closeAll();
-};
+$('delStep').onclick = () => { deleteStep(); closeAll(); };
 
 $('name').oninput = e => { play.name = e.target.value; save(); renderLibrary(); renderPubState(); };
 $('name').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 document.querySelectorAll('#category button').forEach(b => b.onclick = () => {
   if (play.category !== b.dataset.v) mutate(() => { play.category = b.dataset.v; });
 });
-$('note').oninput = e => { autosize(); if (!playing) { play.steps[stepIdx].note = e.target.value; save(); renderPubState(); } };
+$('note').oninput = e => { autosize(); if (!playing) { path()[stepIdx].note = e.target.value; save(); renderPubState(); } };
 $('search').oninput = renderLibrary;
 
 $('btnNew').onclick = () => {
@@ -1090,7 +1563,17 @@ function download(name, blob) {
   a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-const validPlay = p => p && Array.isArray(p.pieces) && Array.isArray(p.steps) && p.steps.length;
+const validPlay = p => {
+  if (!(p && Array.isArray(p.pieces) && Array.isArray(p.steps) && p.steps.length)) return false;
+  // options from a link or a file: keep only well-formed ones (2 to 3), or none
+  if (p.options !== undefined) {
+    const ok = Array.isArray(p.options) ? p.options.filter(o => o && Array.isArray(o.steps) && o.steps.length
+      && o.steps.every(s => s && typeof s.pos === 'object')).slice(0, MAX_OPTS) : [];
+    ok.forEach(o => { o.read = typeof o.read === 'string' ? o.read : ''; o.act = typeof o.act === 'string' ? o.act : ''; });
+    if (ok.length >= 2) p.options = ok; else delete p.options;
+  }
+  return true;
+};
 function addImported(p) {
   delete p.pub; delete p.sample;
   p.id = uid(); p.name ||= 'Système importé'; p.category = normCat(p.category);
@@ -1141,9 +1624,10 @@ $('btnPng').onclick = () => {
     const c = document.createElement('canvas'); c.width = cw; c.height = ch + 70;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#0d1611'; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 30px system-ui'; ctx.fillText(`${play.name} — étape ${stepIdx + 1}`, 20, 46);
+    const lbl = atFork() ? `étape ${stepIdx + 1} (fourche : ${opts().map((o, i) => LETTERS[i] + (o.act ? ' ' + o.act : '')).join(', ')})` : `étape ${stepLabel(stepIdx)}`;
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 30px system-ui'; ctx.fillText(`${play.name} — ${lbl}`, 20, 46);
     ctx.drawImage(img, 0, 70, cw, ch);
-    c.toBlob(b => download(`${play.name.replace(/[^\w\- ]+/g, '')}-etape-${stepIdx + 1}.png`, b));
+    c.toBlob(b => download(`${play.name.replace(/[^\w\- ]+/g, '')}-etape-${stepLabel(stepIdx)}.png`, b));
   };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
   closeAll();
@@ -1219,7 +1703,7 @@ async function syncFromSite() {
   if (drag) { renderLibrary(); return; }
   stop();   // the play being animated may have just been replaced by a shorter version
   if (!lib.plays.includes(play)) selectPlay(lib.plays[0]);
-  else { stepIdx = Math.min(stepIdx, play.steps.length - 1); renderAll(); }
+  else { if (branch !== null && branch >= opts().length) branch = null; stepIdx = Math.min(stepIdx, path().length - 1); renderAll(); }
 }
 
 /* ---- GitHub API ---- */
@@ -1425,7 +1909,7 @@ function renderLegend() {
   box.classList.toggle('off', !$('showLegend').checked);
   if (!isView() || !$('showLegend').checked) return;
   const has = t => play.pieces.some(p => p.type === t);
-  const moves = play.steps.length > 1;
+  const moves = path().length > 1 || opts().length > 0;
   const arrow = (color, dash) => `<line x1="2" y1="8" x2="19" y2="8" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}" stroke-linecap="round"/><path d="M18 3.5 L25 8 L18 12.5 z" fill="${color}"/>`;
   const items = [];
   if (has('o')) items.push([`<circle cx="13" cy="8" r="6.5" fill="${T.off.fill}" stroke="#fff" stroke-width="1"/>`, 'Attaquant']);
@@ -1439,6 +1923,12 @@ function renderLegend() {
   if (moves && has('disc') && $('showDisc').checked) items.push([arrow(T.pass, '3.5 2'), 'Passe']);
   if ($('showForce').checked && has('disc') && forceAt(play, stepIdx) !== 'none' && forceMaskAt(stepIdx))
     items.push([`<rect x="2" y="2" width="22" height="12" rx="2" fill="${T.force.tint}" fill-opacity=".12" stroke="${T.force.tint}" stroke-opacity=".35" stroke-dasharray="2 1.5"/>`, 'Côté fermé (break)']);
+  if (path()[stepIdx] && (path()[stepIdx].read || []).length)
+    items.push([`<circle cx="13" cy="8" r="6" fill="none" stroke="${T.read}" stroke-width="1.6" stroke-dasharray="2.5 1.5"/>`, 'Joueur à lire']);
+  if (atFork()) {
+    items.push([`<line x1="2" y1="8" x2="24" y2="8" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>`, 'Course (option)']);
+    items.push([`<line x1="2" y1="8" x2="24" y2="8" stroke="#64748b" stroke-width="2" stroke-dasharray="3.5 2" stroke-linecap="round"/>`, 'Passe (option)']);
+  }
   box.innerHTML = '';
   for (const [icon, label] of items) {
     const it = document.createElement('span'); it.className = 'lg';
@@ -1467,7 +1957,7 @@ function toast(msg) {
 
 /* ---------- keyboard (desktop) ---------- */
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeAll(); if (sel.size) { sel = new Set(); renderAll(); } return; }
+  if (e.key === 'Escape') { closeAll(); if (sel.size || focusOpt !== null) { sel = new Set(); focusOpt = null; pinnedOpt = null; renderAll(); } return; }
   if (e.target.matches('input,textarea,select')) return;
   if (isView()) {   // spectators keep only the playback keys
     if (e.key === 'ArrowLeft') $('btnPrev').click();

@@ -17,10 +17,18 @@ les conventions et les décisions à respecter quand on modifie le code.
 ## Modèle de données
 
 ```
-play  = { id, name, category: 'Attaque'|'Défense', force, pieces, steps, pub? }
-piece = { id, type: 'o'|'d'|'disc'|'cone', label }
-step  = { note, pos: { [pieceId]: [x, y] }, bend?, force? }
+play   = { id, name, category: 'Attaque'|'Défense', force, pieces, steps, options?, pub? }
+piece  = { id, type: 'o'|'d'|'disc'|'cone', label }
+step   = { note, pos: { [pieceId]: [x, y] }, bend?, force?, on?, off?, read? }
+option = { read, act, steps }   // « Si… » / « → action », étapes propres à l'option
 ```
+
+- **Fourche (options)** : au plus une par système, toujours sur la **dernière étape** de `play.steps` (le tronc) ;
+  2 à 3 options (A, B, C), qui ne se rejoignent jamais. `branch` = option choisie, `path()` = tronc + étapes de l'option.
+  Lire et écrire les étapes via `path()` / `stepsOf(p)`, jamais `play.steps` seul. Étapes affichées « 3A », « 4B » (`stepLabel`).
+- **Joueurs estompés** : `autoActive` (règle automatique), corrigée par `step.on` / `step.off` ; `step.read` = joueurs
+  « à lire » (halo orange, jamais estompés). Sur la fourche, règle propre : `forkActors`.
+  L'aperçu de la fourche montre pour chaque option sa première étape où quelqu'un bouge (`previewIdx`).
 
 - `posAt(s, id)` : position d'une pièce à l'étape s, avec repli sur les étapes précédentes puis suivantes.
 - `step.bend` : courbure de la passe qui **arrive** à cette étape (décalage perpendiculaire en mètres, courbe de Bézier quadratique).
@@ -32,6 +40,8 @@ step  = { note, pos: { [pieceId]: [x, y] }, bend?, force? }
 ## Repères du terrain
 
 - x = longueur (0 → 100 m, l'attaque va vers x = 100), y = largeur (0 → 37 m), en-buts de 18 m (`EZ`).
+- **Affichage rogné** : seuls les 8 premiers mètres de chaque en-but sont affichés (`EZV`, bande visible `X0`–`X1`),
+  pour agrandir le terrain sur téléphone. Le modèle garde les vraies coordonnées ; le glissement est borné à la bande visible.
 - Le portrait est obtenu par une rotation du groupe « monde » (`matrix(0 -1 1 0 0 W)`) ;
   les textes et plots sont redressés avec `upright()`.
 - **Droite de l'écran = +y.** Côté ouvert : coup droit = +1 (droite), revers = −1 (gauche).
