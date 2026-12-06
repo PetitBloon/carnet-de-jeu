@@ -485,6 +485,7 @@ let portrait = false, playRun = 0;
 /* paused: the clock of the animation is frozen, pieces stay where they are; animT: progress of the move
    from stepIdx to the next step (0 when no move is under way) */
 let paused = false, animT = 0;
+let stopAfterMove = false;   // step by step: playback ends once the move under way is over
 const isView = () => document.body.classList.contains('view');   // spectator mode: watch only
 
 /* ---- options (a fork) ----
@@ -1091,7 +1092,7 @@ function renderPlayState() {
   setPlayIcon(playing && !paused);
 }
 function stop() {
-  playing = false; paused = false; animT = 0;
+  playing = false; paused = false; animT = 0; stopAfterMove = false;
   renderPlayState();
   $('btnAll').classList.remove('on');
 }
@@ -1108,6 +1109,19 @@ function goPrev() {
   stopAll();
   if (stepIdx > 0) { stepIdx--; renderAll(); return true; }
   renderAll(); return false;
+}
+/* one step forward, animated, then stop (spectators: tap on the right of the field).
+   During playback: the move under way ends and playback stops there; during "Tout voir": straight to the next step. */
+function stepOnce() {
+  if (playing) {
+    if ($('btnAll').classList.contains('on')) return goNext();
+    stopAfterMove = true; resume(); return true;
+  }
+  if (atFork() && branch === null) { branch = 0; focusOpt = null; pinnedOpt = null; }   // past the fork: option A
+  else if (stepIdx >= path().length - 1) return false;
+  const run = beginPlay(); stopAfterMove = true; renderSteps();
+  runAnim(stepIdx, stepIdx + 1).then(ok => { if (ok && run === playRun) { stop(); renderAll(); } });
+  return true;
 }
 function goNext() {
   stopAll();
@@ -1129,7 +1143,7 @@ const sleep = ms => new Promise(r => {
   setTimeout(tick, Math.min(ms, 50));
 });
 function beginPlay() {
-  playing = true; paused = false; animT = 0; sel = new Set(); $('delSel').disabled = true;
+  playing = true; paused = false; animT = 0; stopAfterMove = false; sel = new Set(); $('delSel').disabled = true;
   showLegendPanel(false);   // the legend must not hide the action
   renderPlayState();
   renderSelBar(); renderFork();
@@ -1159,7 +1173,7 @@ function runAnim(from, last) {
       if (t >= 1) {
         from++; t = 0; animT = 0;
         stepIdx = from; renderSteps();
-        if (from >= last) { renderField(currentPositions(from), from); return resolve(true); }
+        if (from >= last || stopAfterMove) { renderField(currentPositions(from), from); return resolve(true); }
         showNote(from + 1);
       }
       const starting = animT === 0;
@@ -1181,7 +1195,7 @@ async function start() {
   const run = beginPlay();
   for (;;) {
     if (!(await runAnim(stepIdx, end()))) return;
-    if (!$('loop').checked) break;
+    if (stopAfterMove || !$('loop').checked) break;
     stepIdx = 0; renderSteps(); renderField(currentPositions(0), 0); setBadge(0); showNote(0);
     await sleep(600);
     if (!playing || run !== playRun) return;
@@ -1353,9 +1367,9 @@ function endDrag() {
 svg.addEventListener('pointerup', endDrag);
 svg.addEventListener('pointercancel', endDrag);
 
-/* Spectator gestures on the field: swipe left = next step, swipe right = previous step;
-   a tap on the left third = previous, on the right third = next, in the middle = play / pause.
-   They use the same functions as ‹ ▶ ›, so the fork and the ends of the play behave the same way. */
+/* Spectator gestures on the field: a tap on the right third animates the next step and stops there,
+   on the left third goes back a step, in the middle plays / pauses the whole play;
+   a swipe jumps to the next / previous step without animation. */
 let viewTouch = null;
 svg.addEventListener('pointerup', e => {
   if (!viewTouch || !isView()) { viewTouch = null; return; }
@@ -1366,7 +1380,7 @@ svg.addEventListener('pointerup', e => {
   } else if (Math.hypot(dx, dy) < 12) {
     const r = $('world').getBoundingClientRect(), x = (e.clientX - r.left) / r.width;   // thirds of the field as drawn
     if (x < 1 / 3) { if (goPrev()) buzz(8); }
-    else if (x > 2 / 3) { if (goNext()) buzz(8); }
+    else if (x > 2 / 3) { if (stepOnce()) buzz(8); }
     else togglePlay();
   }
 });

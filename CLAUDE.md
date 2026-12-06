@@ -17,7 +17,10 @@ les conventions et les décisions à respecter quand on modifie le code.
   (en surimpression, ouverte seule une fois au premier passage) ; la consigne a une hauteur fixe de 3 lignes
   (« ▾ suite » l'ouvre par-dessus le terrain) ; à la fourche, les pastilles prennent 2 de ces lignes.
   Ne rien ajouter sous le terrain en mode spectateur qui ferait varier sa hauteur.
-- Gestes spectateur sur le terrain : balayer = étape suivante / précédente, toucher = lecture / pause.
+- Gestes spectateur sur le terrain (pas de boutons ‹ ▶ › en spectateur, chevrons discrets sur les bords) :
+  toucher le tiers droit = anime l'étape suivante puis s'arrête (`stepOnce`), le tiers gauche = étape précédente
+  sans animation, le centre = lecture / pause de tout le système ; balayer = étape suivante / précédente sans animation.
+- La pause fige l'animation sur place (`paused`, `animT`) et la lecture reprend au même moment.
 
 ## Modèle de données
 
