@@ -141,6 +141,18 @@
   .legend{position:absolute;top:46px;left:50%;transform:translateX(-50%);width:min(250px,calc(100% - 24px));display:none;flex-direction:column;gap:7px;padding:12px 14px;background:rgba(13,22,17,.94);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--ink);z-index:5;cursor:pointer}
   .legend.open{display:flex}
   body.view .timeline{padding-bottom:calc(8px + var(--safe-b))}
+  /* spectators drive playback from the field: left = previous, centre = play / pause, right = next.
+     The transport keeps only the speed, beside the steps, so the field takes the freed height. */
+  body.view .timeline{flex-direction:row;align-items:center;gap:8px}
+  body.view .steps{flex:1;min-width:0}
+  body.view .transport{display:flex}
+  body.view .transport .nav,body.view .transport .play,body.view .transport>span{display:none}
+  body.view .speed{height:28px;padding:0 2px}
+  .edge-hint{position:absolute;top:50%;transform:translateY(-50%);font-size:30px;line-height:1;color:rgba(238,245,240,.4);pointer-events:none;transition:opacity .2s}
+  .edge-hint.l{left:10px} .edge-hint.r{right:10px}
+  .edge-hint.off,body.anim .edge-hint{opacity:0}
+  /* paused: said in the step badge, so nothing covers the players being looked at */
+  body.view.paused #badge::after{content:' · ❚❚ pause';color:var(--acc)}
   .legend .lg{display:flex;align-items:center;gap:8px;white-space:nowrap}
   .legend svg{width:26px;height:16px;flex:none}
   .hint{color:var(--mute);font-size:12px;margin:6px 4px 0}
@@ -240,6 +252,8 @@
       <div class="badge" id="dirBadge" style="left:auto;right:12px">Attaque ▲</div>
       <button class="legend-btn view-only" id="btnLegend" aria-label="Légende" aria-expanded="false" aria-controls="legend">i</button>
       <div class="legend view-only" id="legend" role="dialog" aria-label="Légende"></div>
+      <div class="edge-hint l view-only" id="hintPrev" aria-hidden="true">‹</div>
+      <div class="edge-hint r view-only" id="hintNext" aria-hidden="true">›</div>
       <div class="selbar" id="selBar" hidden>
         <button id="btnFocusSel" title="À cette étape : estomper ces joueurs, ou les mettre en avant">◌ Estomper</button>
         <button id="btnReadSel" title="À cette étape : marquer le joueur que le porteur ou le coupeur doit lire">◎ À lire</button>
@@ -315,7 +329,7 @@
   <div class="seg" id="speed">
     <button data-v="0.5">0,5×</button><button data-v="1">1×</button><button data-v="1.5">1,5×</button>
   </div>
-  <div class="hint">Le bouton de vitesse à côté de la lecture passe d'une vitesse à l'autre, même pendant l'animation.</div>
+  <div class="hint">Le bouton de vitesse sous le terrain passe d'une vitesse à l'autre, même pendant l'animation.</div>
   <label class="switch">Lecture en boucle <input type="checkbox" id="loop"></label>
   <div class="edit-only">
     <div class="label" id="forceLabel">Force de la défense</div>
@@ -468,6 +482,9 @@ const SPEED_STORE = 'ultiPlaybook.speed', STEP_MS = 2600;   // STEP_MS: one step
 const SPEEDS = [0.5, 1, 1.5];
 let speed = (() => { try { return parseFloat(localStorage.getItem(SPEED_STORE)) || 1; } catch (e) { return 1; } })();
 let portrait = false, playRun = 0;
+/* paused: the clock of the animation is frozen, pieces stay where they are; animT: progress of the move
+   from stepIdx to the next step (0 when no move is under way) */
+let paused = false, animT = 0;
 const isView = () => document.body.classList.contains('view');   // spectator mode: watch only
 
 /* ---- options (a fork) ----
@@ -954,9 +971,16 @@ function renderSteps() {
   add.className = 'chip add edit-only'; add.textContent = '+'; add.setAttribute('aria-label', 'Ajouter une étape');
   add.onclick = addStep;
   box.appendChild(add);
-  $('btnPrev').disabled = stepIdx === 0;
-  $('btnNext').disabled = stepIdx === st.length - 1 && !(atFork() && branch === null);
+  updateNav();
   $('delStep').disabled = st.length < 2;
+}
+/* ‹ › (and the edge hints of spectators): nothing before the first step unless a move is under way */
+function updateNav() {
+  const st = path();
+  $('btnPrev').disabled = stepIdx === 0 && !midMove();
+  $('btnNext').disabled = stepIdx === st.length - 1 && !(atFork() && branch === null);
+  $('hintPrev').classList.toggle('off', $('btnPrev').disabled);
+  $('hintNext').classList.toggle('off', $('btnNext').disabled);
 }
 /* go to the first step of option i (the path now runs through it) */
 function chooseOption(i) {
@@ -1039,7 +1063,8 @@ function renderAll() {
   renderLibrary();
   renderFork();
   renderSelBar();
-  renderField(currentPositions(stepIdx), stepIdx);
+  if (midMove()) drawFrame(stepIdx, animT);   // paused mid-move: keep the pieces where they stopped
+  else renderField(currentPositions(stepIdx), stepIdx);
 }
 
 function selectPlay(p) { stopAll(); play = p; branch = null; focusOpt = null; stepIdx = 0; sel = new Set(); undo = []; renderAll(); }
@@ -1056,43 +1081,91 @@ function interp(s, t) {
 }
 function setBadge(n) { $('badge').textContent = `Étape ${stepLabel(n)} / ${path().length}`; }
 function showNote(i) { $('note').value = (path()[i] && path()[i].note) || ''; autosize(); }
+function setPlayIcon(pause) {
+  $('btnPlay').textContent = pause ? '❚❚' : '▶';
+  $('btnPlay').setAttribute('aria-label', pause ? 'Pause' : 'Lecture');
+}
+function renderPlayState() {
+  document.body.classList.toggle('anim', playing && !paused);
+  document.body.classList.toggle('paused', playing && paused);
+  setPlayIcon(playing && !paused);
+}
 function stop() {
-  playing = false;
-  $('btnPlay').textContent = '▶'; $('btnPlay').setAttribute('aria-label', 'Lecture');
+  playing = false; paused = false; animT = 0;
+  renderPlayState();
   $('btnAll').classList.remove('on');
+}
+function midMove() { return playing && animT > 0; }   // declared, not const: renderAll may run before this line
+/* pause freezes the clock where it is; play picks up from the same moment */
+function pause() { if (!playing) return; paused = true; renderPlayState(); updateNav(); }
+function resume() { if (!playing) return; paused = false; renderPlayState(); }
+function togglePlay() { if (!playing) start(); else if (paused) resume(); else pause(); }
+/* previous: back to the start of the move under way, or to the step before.
+   next: to the end of the move under way, or to the step after (option A past the fork).
+   Both return whether they went somewhere. */
+function goPrev() {
+  if (midMove()) { stopAll(); renderAll(); return true; }
+  stopAll();
+  if (stepIdx > 0) { stepIdx--; renderAll(); return true; }
+  renderAll(); return false;
+}
+function goNext() {
+  stopAll();
+  if (atFork() && branch === null) { chooseOption(0); return true; }
+  if (stepIdx < path().length - 1) { stepIdx++; renderAll(); return true; }
+  renderAll(); return false;
 }
 /* stop, and leave the fork tour: no option stays isolated */
 function stopAll() { stop(); focusOpt = null; pinnedOpt = null; }
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* a wait that stands still while paused, and ends early once playback stops */
+const sleep = ms => new Promise(r => {
+  let left = ms, last = performance.now();
+  const tick = () => {
+    const now = performance.now();
+    if (!paused) left -= now - last;
+    last = now;
+    if (left <= 0 || !playing) r(); else setTimeout(tick, Math.min(left, 50));
+  };
+  setTimeout(tick, Math.min(ms, 50));
+});
 function beginPlay() {
-  playing = true; sel = new Set(); $('delSel').disabled = true;
+  playing = true; paused = false; animT = 0; sel = new Set(); $('delSel').disabled = true;
   showLegendPanel(false);   // the legend must not hide the action
-  $('btnPlay').textContent = '❚❚'; $('btnPlay').setAttribute('aria-label', 'Pause');
+  renderPlayState();
   renderSelBar(); renderFork();
   return ++playRun;   // a quick pause/play must not leave the previous loop running alongside
 }
 /* Animate from step `from` to step `last` of the current path. Resolves true at the end,
    false if playback was stopped or replaced. */
+/* one frame of the move from step `from` to the next one, at progress t (0 → 1) */
+function drawFrame(from, t) {
+  renderField(interp(from, ease(t)), from, from + 1);
+  setBadge(t > .5 ? from + 1 : from);
+  const next = $('steps').querySelector(`[data-i="${from + 1}"]`);   // the step being reached fills up as the pieces travel
+  if (next && next.firstChild) next.firstChild.style.width = (t * 100).toFixed(1) + '%';
+}
 function runAnim(from, last) {
   return new Promise(resolve => {
-    // progress accumulates frame by frame, so changing the speed mid-play doesn't make pieces jump
+    // progress accumulates frame by frame, so changing the speed mid-play doesn't make pieces jump;
+    // while paused it stands still and the pieces stay where they are
     let t = 0, prev = null;
     const run = playRun;
     showNote(from + 1);
     const frame = ts => {
       if (!playing || run !== playRun) return resolve(false);
+      if (paused) { prev = null; return requestAnimationFrame(frame); }
       if (prev !== null) t += Math.min(ts - prev, 100) / (STEP_MS / speed);
       prev = ts;
       if (t >= 1) {
-        from++; t = 0;
+        from++; t = 0; animT = 0;
         stepIdx = from; renderSteps();
         if (from >= last) { renderField(currentPositions(from), from); return resolve(true); }
         showNote(from + 1);
       }
-      renderField(interp(from, ease(t)), from, from + 1);
-      setBadge(t > .5 ? from + 1 : from);
-      const next = $('steps').querySelector(`[data-i="${from + 1}"]`);   // the step being reached fills up as the pieces travel
-      if (next && next.firstChild) next.firstChild.style.width = (t * 100).toFixed(1) + '%';
+      const starting = animT === 0;
+      animT = Math.max(t, 1e-6);   // a move has begun, even on its very first frame
+      if (starting) updateNav();
+      drawFrame(from, t);
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -1280,17 +1353,22 @@ function endDrag() {
 svg.addEventListener('pointerup', endDrag);
 svg.addEventListener('pointercancel', endDrag);
 
-/* Spectator gestures on the field: swipe left = next step, swipe right = previous step, tap = play / pause.
-   They go through the buttons, so the fork and the ends of the play behave exactly as with ‹ ▶ ›. */
+/* Spectator gestures on the field: swipe left = next step, swipe right = previous step;
+   a tap on the left third = previous, on the right third = next, in the middle = play / pause.
+   They use the same functions as ‹ ▶ ›, so the fork and the ends of the play behave the same way. */
 let viewTouch = null;
 svg.addEventListener('pointerup', e => {
   if (!viewTouch || !isView()) { viewTouch = null; return; }
   const dx = e.clientX - viewTouch.x, dy = e.clientY - viewTouch.y;
   viewTouch = null;
   if (Math.abs(dx) >= 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
-    const b = $(dx < 0 ? 'btnNext' : 'btnPrev');
-    if (!b.disabled) { b.click(); buzz(8); }
-  } else if (Math.hypot(dx, dy) < 12) $('btnPlay').click();
+    if (dx < 0 ? goNext() : goPrev()) buzz(8);
+  } else if (Math.hypot(dx, dy) < 12) {
+    const r = $('world').getBoundingClientRect(), x = (e.clientX - r.left) / r.width;   // thirds of the field as drawn
+    if (x < 1 / 3) { if (goPrev()) buzz(8); }
+    else if (x > 2 / 3) { if (goNext()) buzz(8); }
+    else togglePlay();
+  }
 });
 svg.addEventListener('pointercancel', () => { viewTouch = null; });
 
@@ -1546,13 +1624,9 @@ $('showTrails').onchange = renderAll;
 $('showDisc').onchange = renderAll;
 $('showFocus').onchange = () => { try { localStorage.setItem('ultiPlaybook.focus', $('showFocus').checked ? '1' : '0'); } catch (e) {} renderAll(); };
 try { if (localStorage.getItem('ultiPlaybook.focus') === '0') $('showFocus').checked = false; } catch (e) {}
-$('btnPrev').onclick = () => { stopAll(); if (stepIdx > 0) { stepIdx--; renderAll(); } };
-$('btnNext').onclick = () => {
-  stopAll();
-  if (atFork() && branch === null) chooseOption(0);   // past the fork: option A unless one is chosen
-  else if (stepIdx < path().length - 1) { stepIdx++; renderAll(); }
-};
-$('btnPlay').onclick = () => playing ? (stopAll(), renderAll()) : start();
+$('btnPrev').onclick = goPrev;
+$('btnNext').onclick = goNext;
+$('btnPlay').onclick = togglePlay;
 $('btnAll').onclick = () => playing ? (stopAll(), renderAll()) : playAll();
 $('btnFork').onclick = createFork;
 $('btnFocusSel').onclick = toggleFocusSel;
