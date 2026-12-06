@@ -7,6 +7,14 @@
    "path": "plays/attaque/vertical-stack-under-puis-huck.json",
    "steps": 4,
    "updated": "2026-12-06T00:48:21.835Z"
+  },
+  {
+   "id": "sl77lck",
+   "name": "Handler de soutien dans l'ouvert",
+   "category": "Attaque",
+   "path": "plays/attaque/handler-de-soutien-dans-l-ouvert.json",
+   "steps": 2,
+   "updated": "2026-12-06T22:57:24.233Z"
   }
  ]
 }
