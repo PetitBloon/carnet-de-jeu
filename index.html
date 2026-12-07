@@ -292,12 +292,13 @@
 <section class="sheet" id="sheetForm">
   <div class="grip"></div>
   <h3>Placer en formation <small style="color:var(--mute);font-weight:400">(étape en cours)</small></h3>
-  <div class="label">Attaque</div>
-  <button class="list-btn" data-f="vert"><span class="e">⋮</span>Vertical stack</button>
-  <button class="list-btn" data-f="ho"><span class="e">⋯</span>Horizontal stack</button>
-  <button class="list-btn" data-f="side"><span class="e">⫶</span>Side stack</button>
-  <div class="label">Défense</div>
-  <button class="list-btn" data-f="man"><span class="e">👥</span>Homme à homme <small style="color:var(--mute)">· défense côté ouvert</small></button>
+  <div class="label">Formation</div>
+  <div class="hint" id="formHint" style="margin:0 4px 4px"></div>
+  <button class="list-btn" data-f="vert" data-man><span class="e">⋮</span>Vertical stack</button>
+  <button class="list-btn" data-f="ho" data-man><span class="e">⋯</span>Horizontal stack</button>
+  <button class="list-btn" data-f="side" data-man><span class="e">⫶</span>Side stack</button>
+  <div class="label">Défense seule</div>
+  <button class="list-btn" data-f="man"><span class="e">👥</span>Replacer l'homme à homme</button>
   <button class="list-btn" data-f="zone"><span class="e">🛡️</span>Zone 3-3-1</button>
   <div class="label">Sélectionner pour déplacer</div>
   <button class="list-btn" data-team="o"><span class="e">●</span>Toute l'attaque</button>
@@ -1704,8 +1705,10 @@ $('btnFork').onclick = createFork;
 $('btnFocusSel').onclick = toggleFocusSel;
 $('btnReadSel').onclick = toggleReadSel;
 
+/* a stack places the attack, then its man-to-man defense, by the force of the step */
 document.querySelectorAll('#sheetForm [data-f]').forEach(b => b.onclick = () => {
-  mutate(() => FORMATIONS[b.dataset.f](play, stepIdx)); closeAll();
+  mutate(() => { FORMATIONS[b.dataset.f](play, stepIdx); if (b.hasAttribute('data-man')) FORMATIONS.man(play, stepIdx); });
+  closeAll();
 });
 /* playback speed: chosen in the options sheet or cycled with the button next to Play; remembered on this device */
 const fmtSpeed = v => String(v).replace('.', ',') + '×';
@@ -1769,7 +1772,12 @@ function closeAll() { document.querySelectorAll('.sheet.open,.drawer.open').forE
 backdrop.onclick = closeAll;
 $('btnMenu').onclick = () => openPanel('drawer');
 $('btnMore').onclick = () => openPanel('sheetMore');
-$('btnForm').onclick = () => openPanel('sheetForm');
+$('btnForm').onclick = () => {
+  const f = forceAt(play, stepIdx);
+  $('formHint').textContent = f !== 'none' && FORCES[f] ? `Attaque et défense homme à homme, force ${FORCES[f].toLowerCase()}.`
+    : 'Attaque et défense homme à homme (aucune force choisie).';
+  openPanel('sheetForm');
+};
 // swipe a sheet down to close it
 document.querySelectorAll('.sheet').forEach(sh => {
   let y0 = null;
