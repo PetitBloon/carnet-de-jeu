@@ -110,11 +110,14 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - Sélection par **distance** (`pickPiece`, `REACH`) avec **priorité au disque** ; pas de hit-test DOM.
 - La poignée de courbure (losange) n'apparaît que si le disque seul est sélectionné et que la passe fait ≥ 5 m.
 - Multi-sélection : ensemble `sel`, lasso, mode Multi, déplacement de groupe borné au terrain.
+- Affichage : « Courses des joueurs » (`showTrails`, dernière course fléchée, à l'arrêt) et « Tracé complet des joueurs »
+  (`showPaths`, `drawPaths`, désactivé par défaut, mémorisé dans `.paths`) : chemin de chaque joueur depuis la première
+  étape jusqu'à sa position actuelle, y compris pendant l'animation ; masqué comme les courses sur la fourche en spectateur.
 - Toute modification passe par `mutate(fn)` (pile d'annulation + sauvegarde + rendu).
 
 ## Stockage et publication
 
-- Clés localStorage : `ultiPlaybook.v1` (bibliothèque), `.speed`, `.gh` (dépôt + jeton), `.mode`, `.legend`, `.maskAll`.
+- Clés localStorage : `ultiPlaybook.v1` (bibliothèque), `.speed`, `.gh` (dépôt + jeton), `.mode`, `.legend`, `.maskAll`, `.paths`.
   Les accès sont toujours dans un `try/catch` (localStorage indisponible dans certains aperçus).
 - Publication : GitHub Pages, dépôt `PetitBloon/carnet-de-jeu` (branche `main`), site https://petitbloon.github.io/carnet-de-jeu/
   (dépôt renommé depuis `playbook-ultimate` le 7 décembre 2026 : les liens vers l'ancienne adresse ne marchent plus).
