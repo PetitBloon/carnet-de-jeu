@@ -1815,25 +1815,57 @@ $('fileImport').onchange = async e => {
 
 const enc = s => btoa(unescape(encodeURIComponent(s)));
 const dec = s => decodeURIComponent(escape(atob(s)));
+/* Share: a team play gets a short link bearing its name (…/#recentrage-1), which opens the published play itself;
+   a draft, absent from the site, travels inside the link (#p=…) and is added to the receiver's playbook. */
 $('btnShare').onclick = async () => {
-  const data = publicPlay(play); delete data.id;
-  const url = location.href.split('#')[0] + '#p=' + encodeURIComponent(enc(JSON.stringify(data)));
+  const base = location.href.split('#')[0];
+  let url;
+  if (play.pub) {
+    url = base + '#' + (slugify(play.name) || play.id);
+    if (isDirty(play)) toast('Le lien ouvre la version publiée, sans vos modifications en cours');
+  } else {
+    const data = publicPlay(play); delete data.id;
+    url = base + '#p=' + encodeURIComponent(enc(JSON.stringify(data)));
+  }
   try {
     if (navigator.share) { await navigator.share({ title: play.name, url }); }
     else { await navigator.clipboard.writeText(url); toast('Lien copié'); }
   } catch (e) { if (e.name !== 'AbortError') prompt('Copiez ce lien :', url); }
 };
+/* Opening a shared link, on load or when the site is already open in the tab (hashchange) */
+let pendingLink = null, synced = false;
+const clearHash = () => history.replaceState(null, '', location.href.split('#')[0]);
 function readHash() {
-  const m = location.hash.match(/^#p=(.+)$/);
-  if (!m) return;
+  const h = location.hash.slice(1);
+  if (!h) return;
+  const m = h.match(/^p=(.+)$/);
+  if (!m) { try { pendingLink = decodeURIComponent(h).toLowerCase(); } catch (e) { pendingLink = h; } openLinked(); return; }
   try {
     const p = JSON.parse(dec(decodeURIComponent(m[1])));
     if (!validPlay(p)) throw new Error();
-    play = addImported(p); save();
+    selectPlay(addImported(p)); save();
     toast(`« ${p.name} » ajouté à votre playbook`);
   } catch (e) { toast('Lien de partage invalide'); }
-  history.replaceState(null, '', location.href.split('#')[0]);
+  clearHash();
 }
+/* a team play by the name in the link (or its file name, or its id) */
+function findLinked(key) {
+  const file = p => (p.pub.path || '').split('/').pop().replace(/\.json$/, '');
+  return lib.plays.find(p => p.pub && slugify(p.name) === key)
+    || lib.plays.find(p => p.pub && file(p) === key)
+    || lib.plays.find(p => p.id === key);
+}
+/* the team's plays may still be on their way: until the site has been read, the link waits */
+function openLinked() {
+  if (!pendingLink) return;
+  const p = findLinked(pendingLink);
+  if (!p && !synced) return;
+  pendingLink = null; clearHash();
+  if (!p) { toast('Système introuvable : il a peut-être été renommé ou retiré'); return; }
+  if (p !== play) selectPlay(p);
+  closeAll();
+}
+window.addEventListener('hashchange', readHash);
 
 /* ---- PNG images ----
    The field is drawn into an image as a standalone SVG: it no longer inherits the page's CSS,
@@ -2356,11 +2388,11 @@ new ResizeObserver(() => {
   if (portrait !== lastPortrait) { lastPortrait = portrait; if (!playing) renderField(currentPositions(stepIdx), stepIdx); }
 }).observe($('stage'));
 
-readHash();
 layoutField();
 renderAll();
+readHash();
 introLegend();
-syncFromSite();
+syncFromSite().finally(() => { synced = true; openLinked(); });
 </script>
 </body>
 </html>

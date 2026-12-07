@@ -100,6 +100,11 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - Le dossier local est un clone du dépôt (branche `main`) : committer et pousser avec git
   (identifiants GitHub déjà enregistrés sur la machine, `gh` non installé).
   Les éditeurs publient aussi depuis l'outil : faire `git pull` avant de modifier `plays/`.
+- **Liens de partage** : système publié → lien court au nom du système (`#recentrage-1-fake-puis-around`, `slugify(name)`),
+  qui ouvre le système de l'équipe (recherche par nom, puis nom de fichier, puis id : `findLinked`), en attendant
+  la synchronisation si besoin (`pendingLink`). Brouillon → le système voyage dans le lien (`#p=…`) et est ajouté
+  au playbook du destinataire. Les liens marchent aussi site déjà ouvert (`hashchange`).
+  Renommer un système publié casse ses anciens liens.
 - `tactiques-prioritaires.json` (ancien format, à importer via l'outil) reste local et n'est pas committé.
 
 ## Pièges connus
