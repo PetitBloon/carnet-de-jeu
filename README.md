@@ -15,17 +15,23 @@ icon.svg, icon-*.png, apple-touch-icon.png, og-image.png, manifest.webmanifest
 ```
 
 Le dépôt est **public** (GitHub Pages gratuit l'impose) : toute personne qui a l'adresse du site peut voir les systèmes.
+Le site de l'équipe : <https://petitbloon.github.io/carnet-de-jeu/>.
 
 ## Mise en place (une seule fois)
 
-1. **Créer le dépôt** sur github.com (bouton « New repository »), par exemple `playbook-ultimate`, en **Public**.
+1. **Créer le dépôt** sur github.com (bouton « New repository »), par exemple `carnet-de-jeu`, en **Public**.
 2. **Envoyer les fichiers** : « Add file › Upload files », glisser tous les fichiers et dossiers de la liste ci-dessus,
    puis « Commit changes ». Le dossier `s/` peut être omis : l'outil le recrée en publiant.
 3. **Adresse de l'image d'aperçu** : dans `index.html`, la balise `og:image` contient l'adresse complète du site
-   (`https://petitbloon.github.io/playbook-ultimate/og-image.png`). Pour une autre copie du site, la remplacer par
+   (`https://petitbloon.github.io/carnet-de-jeu/og-image.png`). Pour une autre copie du site, la remplacer par
    `https://<compte>.github.io/<dépôt>/og-image.png`.
 4. **Activer Pages** : *Settings › Pages › Build and deployment* : Source « Deploy from a branch », branche `main`, dossier `/ (root)`, « Save ».
    Le site sera disponible après une à deux minutes sur `https://<compte>.github.io/<dépôt>/`.
+
+**Renommer le dépôt** change l'adresse du site (`https://<compte>.github.io/<nouveau-nom>/`) et rend invalides
+les liens déjà envoyés : mettre à jour l'adresse de `og:image` (étape 3), et sur ordinateur
+`git remote set-url origin https://github.com/<compte>/<nouveau-nom>.git`. Dans l'outil, rien à faire :
+le nom du dépôt enregistré par les éditeurs se corrige tout seul à l'ouverture du site.
 
 ## Donner les droits de publication à un éditeur
 

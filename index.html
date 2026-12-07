@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Le carnet de jeu">
 <meta property="og:title" content="Le carnet de jeu">
-<meta property="og:image" content="https://petitbloon.github.io/playbook-ultimate/og-image.png">
+<meta property="og:image" content="https://petitbloon.github.io/carnet-de-jeu/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -396,7 +396,7 @@
   <h3>Publication sur le site</h3>
   <div class="hint">Réservé aux éditeurs. Chaque publication enregistre le système dans le dépôt GitHub du site ; l'équipe le voit au bout d'une à deux minutes.</div>
   <div class="label">Dépôt GitHub (compte/nom)</div>
-  <input type="text" id="ghRepo" placeholder="moncompte/playbook-ultimate" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <input type="text" id="ghRepo" placeholder="moncompte/carnet-de-jeu" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div class="label">Branche</div>
   <input type="text" id="ghBranch" placeholder="main" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div class="label">Jeton d'accès</div>
@@ -2100,6 +2100,14 @@ function guessRepo() {
 const ghCfg = (() => { try { return JSON.parse(localStorage.getItem(GH_STORE)) || {}; } catch (e) { return {}; } })();
 ghCfg.repo ||= guessRepo(); ghCfg.branch ||= 'main';
 const saveGh = () => { try { localStorage.setItem(GH_STORE, JSON.stringify(ghCfg)); } catch (e) {} };
+/* A renamed repository moves the site (owner.github.io/<repo>/): on that site, the repository noted on this device
+   follows its new name by itself, so editors have nothing to change. */
+(() => {
+  const [owner, repo] = (ghCfg.repo || '').split('/'), seg = location.pathname.split('/')[1];
+  if (owner && repo && seg && location.hostname === `${owner.toLowerCase()}.github.io` && seg !== repo) {
+    ghCfg.repo = `${owner}/${seg}`; saveGh();
+  }
+})();
 const isEditor = () => !!(ghCfg.token && ghCfg.repo);
 let busy = false;
 
@@ -2261,6 +2269,7 @@ function shareDir(p, index) {
 }
 /* the site's address, for the card's image: crawlers want it absolute (owner.github.io/repo/ for GitHub Pages) */
 function siteUrl() {
+  if (location.protocol === 'https:') return new URL('.', location.href).href;   // published from the site itself
   const [owner, repo] = (ghCfg.repo || '').split('/');
   return owner && repo ? `https://${owner.toLowerCase()}.github.io/${repo}/` : new URL('.', location.href).href;
 }

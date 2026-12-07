@@ -111,7 +111,10 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 
 - Clés localStorage : `ultiPlaybook.v1` (bibliothèque), `.speed`, `.gh` (dépôt + jeton), `.mode`, `.legend`, `.maskAll`.
   Les accès sont toujours dans un `try/catch` (localStorage indisponible dans certains aperçus).
-- Publication : GitHub Pages, dépôt `PetitBloon/playbook-ultimate` (branche `main`).
+- Publication : GitHub Pages, dépôt `PetitBloon/carnet-de-jeu` (branche `main`), site https://petitbloon.github.io/carnet-de-jeu/
+  (dépôt renommé depuis `playbook-ultimate` le 7 décembre 2026 : les liens vers l'ancienne adresse ne marchent plus).
+  Sur `<compte>.github.io/<dépôt>/`, le dépôt noté dans les paramètres de publication suit automatiquement le nom
+  du site (renommage) ; `siteUrl()` prend l'adresse de la page quand on publie depuis le site.
   Un fichier JSON par système dans `plays/attaque/` ou `plays/defense/`, listés dans `plays/index.json`.
   Le bouton Publier committe via l'API GitHub avec un jeton fine-grained gardé dans le navigateur de l'éditeur.
 - Synchronisation : un brouillon local dont l'id est publié avec un contenu identique (`hashPlay`) devient le système
