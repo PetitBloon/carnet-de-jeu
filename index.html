@@ -325,6 +325,11 @@
     <div class="seg" id="category">
       <button data-v="Attaque">Attaque</button><button data-v="Défense">Défense</button>
     </div>
+    <div class="label">Cadrage du terrain</div>
+    <div class="seg" id="frame">
+      <button data-v="">Entier</button><button data-v="top">En-but en haut</button><button data-v="bottom">En-but en bas</button>
+    </div>
+    <div class="hint">Une moitié de terrain, vue de plus près. Le cadrage est enregistré avec le système : les spectateurs le voient aussi.</div>
   </div>
   <div class="label">Lecture</div>
   <div class="seg" id="speed">
@@ -393,6 +398,9 @@ const W = 100, H = 37, EZ = 18, PAD = 3;
 // only the front EZV metres of each end zone are shown: the field reads bigger on a phone,
 // and plays rarely go deeper. The model keeps real coordinates (0–100).
 const EZV = 8, X0 = EZ - EZV, X1 = W - EZ + EZV;
+/* Framing (play.frame, optional): the whole band [X0, X1], or a closer view on one half,
+   end zone at the top ('top': the attacking end) or at the bottom ('bottom'). The band shown is [VX0, VX1]. */
+let VX0 = X0, VX1 = X1;
 const $ = id => document.getElementById(id);
 const svg = $('field');
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -646,12 +654,21 @@ function el(tag, attrs = {}, parent) {
 /* The field is always shown in portrait, attacking upward.
    Set FORCE_PORTRAIT to false to pick whichever orientation shows the field biggest. */
 const FORCE_PORTRAIT = true;
+const HALF_MIN = 46;   // a half view shows at least this length (m), more when the screen has room for it
 function layoutField() {
   const st = $('stage'), w = st.clientWidth - 16, h = st.clientHeight - 16;
-  const fw = X1 - X0 + 2 * PAD, fh = H + 2 * PAD;
+  const fh = H + 2 * PAD;
+  VX0 = X0; VX1 = X1;
+  const frame = play && play.frame;
+  if (frame === 'top' || frame === 'bottom') {
+    // as zoomed as the width allows, then as long as the height allows (never shorter than HALF_MIN)
+    const len = Math.round(clamp(w > 0 ? h * fh / w - 2 * PAD : HALF_MIN, HALF_MIN, X1 - X0));
+    if (frame === 'top') VX0 = X1 - len; else VX1 = X0 + len;
+  }
+  const fw = VX1 - VX0 + 2 * PAD;
   portrait = FORCE_PORTRAIT || Math.min(w / fh, h / fw) > Math.min(w / fw, h / fh);
-  // portrait maps world x to screen y = W - x, so the visible band [X0, X1] lands on [W - X1, W - X0]
-  svg.setAttribute('viewBox', portrait ? `${-PAD} ${W - X1 - PAD} ${fh} ${fw}` : `${X0 - PAD} ${-PAD} ${fw} ${fh}`);
+  // portrait maps world x to screen y = W - x, so the visible band [VX0, VX1] lands on [W - VX1, W - VX0]
+  svg.setAttribute('viewBox', portrait ? `${-PAD} ${W - VX1 - PAD} ${fh} ${fw}` : `${VX0 - PAD} ${-PAD} ${fw} ${fh}`);
 }
 const worldTransform = () => portrait ? `matrix(0 -1 1 0 0 ${W})` : '';
 const upright = () => portrait ? 'rotate(90)' : '';
@@ -691,12 +708,12 @@ function drawForce(g, positions, s, fade = 0) {
   const mask = forceMaskAt(s) && fade < 1, keep = 1 - fade;
   if (mask) {
     const y0 = sg > 0 ? 0 : split, y1 = sg > 0 ? split : H;
-    el('rect', { x: X0, y: y0, width: X1 - X0, height: y1 - y0, fill: T.force.tint, 'fill-opacity': T.force.alpha * keep }, g);
-    el('line', { x1: X0, y1: split, x2: X1, y2: split, stroke: T.force.tint, 'stroke-opacity': .22 * keep, 'stroke-width': .15, 'stroke-dasharray': '.8 .8' }, g);
+    el('rect', { x: VX0, y: y0, width: VX1 - VX0, height: y1 - y0, fill: T.force.tint, 'fill-opacity': T.force.alpha * keep }, g);
+    el('line', { x1: VX0, y1: split, x2: VX1, y2: split, stroke: T.force.tint, 'stroke-opacity': .22 * keep, 'stroke-width': .15, 'stroke-dasharray': '.8 .8' }, g);
   }
   // labels sit just above the bottom end zone, away from the play: centred in each half with the mask,
   // otherwise static, one on each side of the field
-  const lx = EZ + 1.8;
+  const lx = Math.max(EZ, VX0) + 1.8;   // above the bottom end zone, or the bottom edge of a half view
   const label = (side, text, color) => {   // side: +1 right of the split line, -1 left
     const still = side > 0 ? H * .75 : H * .25;
     const mid = !mask ? still : (side > 0 ? (split + H) / 2 : split / 2) * keep + still * fade;
@@ -1064,8 +1081,10 @@ $('note').addEventListener('click', () => {
 
 function renderAll() {
   applyMode();
+  layoutField();   // the framing belongs to the play
   if (document.activeElement !== $('name')) $('name').value = play.name;
   document.querySelectorAll('#category button').forEach(b => b.classList.toggle('on', b.dataset.v === play.category));
+  document.querySelectorAll('#frame button').forEach(b => b.classList.toggle('on', b.dataset.v === (play.frame || '')));
   if (branch !== null && branch >= opts().length) branch = null;
   stepIdx = Math.max(0, Math.min(stepIdx, path().length - 1));
   if (document.activeElement !== $('note')) { $('note').value = path()[stepIdx].note || ''; autosize(); }
@@ -1351,7 +1370,7 @@ svg.addEventListener('pointermove', e => {
   // move the group by the same offset, keeping the whole group on the field
   const pts = Object.values(drag.from);
   const min = i => Math.min(...pts.map(q => q[i])), max = i => Math.max(...pts.map(q => q[i]));
-  const dx = clamp(p.x - drag.start[0], (X0 - PAD + 1) - min(0), (X1 + PAD - 1) - max(0));
+  const dx = clamp(p.x - drag.start[0], (VX0 - PAD + 1) - min(0), (VX1 + PAD - 1) - max(0));
   const dy = clamp(p.y - drag.start[1], (-PAD + 1) - min(1), (H + PAD - 1) - max(1));
   if (!drag.moved && Math.hypot(dx, dy) < 0.3) return;   // ignore finger jitter on a tap
   const st = path()[stepIdx];
@@ -1737,6 +1756,10 @@ $('name').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 document.querySelectorAll('#category button').forEach(b => b.onclick = () => {
   if (play.category !== b.dataset.v) mutate(() => { play.category = b.dataset.v; });
 });
+document.querySelectorAll('#frame button').forEach(b => b.onclick = () => {
+  if ((play.frame || '') === b.dataset.v) return;
+  mutate(() => { if (b.dataset.v) play.frame = b.dataset.v; else delete play.frame; });
+});
 $('note').oninput = e => { autosize(); if (!playing) { path()[stepIdx].note = e.target.value; save(); renderPubState(); } };
 $('search').oninput = renderLibrary;
 
@@ -1791,6 +1814,7 @@ function download(name, blob) {
 }
 const validPlay = p => {
   if (!(p && Array.isArray(p.pieces) && Array.isArray(p.steps) && p.steps.length)) return false;
+  if (p.frame !== undefined && p.frame !== 'top' && p.frame !== 'bottom') delete p.frame;
   // options from a link or a file: keep only well-formed ones (2 to 3), or none
   if (p.options !== undefined) {
     const ok = Array.isArray(p.options) ? p.options.filter(o => o && Array.isArray(o.steps) && o.steps.length
