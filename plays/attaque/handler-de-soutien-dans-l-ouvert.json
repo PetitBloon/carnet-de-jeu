@@ -1,0 +1,248 @@
+{
+ "id": "sl77lck",
+ "name": "Handler de soutien dans l'ouvert",
+ "category": "Attaque",
+ "force": "fh",
+ "pieces": [
+  {
+   "id": "o1",
+   "type": "o",
+   "label": "1"
+  },
+  {
+   "id": "o2",
+   "type": "o",
+   "label": "2"
+  },
+  {
+   "id": "o3",
+   "type": "o",
+   "label": "3"
+  },
+  {
+   "id": "disc",
+   "type": "disc"
+  },
+  {
+   "id": "dm78fzp9",
+   "type": "d",
+   "label": "1"
+  },
+  {
+   "id": "dsk3i9s6",
+   "type": "d",
+   "label": "2"
+  },
+  {
+   "id": "d3cat0zn",
+   "type": "d",
+   "label": "3"
+  }
+ ],
+ "steps": [
+  {
+   "note": "Handler de soutien en retrait à 45° dans l'ouvert. \nJ1 regarde J2  l'activer.",
+   "pos": {
+    "o1": [
+     28,
+     18.5
+    ],
+    "o2": [
+     22.11,
+     27.67
+    ],
+    "o3": [
+     42,
+     18.5
+    ],
+    "disc": [
+     28.6,
+     20.9
+    ],
+    "dm78fzp9": [
+     30,
+     15.9
+    ],
+    "dsk3i9s6": [
+     23.49,
+     25.99
+    ],
+    "d3cat0zn": [
+     42.6,
+     21.6
+    ]
+   }
+  },
+  {
+   "note": "2 choix possibles pour le soutien:",
+   "pos": {
+    "o1": [
+     28,
+     18.5
+    ],
+    "o2": [
+     22.37,
+     27.54
+    ],
+    "o3": [
+     42,
+     18.5
+    ],
+    "disc": [
+     28.6,
+     20.9
+    ]
+   }
+  }
+ ],
+ "options": [
+  {
+   "read": "",
+   "act": "Cut en avant l'ouvert",
+   "steps": [
+    {
+     "note": "Passe vers le handler de soutien J2",
+     "pos": {
+      "o1": [
+       28,
+       18.5
+      ],
+      "o2": [
+       30.76,
+       27.8
+      ],
+      "o3": [
+       42,
+       18.5
+      ],
+      "disc": [
+       30.34,
+       26.46
+      ],
+      "dm78fzp9": [
+       30,
+       15.9
+      ],
+      "dsk3i9s6": [
+       26.59,
+       25.86
+      ],
+      "d3cat0zn": [
+       42.6,
+       21.6
+      ]
+     },
+     "bend": 0
+    },
+    {
+     "note": "Si possible, continuité dans l'ouvert",
+     "pos": {
+      "o1": [
+       28,
+       18.5
+      ],
+      "o2": [
+       30.76,
+       27.8
+      ],
+      "o3": [
+       51.17,
+       29.09
+      ],
+      "disc": [
+       49.78,
+       28.91
+      ],
+      "dm78fzp9": [
+       30,
+       15.9
+      ],
+      "dsk3i9s6": [
+       26.59,
+       25.86
+      ],
+      "d3cat0zn": [
+       45.96,
+       25.47
+      ]
+     },
+     "bend": 1.99
+    }
+   ]
+  },
+  {
+   "read": "",
+   "act": "\"Miroir\": Cut dans le fermé",
+   "steps": [
+    {
+     "note": "J2 cut latéral, le fermé est \"libre\"",
+     "pos": {
+      "o1": [
+       28,
+       18.5
+      ],
+      "o2": [
+       21.98,
+       13.59
+      ],
+      "o3": [
+       42,
+       18.5
+      ],
+      "disc": [
+       22.92,
+       14.63
+      ],
+      "dm78fzp9": [
+       30,
+       15.9
+      ],
+      "dsk3i9s6": [
+       23.36,
+       21.73
+      ],
+      "d3cat0zn": [
+       42.6,
+       21.6
+      ]
+     },
+     "bend": 0
+    },
+    {
+     "note": "Passe instantanée dans le fermé.",
+     "pos": {
+      "o1": [
+       28,
+       18.5
+      ],
+      "o2": [
+       21.98,
+       13.59
+      ],
+      "o3": [
+       46.13,
+       8.17
+      ],
+      "disc": [
+       44.78,
+       8.55
+      ],
+      "dm78fzp9": [
+       30,
+       15.9
+      ],
+      "dsk3i9s6": [
+       23.49,
+       16.69
+      ],
+      "d3cat0zn": [
+       45.96,
+       13.33
+      ]
+     },
+     "bend": -7.3
+    }
+   ]
+  }
+ ]
+}
