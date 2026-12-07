@@ -98,80 +98,6 @@
  "options": [
   {
    "read": "",
-   "act": "Cut en avant l'ouvert",
-   "steps": [
-    {
-     "note": "Passe vers le handler de soutien J2",
-     "pos": {
-      "o1": [
-       28,
-       18.5
-      ],
-      "o2": [
-       30.76,
-       27.8
-      ],
-      "o3": [
-       42,
-       18.5
-      ],
-      "disc": [
-       30.34,
-       26.46
-      ],
-      "dm78fzp9": [
-       30,
-       15.9
-      ],
-      "dsk3i9s6": [
-       26.59,
-       25.86
-      ],
-      "d3cat0zn": [
-       42.6,
-       21.6
-      ]
-     },
-     "bend": 0
-    },
-    {
-     "note": "Si possible, continuité dans l'ouvert",
-     "pos": {
-      "o1": [
-       28,
-       18.5
-      ],
-      "o2": [
-       30.76,
-       27.8
-      ],
-      "o3": [
-       51.17,
-       29.09
-      ],
-      "disc": [
-       49.78,
-       28.91
-      ],
-      "dm78fzp9": [
-       30,
-       15.9
-      ],
-      "dsk3i9s6": [
-       26.59,
-       25.86
-      ],
-      "d3cat0zn": [
-       45.96,
-       25.47
-      ]
-     },
-     "bend": 1.99
-    }
-   ]
-  },
-  {
-   "read": "",
    "act": "\"Miroir\": Cut dans le fermé",
    "steps": [
     {
@@ -241,6 +167,80 @@
       ]
      },
      "bend": -7.3
+    }
+   ]
+  },
+  {
+   "read": "",
+   "act": "Cut en avant l'ouvert",
+   "steps": [
+    {
+     "note": "Passe vers le handler de soutien J2",
+     "pos": {
+      "o1": [
+       28,
+       18.5
+      ],
+      "o2": [
+       30.76,
+       27.8
+      ],
+      "o3": [
+       42,
+       18.5
+      ],
+      "disc": [
+       30.34,
+       26.46
+      ],
+      "dm78fzp9": [
+       30,
+       15.9
+      ],
+      "dsk3i9s6": [
+       26.59,
+       25.86
+      ],
+      "d3cat0zn": [
+       42.6,
+       21.6
+      ]
+     },
+     "bend": 0
+    },
+    {
+     "note": "Si possible, continuité dans l'ouvert",
+     "pos": {
+      "o1": [
+       28,
+       18.5
+      ],
+      "o2": [
+       30.76,
+       27.8
+      ],
+      "o3": [
+       51.17,
+       29.09
+      ],
+      "disc": [
+       49.78,
+       28.91
+      ],
+      "dm78fzp9": [
+       30,
+       15.9
+      ],
+      "dsk3i9s6": [
+       26.59,
+       25.86
+      ],
+      "d3cat0zn": [
+       45.96,
+       25.47
+      ]
+     },
+     "bend": 1.99
     }
    ]
   }
