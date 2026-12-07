@@ -129,6 +129,11 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
   `sharePaths`), réécrites avec le nouveau nom à chaque publication ; les liens déjà envoyés continuent de marcher.
   Retirer un système supprime toutes ses pages. Un nouveau système dont le nom tombe sur l'alias d'un autre reçoit
   un chemin suffixé par son id.
+- `404.html` : servie par GitHub Pages pour toute adresse manquante. Elle retrouve la racine du site (`/<dépôt>/` sur
+  `*.github.io`) et ouvre l'outil ; une adresse `s/<nom>/` inconnue devient `#<nom>` (l'outil cherche aussi par alias).
+- Export de la bibliothèque : `carnet-de-jeu.json`. Les clés localStorage gardent le préfixe `ultiPlaybook` (ne pas
+  les renommer : les données des utilisateurs seraient perdues).
+- Une seule équipe pour l'instant (décision de l'utilisateur) : pas de tri par équipe.
 - **Liens en `#`** (anciens, ou système sans page de partage) : lien court au nom du système (`#recentrage-1-fake-puis-around`, `slugify(name)`),
   qui ouvre le système de l'équipe (recherche par nom, puis nom de fichier, puis id : `findLinked`), en attendant
   la synchronisation si besoin (`pendingLink`). Brouillon → le système voyage dans le lien (`#p=…`) et est ajouté

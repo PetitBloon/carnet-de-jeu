@@ -372,7 +372,7 @@
   <button class="list-btn" id="btnPng"><span class="e">🖼️</span>Image de l'étape (PNG)</button>
   <button class="list-btn" id="btnPngAll"><span class="e">🗂️</span>Planche de toutes les étapes (PNG)</button>
   <div class="edit-only">
-    <button class="list-btn" id="btnExport"><span class="e">⬇️</span>Exporter tout le playbook</button>
+    <button class="list-btn" id="btnExport"><span class="e">⬇️</span>Exporter tout le carnet</button>
     <button class="list-btn" id="btnImport"><span class="e">⬆️</span>Importer un fichier</button>
     <div class="label">Modifier</div>
     <button class="list-btn" id="btnFork"><span class="e">⑂</span>Créer une fourche à cette étape</button>
@@ -1862,7 +1862,7 @@ function addImported(p) {
   lib.plays.push(p); return p;
 }
 
-$('btnExport').onclick = () => download('playbook-ultimate.json', new Blob([JSON.stringify(lib, null, 1)], { type: 'application/json' }));
+$('btnExport').onclick = () => download('carnet-de-jeu.json', new Blob([JSON.stringify(lib, null, 1)], { type: 'application/json' }));
 $('btnImport').onclick = () => $('fileImport').click();
 $('fileImport').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';

@@ -4,19 +4,28 @@ Outil d'édition et de lecture des systèmes d'ultimate, hébergé sur GitHub Pa
 Les systèmes sont stockés dans le dépôt, un fichier par système :
 
 ```
-index.html                 l'outil
+index.html                 l'outil (tout le code est dans ce fichier)
 plays/index.json           la liste des systèmes publiés (mise à jour automatiquement)
 plays/attaque/*.json       un fichier par système d'attaque
 plays/defense/*.json       un fichier par système de défense
+s/<nom>/index.html         une page de partage par système publié (créée automatiquement)
+404.html                   page « introuvable » : renvoie vers l'outil
+icon.svg, icon-*.png, apple-touch-icon.png, og-image.png, manifest.webmanifest
+                           logo, icônes, image d'aperçu des liens, appli sur l'écran d'accueil
 ```
+
+Le dépôt est **public** (GitHub Pages gratuit l'impose) : toute personne qui a l'adresse du site peut voir les systèmes.
 
 ## Mise en place (une seule fois)
 
-1. **Créer le dépôt** sur github.com (bouton « New repository »), par exemple `playbook-ultimate`, en **Public**
-   (GitHub Pages gratuit ne publie que les dépôts publics).
-2. **Envoyer les fichiers** : « Add file › Upload files », glisser `index.html`, `README.md` et le dossier `plays`, puis « Commit changes ».
-3. **Activer Pages** : *Settings › Pages › Build and deployment* : Source « Deploy from a branch », branche `main`, dossier `/ (root)`, « Save ».
-   Le site sera disponible après une à deux minutes sur `https://<compte>.github.io/playbook-ultimate/`.
+1. **Créer le dépôt** sur github.com (bouton « New repository »), par exemple `playbook-ultimate`, en **Public**.
+2. **Envoyer les fichiers** : « Add file › Upload files », glisser tous les fichiers et dossiers de la liste ci-dessus,
+   puis « Commit changes ». Le dossier `s/` peut être omis : l'outil le recrée en publiant.
+3. **Adresse de l'image d'aperçu** : dans `index.html`, la balise `og:image` contient l'adresse complète du site
+   (`https://petitbloon.github.io/playbook-ultimate/og-image.png`). Pour une autre copie du site, la remplacer par
+   `https://<compte>.github.io/<dépôt>/og-image.png`.
+4. **Activer Pages** : *Settings › Pages › Build and deployment* : Source « Deploy from a branch », branche `main`, dossier `/ (root)`, « Save ».
+   Le site sera disponible après une à deux minutes sur `https://<compte>.github.io/<dépôt>/`.
 
 ## Donner les droits de publication à un éditeur
 
@@ -24,24 +33,41 @@ Chaque éditeur a besoin d'un compte GitHub ayant accès en écriture au dépôt
 (le propriétaire l'invite via *Settings › Collaborators*), puis :
 
 1. Sur github.com : *photo de profil › Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token*.
-2. **Repository access** : « Only select repositories », choisir uniquement `playbook-ultimate`.
+2. **Repository access** : « Only select repositories », choisir uniquement le dépôt du site.
    (Pour un dépôt d'un collaborateur invité, le « Resource owner » est le propriétaire du dépôt.)
 3. **Permissions › Repository permissions › Contents** : « Read and write ». Rien d'autre.
 4. Choisir une date d'expiration, générer, copier le jeton.
-5. Dans l'outil : *⋯ › Paramètres de publication*, vérifier le dépôt (`compte/playbook-ultimate`), coller le jeton, « Vérifier et enregistrer ».
+5. Dans l'outil : *⋯ › Paramètres de publication*, vérifier le dépôt (`compte/dépôt`), coller le jeton, « Vérifier et enregistrer ».
 
 Le jeton reste dans le navigateur de l'éditeur ; il n'est jamais écrit dans le dépôt.
 Pour le retirer : *Paramètres de publication › Oublier le jeton*. En cas de perte, le révoquer sur github.com.
 
+Sur iPhone, l'appli ajoutée à l'écran d'accueil a sa propre mémoire, séparée de Safari : il faut y ressaisir le jeton,
+et les brouillons faits dans Safari n'y apparaissent pas (et inversement).
+
 ## Utilisation
 
-- **Joueurs** : ouvrent le lien du site. Les systèmes publiés se chargent automatiquement.
-  Ils peuvent dessiner ou modifier pour eux, mais ces changements restent sur leur appareil.
-- **Éditeurs** : modifient un système puis le publient avec le bouton **⤴** en haut (un point jaune signale des modifications non publiées),
-  ou via *⋯ › Publier toutes les modifications*. Chaque publication crée un commit dans le dépôt ;
-  l'équipe la voit après une à deux minutes (le temps que GitHub Pages redéploie).
+- **Joueurs** : ouvrent le lien du site (ou d'un système). Les systèmes publiés se chargent automatiquement,
+  **en lecture seule** (cadenas 🔒). Toucher le terrain lance ou met en pause l'animation, balayer change d'étape.
+  Pour proposer une variante : 🔒 › *Dupliquer pour modifier* ; la copie, comme tout système créé avec *+ Nouveau*,
+  reste sur leur appareil (*⋯ › Exporter* pour l'envoyer à un éditeur).
+- **Ajouter à l'écran d'accueil** (menu du navigateur) installe « Carnet de jeu » comme une appli, en plein écran.
+- **Éditeurs** : passent en mode édition avec l'interrupteur [👁 | ✎] en haut, modifient un système puis le publient
+  avec le bouton **⤴** (un point jaune signale des modifications non publiées), ou via *⋯ › Publier toutes les modifications*.
+  Chaque publication crée un commit dans le dépôt ; l'équipe la voit après une à deux minutes (le temps que GitHub Pages redéploie).
 - Dans la liste, **brouillon** = jamais publié, **modifié** = changements locaux non publiés.
   *⋯ › Revenir à la version publiée* annule ses changements locaux.
 - **Supprimer le système** (éditeur) le retire du site pour toute l'équipe.
 - Si un autre éditeur a republié le même système entre-temps, l'outil demande confirmation avant d'écraser sa version.
 - Tout l'historique est dans l'onglet *Commits* du dépôt : on peut y retrouver ou restaurer une ancienne version.
+
+## Partager un système
+
+- *⋯ › Copier le lien du système* donne une adresse au nom du système, par exemple
+  `https://<compte>.github.io/<dépôt>/s/cut-en-7-middle/`. Dans WhatsApp, Messenger…, la carte du lien affiche
+  le logo et le nom du système ; le lien ouvre l'outil directement sur ce système.
+- **Renommer** un système publié ne casse pas les liens déjà envoyés : les anciennes adresses restent valides
+  et affichent le nouveau nom.
+- Un **brouillon** (non publié) se partage aussi : le système voyage dans le lien et s'ajoute au carnet de celui qui l'ouvre.
+- Les messageries gardent parfois quelques jours l'aperçu d'une adresse déjà partagée.
+- *⋯ › Image de l'étape* et *Planche de toutes les étapes* donnent des images PNG à envoyer.
