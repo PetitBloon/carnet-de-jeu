@@ -296,7 +296,6 @@
   <div class="hint" id="formHint" style="margin:0 4px 4px"></div>
   <button class="list-btn" data-f="vert" data-man><span class="e">⋮</span>Vertical stack</button>
   <button class="list-btn" data-f="ho" data-man><span class="e">⋯</span>Horizontal stack</button>
-  <button class="list-btn" data-f="side" data-man><span class="e">⫶</span>Side stack</button>
   <div class="label">Défense seule</div>
   <button class="list-btn" data-f="man"><span class="e">👥</span>Replacer l'homme à homme</button>
   <button class="list-btn" data-f="zone"><span class="e">🛡️</span>Zone 3-3-1</button>
@@ -615,7 +614,6 @@ const offense = coords => (p, s) => { const o = ensurePieces(p, 'o', 7); place(p
 const FORMATIONS = {
   vert: offense([[28,18.5],[38,18.5],[42,18.5],[46,18.5],[50,18.5],[54,18.5],[58,18.5]]),
   ho:   offense([[28,18.5],[26,8],[26,29],[42,4],[42,13.5],[42,23.5],[42,33]]),
-  side: offense([[28,18.5],[38,33],[42,33],[46,33],[50,33],[54,33],[58,33]]),
   /* Man-to-man with a force: the marker shuts the break side of the thrower,
      every other defender stands on the open side of their attacker to deny open-side passes. */
   man(p, s) {

@@ -74,7 +74,7 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - **Force** : demi-terrain fermé légèrement teinté + ligne de séparation qui suivent le lanceur ;
   mentions « ouvert / fermé » **fixes au-dessus de l'en-but du bas** (pas sur le jeu). Toucher une mention inverse la force.
 - Lanceurs supposés **droitiers**.
-- Panneau Formation : les 3 stacks (vertical, horizontal, side) placent l'attaque **et** sa défense homme à homme
+- Panneau Formation : les 2 stacks (vertical, horizontal ; side stack retiré à la demande) placent l'attaque **et** sa défense homme à homme
   selon la force de l'étape (`data-man` : `FORMATIONS[stack]` puis `FORMATIONS.man`). `makePlay` n'utilise que
   l'attaque (`FORMATIONS.vert`). « Défense seule » : « Replacer l'homme à homme » et « Zone 3-3-1 ».
 - Après un changement de force, « Replacer l'homme à homme » doit être réappliqué (limite connue).
