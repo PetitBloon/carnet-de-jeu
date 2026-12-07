@@ -1,4 +1,4 @@
-# Playbook Ultimate — notes pour Claude
+# Le carnet de jeu — notes pour Claude
 
 Outil d'édition et de lecture de systèmes d'ultimate frisbee pour une équipe.
 Le [README.md](README.md) s'adresse aux utilisateurs (mise en place, jetons, publication) ; ce fichier décrit
@@ -10,6 +10,14 @@ les conventions et les décisions à respecter quand on modifie le code.
   Toujours vérifier un changement en 375×812 avant le desktop.
 - **Un seul fichier** : tout l'outil est dans `index.html` (HTML, CSS, JS vanilla, SVG). Pas de dépendance,
   pas de build, pas de framework. Garder ce principe sauf demande explicite.
+- **Nom de l'outil : « Le carnet de jeu »** (`APP_NAME`), neutre : l'outil sert à plusieurs équipes. Logo = carnet jaune
+  à spirale et crayon bleu (`icon.svg`, validé par l'utilisateur ; ne pas le modifier sans demande). Fichiers d'icônes à
+  côté d'`index.html` : `icon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` (logo sur le vert du fond),
+  `og-image.png` (aperçu des liens : logo centré et nom dessous, pour survivre au recadrage carré des messageries ;
+  adresse absolue dans les balises `og:`), `manifest.webmanifest` (écran d'accueil).
+  **Pas de phrase de description** (meta description, og:description, manifeste, image) : choix de l'utilisateur.
+  Logo et nom en haut du menu ☰, dans le titre de l'onglet (`nom du système · Le carnet de jeu`) et dans un coin des PNG
+  (`drawBrand`). Ces images sont les seuls fichiers hors d'`index.html` ; le code reste dans un seul fichier.
 - **Interface en français**, vocabulaire d'ultimate francophone (ouvert / fermé, coup droit / revers, en-but, stack…).
 - Deux modes : **spectateur** (lecture seule, légende) et **édition** (tout). Toute nouvelle commande d'édition
   doit être masquée en mode spectateur (`body.view`).

@@ -7,7 +7,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Playbook Ultimate</title>
+<meta name="apple-mobile-web-app-title" content="Carnet de jeu">
+<title>Le carnet de jeu</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- link previews (WhatsApp, Messenger…): crawlers need absolute addresses -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Le carnet de jeu">
+<meta property="og:title" content="Le carnet de jeu">
+<meta property="og:image" content="https://petitbloon.github.io/playbook-ultimate/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{
     --bg:#0d1611; --panel:#15211a; --panel2:#1d2c23; --line:#2a3b31;
@@ -86,6 +99,8 @@
   .drawer{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);background:var(--panel);z-index:30;transform:translateX(-102%);transition:transform .25s ease;display:flex;flex-direction:column;padding-top:var(--safe-t);border-right:1px solid var(--line)}
   .drawer.open{transform:none}
   .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 6px}
+  .brand{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;border-bottom:1px solid var(--line);font-size:17px;font-weight:800;letter-spacing:-.2px}
+  .brand img{width:34px;height:34px;flex:none}
   .drawer-head h2{margin:0;font-size:18px}
   .pill{background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:999px;padding:9px 14px}
   #search{margin:6px 12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
@@ -220,6 +235,7 @@
 <body>
 <div class="layout">
   <aside class="drawer" id="drawer">
+    <div class="brand"><img src="icon.svg" alt="">Le carnet de jeu</div>
     <div class="drawer-head">
       <h2>Systèmes</h2>
       <button class="pill edit-only" id="btnNew">+ Nouveau</button>
@@ -1090,8 +1106,10 @@ $('note').addEventListener('click', () => {
   if (isView() && (box.classList.contains('more') || box.classList.contains('expanded'))) expandNote(!box.classList.contains('expanded'));
 });
 
+const APP_NAME = 'Le carnet de jeu';
 function renderAll() {
   applyMode();
+  document.title = play && play.name ? `${play.name} · ${APP_NAME}` : APP_NAME;
   layoutField();   // the framing belongs to the play
   if (document.activeElement !== $('name')) $('name').value = play.name;
   document.querySelectorAll('#category button').forEach(b => b.classList.toggle('on', b.dataset.v === play.category));
@@ -1916,6 +1934,27 @@ window.addEventListener('hashchange', readHash);
    so its font is written into it (otherwise the texts fall back on a serif font). */
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const PNG_BG = '#0d1611';
+/* the tool's logo and name in a corner of the images, so a picture passed around still says where it comes from.
+   Loaded as a data URL (an image from a file can taint the canvas when the page is opened from disk); skipped if absent. */
+let brandImg;
+async function loadBrand() {
+  if (brandImg !== undefined) return brandImg;
+  try {
+    const txt = await (await fetch('icon.svg')).text();
+    brandImg = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt); });
+  } catch (e) { brandImg = null; }
+  return brandImg;
+}
+const BRAND_W = 190;   // room kept for it on the right of the titles
+function drawBrand(ctx, right, top, size) {
+  if (!brandImg) return;
+  ctx.save();
+  ctx.drawImage(brandImg, right - size, top, size, size);
+  ctx.fillStyle = '#9fb3a8'; ctx.font = `600 ${Math.round(size * .42)}px ${FONT}`;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillText(APP_NAME, right - size - 8, top + size / 2);
+  ctx.restore();
+}
 function fieldImage(w, h) {
   const xml = new XMLSerializer().serializeToString(svg)
     .replace('<svg', `<svg width="${w}" height="${h}"`)
@@ -1956,14 +1995,16 @@ $('btnPng').onclick = async () => {
   const cw = Math.round(vb.width * k), ch = Math.round(vb.height * k);
   try {
     const img = await fieldImage(cw, ch);
+    await loadBrand();
     const c = document.createElement('canvas'); c.width = cw; c.height = ch + 96;
     const ctx = c.getContext('2d');
     ctx.fillStyle = PNG_BG; ctx.fillRect(0, 0, c.width, c.height);
     const lbl = atFork() ? `Étape ${stepIdx + 1} · ${forkLabel()}` : `Étape ${stepLabel(stepIdx)}`;
     ctx.fillStyle = '#fff'; ctx.font = `bold 30px ${FONT}`;
-    ctx.fillText(wrapText(ctx, play.name, cw - 40, 1)[0], 20, 42);
+    ctx.fillText(wrapText(ctx, play.name, cw - 40 - BRAND_W, 1)[0], 20, 42);
     ctx.fillStyle = '#9fb3a8'; ctx.font = `22px ${FONT}`;
     ctx.fillText(wrapText(ctx, lbl, cw - 40, 1)[0], 20, 78);
+    drawBrand(ctx, cw - 20, 14, 34);
     ctx.drawImage(img, 0, 96, cw, ch);
     savePng(c, `${fileName(play.name)}-etape-${stepLabel(stepIdx)}.png`);
   } catch (e) { toast('Image impossible à créer'); }
@@ -2019,7 +2060,8 @@ $('btnPngAll').onclick = async () => {
   ctx.fillStyle = PNG_BG; ctx.fillRect(0, 0, c.width, c.height);
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#fff'; ctx.font = `bold 38px ${FONT}`;
-  ctx.fillText(wrapText(ctx, play.name, W - 2 * M, 1)[0], M, M + 38);
+  ctx.fillText(wrapText(ctx, play.name, W - 2 * M - BRAND_W - 40, 1)[0], M, M + 38);
+  await loadBrand(); drawBrand(ctx, W - M, M + 6, 44);
   ctx.fillStyle = '#9fb3a8'; ctx.font = `20px ${FONT}`;
   ctx.fillText(`${play.category} · ${play.steps.length} étape${play.steps.length > 1 ? 's' : ''}${opts().length ? ` + ${opts().length} options` : ''}`, M, M + 72);
   let y = HEAD;

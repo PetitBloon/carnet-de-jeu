@@ -1,4 +1,4 @@
-# Playbook Ultimate
+# Le carnet de jeu
 
 Outil d'édition et de lecture des systèmes d'ultimate, hébergé sur GitHub Pages.
 Les systèmes sont stockés dans le dépôt, un fichier par système :
