@@ -5,6 +5,7 @@
    "name": "Recentrage 1 - Fake puis around",
    "category": "Attaque",
    "path": "plays/attaque/recentrage-1.json",
+   "share": "s/recentrage-1-fake-puis-around/",
    "steps": 4,
    "updated": "2026-12-07T15:40:53.000Z"
   },
@@ -13,6 +14,7 @@
    "name": "Handler de soutien dans l'ouvert",
    "category": "Attaque",
    "path": "plays/attaque/handler-de-soutien-dans-l-ouvert.json",
+   "share": "s/handler-de-soutien-dans-l-ouvert/",
    "steps": 2,
    "updated": "2026-12-07T15:40:53.000Z"
   },
@@ -21,6 +23,7 @@
    "name": "Cut en 7 - Handler",
    "category": "Attaque",
    "path": "plays/attaque/cut-en-7-handler.json",
+   "share": "s/cut-en-7-handler/",
    "steps": 3,
    "updated": "2026-12-07T16:55:40.000Z"
   },
@@ -29,6 +32,7 @@
    "name": "Cut en 7 - Middle",
    "category": "Attaque",
    "path": "plays/attaque/cut-en-7-middle.json",
+   "share": "s/cut-en-7-middle/",
    "steps": 3,
    "updated": "2026-12-07T16:55:40.000Z"
   }

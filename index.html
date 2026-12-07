@@ -1883,7 +1883,8 @@ $('btnShare').onclick = async () => {
   const base = location.href.split('#')[0];
   let url;
   if (play.pub) {
-    url = base + '#' + (slugify(play.name) || play.id);
+    // its share page when it has one (the link card then bears its name), otherwise the tool itself
+    url = play.pub.share ? new URL(play.pub.share, new URL('.', base)).href : base + '#' + (slugify(play.name) || play.id);
     if (isDirty(play)) toast('Le lien ouvre la version publiée, sans vos modifications en cours');
   } else {
     const data = publicPlay(play); delete data.id;
@@ -2139,7 +2140,7 @@ async function syncFromSite() {
     if (!item || !validPlay(item[1])) continue;
     const [e, remote] = item;
     remote.id = e.id; remote.category = normCat(remote.category);
-    const pub = { path: e.path, updated: e.updated, hash: hashPlay(remote) };
+    const pub = { path: e.path, updated: e.updated, hash: hashPlay(remote), ...(e.share ? { share: e.share } : {}) };
     const local = lib.plays.find(p => p.id === e.id);
     // a draft of this device that has been published as it is (same content): it is now the published play;
     // a draft that differs is left alone
@@ -2150,6 +2151,11 @@ async function syncFromSite() {
     if (local) { replacePlay(local, remote, pub); if (local === play) undo = []; }
     else lib.plays.push({ ...remote, pub });
     changed = true;
+  }
+  // share pages appear without the play itself changing: keep up with them
+  for (const e of entries) {
+    const local = lib.plays.find(p => p.id === e.id);
+    if (local && local.pub && e.share && local.pub.share !== e.share) { local.pub.share = e.share; changed = true; }
   }
   // plays removed from the site
   const ids = new Set(entries.map(e => e.id)), recent = Date.now() - 15 * 60e3;
@@ -2237,6 +2243,43 @@ function playPath(p, index) {
   return path;
 }
 
+/* Share pages: s/<name>/index.html for each published play. Messaging apps read a link's card (title, image)
+   from the page itself, without running the tool or looking past the '#': this tiny page carries the play's name
+   as its title, then sends the browser on to the tool, open on that play (by id, so the target never goes stale). */
+const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function shareDir(p, index) {
+  const d = `s/${slugify(p.name) || p.id}/`;
+  return index.plays.some(e => e.share === d && e.id !== p.id) ? `s/${slugify(p.name)}-${p.id}/` : d;
+}
+/* the site's address, for the card's image: crawlers want it absolute (owner.github.io/repo/ for GitHub Pages) */
+function siteUrl() {
+  const [owner, repo] = (ghCfg.repo || '').split('/');
+  return owner && repo ? `https://${owner.toLowerCase()}.github.io/${repo}/` : new URL('.', location.href).href;
+}
+function sharePage(p, site) {
+  const t = escHtml(p.name), go = `../../#${encodeURIComponent(p.id)}`;
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${t} · ${APP_NAME}</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${APP_NAME}">
+<meta property="og:title" content="${t}">
+<meta property="og:image" content="${site}og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<meta http-equiv="refresh" content="0; url=${go}">
+<script>location.replace('${go}')<\/script>
+</head>
+<body style="background:#0d1611;font-family:system-ui,sans-serif"><p><a href="${go}" style="color:#facc15">${t}</a></p></body>
+</html>
+`;
+}
+
 async function publishPlays(list) {
   if (!isEditor()) { openSettings(); return; }
   if (busy || !list.length) return;
@@ -2253,9 +2296,12 @@ async function publishPlays(list) {
         const path = playPath(p, index);
         if (e && e.path !== path) files.push({ path: e.path, content: null });   // renamed or moved to the other category
         files.push({ path, content: JSON.stringify(publicPlay(p), null, 1) + '\n' });
-        const entry = { id: p.id, name: p.name, category: p.category, path, steps: p.steps.length, updated: now };
+        const share = shareDir(p, index);
+        if (e && e.share && e.share !== share) files.push({ path: e.share + 'index.html', content: null });   // renamed
+        files.push({ path: share + 'index.html', content: sharePage(p, siteUrl()) });
+        const entry = { id: p.id, name: p.name, category: p.category, path, share, steps: p.steps.length, updated: now };
         if (e) index.plays[i] = entry; else index.plays.push(entry);
-        stamp[p.id] = { path, updated: now, hash: hashPlay(p) };
+        stamp[p.id] = { path, share, updated: now, hash: hashPlay(p) };
       }
       return files;
     });
@@ -2275,7 +2321,7 @@ async function unpublish(p) {
       const e = index.plays.find(x => x.id === p.id);
       if (!e) return [];
       index.plays = index.plays.filter(x => x !== e);
-      return [{ path: e.path, content: null }];
+      return [{ path: e.path, content: null }, ...(e.share ? [{ path: e.share + 'index.html', content: null }] : [])];
     });
     toast('Système retiré du site');
     return true;

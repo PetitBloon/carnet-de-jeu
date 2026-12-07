@@ -121,7 +121,12 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - Le dossier local est un clone du dépôt (branche `main`) : committer et pousser avec git
   (identifiants GitHub déjà enregistrés sur la machine, `gh` non installé).
   Les éditeurs publient aussi depuis l'outil : faire `git pull` avant de modifier `plays/`.
-- **Liens de partage** : système publié → lien court au nom du système (`#recentrage-1-fake-puis-around`, `slugify(name)`),
+- **Pages de partage** : chaque système publié a une page `s/<nom>/index.html` (`sharePage`, chemin `shareDir`, noté
+  `share` dans `plays/index.json` et dans `pub`) dont le titre est le nom du système (carte des messageries) et qui
+  redirige vers l'outil sur `#<id>`. Le bouton Publier la crée / la renomme / la supprime avec le système ; « Copier le
+  lien » donne cette adresse. Attention : `</script>` dans le modèle doit rester échappé (`<\/script>`), sinon il ferme
+  le script de l'outil. Renommer un système supprime l'ancienne page : les liens déjà envoyés ne marchent plus.
+- **Liens en `#`** (anciens, ou système sans page de partage) : lien court au nom du système (`#recentrage-1-fake-puis-around`, `slugify(name)`),
   qui ouvre le système de l'équipe (recherche par nom, puis nom de fichier, puis id : `findLinked`), en attendant
   la synchronisation si besoin (`pendingLink`). Brouillon → le système voyage dans le lien (`#p=…`) et est ajouté
   au playbook du destinataire. Les liens marchent aussi site déjà ouvert (`hashchange`).
