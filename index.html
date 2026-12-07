@@ -28,6 +28,11 @@
   /* top bar */
   .top{display:flex;align-items:center;gap:4px;padding:calc(6px + var(--safe-t)) 6px 6px;background:var(--panel);border-bottom:1px solid var(--line)}
   .icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+  /* spectator / edit switch: the current mode is the lit half */
+  .mode-tg{display:flex;flex:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:2px;margin:0 2px}
+  .mode-tg button{width:32px;height:36px;border-radius:9px;font-size:17px;color:var(--mute);display:grid;place-items:center}
+  .mode-tg button.on{background:var(--acc);color:var(--acc-ink)}
+  .lock-btn{font-size:17px;border:1px solid var(--line);width:40px;height:40px;margin:0 2px}
   .icon-btn:active{background:var(--panel2)}
   .icon-btn:disabled{opacity:.3}
   .title{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -120,6 +125,7 @@
 
   /* spectator / editor modes */
   body.view .edit-only{display:none!important}
+  body.view.locked #btnNew{display:inline-block!important}   /* a read-only team play: making a new one is still allowed */
   body:not(.view) .view-only{display:none!important}
   body.view #name{pointer-events:none}
   body.view #note{border-color:transparent;background:transparent;padding:4px 12px;min-height:0;cursor:default}
@@ -232,7 +238,10 @@
       </div>
       <button class="icon-btn edit-only" id="btnUndo" aria-label="Annuler">↶</button>
       <button class="icon-btn edit-only" id="btnPublish" aria-label="Publier sur le site" title="Publier sur le site" hidden>⤴</button>
-      <button class="icon-btn" id="btnMode"></button>
+      <div class="mode-tg" id="modeTg" role="group" aria-label="Mode">
+        <button data-v="view" aria-label="Mode spectateur" title="Spectateur">👁</button><button data-v="edit" aria-label="Mode édition" title="Édition">✎</button>
+      </div>
+      <button class="icon-btn lock-btn" id="btnLock" aria-label="Système de l'équipe : lecture seule" title="Lecture seule" hidden>🔒</button>
       <button class="icon-btn" id="btnMore" aria-label="Plus d'options">⋯</button>
     </header>
 
@@ -301,6 +310,10 @@
   <div class="seg" id="modeSeg">
     <button data-v="view">👁 Spectateur</button><button data-v="edit">✎ Édition</button>
   </div>
+  <div id="lockNote" hidden>
+    <div class="hint" style="margin:0 4px 4px">🔒 Système de l'équipe, en lecture seule.</div>
+    <button class="list-btn" data-dup><span class="e">⧉</span>Dupliquer pour modifier</button>
+  </div>
   <div class="edit-only">
     <div class="label">Publication</div>
     <div class="hint" id="pubStatus" style="margin:0 4px 4px"></div>
@@ -347,6 +360,14 @@
     <button class="list-btn danger" id="btnDel"><span class="e">🗑</span>Supprimer le système</button>
   </div>
   <input type="file" id="fileImport" accept=".json,application/json" hidden>
+</section>
+
+<section class="sheet" id="sheetLock">
+  <div class="grip"></div>
+  <h3>Système de l'équipe</h3>
+  <div class="hint">Il est en lecture seule. Faites-en une copie pour proposer une variante : elle restera sur cet appareil.</div>
+  <button class="list-btn" data-dup><span class="e">⧉</span>Dupliquer pour modifier</button>
+  <button class="list-btn" data-new><span class="e">＋</span>Créer un nouveau système</button>
 </section>
 
 <section class="sheet" id="sheetPub">
@@ -1043,6 +1064,7 @@ $('note').addEventListener('click', () => {
 });
 
 function renderAll() {
+  applyMode();
   if (document.activeElement !== $('name')) $('name').value = play.name;
   document.querySelectorAll('#category button').forEach(b => b.classList.toggle('on', b.dataset.v === play.category));
   if (branch !== null && branch >= opts().length) branch = null;
@@ -1720,6 +1742,7 @@ $('search').oninput = renderLibrary;
 $('btnNew').onclick = () => {
   const p = makePlay('Nouveau système', play.category || 'Attaque');
   lib.plays.push(p); save(); selectPlay(p); closeAll();
+  if (isView()) setMode('edit');   // from a team play (read-only), the new one opens ready to edit
   setTimeout(() => $('name').select(), 300);
 };
 $('btnDup').onclick = () => {
@@ -1978,10 +2001,19 @@ async function syncFromSite() {
   try { const idx = await fetchSite('plays/index.json'); entries = Array.isArray(idx.plays) ? idx.plays : []; }
   catch (e) { setSync(e.status === 404 ? 'Aucun système publié pour l\'instant' : 'Site injoignable : version locale'); return; }
 
+  // Without a token, team plays are read-only: changes made to one on this device (before this rule) become a copy
+  // of their own, and the play itself goes back to the published version.
+  const restore = new Set();
+  if (!isEditor()) for (const local of [...lib.plays]) {
+    if (!local.pub || !isDirty(local) || !entries.some(e => e.id === local.id)) continue;
+    const copy = publicPlay(local); copy.id = uid(); copy.name += ' (copie)';
+    lib.plays.push(copy); restore.add(local.id);
+  }
+  if (restore.size) { save(); toast(restore.size > 1 ? `Vos modifications de ${restore.size} systèmes de l'équipe sont gardées en copies` : 'Vos modifications d\'un système de l\'équipe sont gardées en copie'); }
   // fetch only what is new or newer than our copy; local unpublished changes are never overwritten
   const wanted = entries.filter(e => {
     const local = lib.plays.find(p => p.id === e.id);
-    return !local || (!isDirty(local) && !(local.pub && local.pub.updated >= e.updated));
+    return !local || restore.has(e.id) || (!isDirty(local) && !(local.pub && local.pub.updated >= e.updated));
   });
   const got = await Promise.all(wanted.map(e => fetchSite(e.path).then(r => [e, r], () => null)));
   let changed = false;
@@ -2130,7 +2162,8 @@ async function unpublish(p) {
 function renderPubState() {
   const st = stateOf(play), editor = isEditor();
   const txt = { draft: 'brouillon, non publié', modified: 'modifications non publiées', published: 'publié' }[st];
-  $('catLabel').textContent = isView() ? (play.category || 'Attaque') : `${play.category || 'Attaque'} · ${txt}`;
+  $('catLabel').textContent = isLocked() ? `${play.category || 'Attaque'} · système de l'équipe`
+    : isView() ? (play.category || 'Attaque') : `${play.category || 'Attaque'} · ${txt}`;
   $('btnPublish').hidden = !editor;
   $('btnPublish').disabled = busy || st === 'published';
   $('btnPublish').classList.toggle('dirty', st !== 'published');
@@ -2193,20 +2226,37 @@ $('ghForget').onclick = () => {
 
 /* ---------- spectator / editor modes ----------
    Spectator: playback only (play, previous / next, numbered steps, speed, display toggles, sharing) and a legend.
-   Editor: the full set. The choice is remembered on the device; editors (a saved token) start in edit mode. */
+   Editor: the full set. The choice is remembered on the device; editors (a saved token) start in edit mode.
+   Rights: without a token, a play published on the site is read-only (always shown as a spectator, a lock in place
+   of the switch); it can be duplicated to make a variant. Plays made on the device stay editable. */
 const MODE_STORE = 'ultiPlaybook.mode';
+let modePref = (() => { try { const m = localStorage.getItem(MODE_STORE); if (m) return m; } catch (e) {} return 'auto'; })();
+function isLocked() { return !!(play && play.pub) && !isEditor(); }
+/* the mode actually shown: the chosen one, or spectator on a play this device may not change */
+function applyMode() {
+  const pref = modePref === 'auto' ? (isEditor() ? 'edit' : 'view') : modePref;
+  const view = pref === 'view' || isLocked();
+  if (view && !isView()) { sel = new Set(); multiMode = false; }
+  document.body.classList.toggle('view', view);
+  document.body.classList.toggle('locked', isLocked());   // "+ Nouveau" stays at hand: making a play is always allowed
+}
 function setMode(m, announce) {
-  document.body.classList.toggle('view', m === 'view');
+  modePref = m;
   try { localStorage.setItem(MODE_STORE, m); } catch (e) {}
   if (m === 'view') { sel = new Set(); multiMode = false; closeAll(); }
   renderAll();
   if (announce) { toast(m === 'view' ? 'Mode spectateur' : 'Mode édition'); introLegend(); }
 }
+/* a copy of the play being shown, as a draft of this device, opened in edit mode */
+function duplicateToEdit() {
+  const p = publicPlay(play); p.id = uid(); p.name += ' (copie)';
+  lib.plays.push(p); save(); selectPlay(p); closeAll(); setMode('edit'); toast('Copie créée : vous pouvez la modifier');
+}
 function renderMode() {
-  const view = isView();
-  $('btnMode').textContent = view ? '✎' : '👁';
-  $('btnMode').setAttribute('aria-label', view ? 'Passer en mode édition' : 'Passer en mode spectateur');
-  $('btnMode').title = $('btnMode').getAttribute('aria-label');
+  const view = isView(), locked = isLocked();
+  $('modeTg').hidden = locked; $('btnLock').hidden = !locked;
+  document.querySelectorAll('#modeTg button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'view') === view));
+  $('modeSeg').hidden = locked; $('lockNote').hidden = !locked;
   document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'view') === view));
   $('name').readOnly = view;
   $('note').readOnly = view;
@@ -2248,7 +2298,10 @@ function renderLegend() {
   }
 }
 
-$('btnMode').onclick = () => setMode(isView() ? 'edit' : 'view', true);
+document.querySelectorAll('#modeTg button').forEach(b => b.onclick = () => { if ((b.dataset.v === 'view') !== isView()) setMode(b.dataset.v, true); });
+$('btnLock').onclick = () => openPanel('sheetLock');
+document.querySelectorAll('[data-dup]').forEach(b => b.onclick = duplicateToEdit);
+document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { $('btnNew').click(); setMode('edit'); });
 document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { if ((b.dataset.v === 'view') !== isView()) setMode(b.dataset.v, true); });
 /* The legend opens with the "i" button and closes with a tap on it (or on the button again), or when play starts.
    A spectator who has never seen it gets it once, for a few seconds, so they know it is there. */
@@ -2269,10 +2322,7 @@ function introLegend() {
 }
 $('forceMaskAll').onchange = () => { try { localStorage.setItem('ultiPlaybook.maskAll', $('forceMaskAll').checked ? '1' : '0'); } catch (e) {} renderAll(); };
 try { if (localStorage.getItem('ultiPlaybook.maskAll') === '1') $('forceMaskAll').checked = true; } catch (e) {}
-document.body.classList.toggle('view', (() => {
-  try { const m = localStorage.getItem(MODE_STORE); if (m) return m === 'view'; } catch (e) {}
-  return !isEditor();
-})());
+applyMode();
 
 let toastT;
 function toast(msg) {

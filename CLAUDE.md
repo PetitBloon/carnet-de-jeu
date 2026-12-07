@@ -13,6 +13,14 @@ les conventions et les décisions à respecter quand on modifie le code.
 - **Interface en français**, vocabulaire d'ultimate francophone (ouvert / fermé, coup droit / revers, en-but, stack…).
 - Deux modes : **spectateur** (lecture seule, légende) et **édition** (tout). Toute nouvelle commande d'édition
   doit être masquée en mode spectateur (`body.view`).
+  Choix par l'interrupteur `[👁 | ✎]` de l'en-tête (`#modeTg`, moitié allumée = mode actuel) ; préférence `modePref`,
+  mode réellement affiché calculé par `applyMode()` au début de `renderAll`.
+- **Droits** : éditeur = appareil avec jeton (`isEditor`). Sans jeton, un système publié (`play.pub`) est en
+  **lecture seule** (`isLocked`) : toujours en spectateur, cadenas 🔒 à la place de l'interrupteur, avec
+  « Dupliquer pour modifier » (`duplicateToEdit`, copie locale « (copie) ») et « Créer un nouveau système ».
+  Les systèmes créés sur l'appareil restent modifiables. Des modifications locales d'un système publié faites
+  sans jeton sont gardées en copie à la synchronisation, et le système reprend sa version publiée.
+  C'est un garde-fou d'interface, pas une sécurité : seul le jeton permet de publier.
 - **Spectateur : le terrain ne change jamais de taille** d'une étape à l'autre. La légende est derrière le bouton « i »
   (en surimpression, ouverte seule une fois au premier passage) ; la consigne a une hauteur fixe de 3 lignes
   (« ▾ suite » l'ouvre par-dessus le terrain) ; à la fourche, les pastilles prennent 2 de ces lignes.
