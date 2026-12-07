@@ -1916,6 +1916,7 @@ function findLinked(key) {
   const file = p => (p.pub.path || '').split('/').pop().replace(/\.json$/, '');
   return lib.plays.find(p => p.pub && slugify(p.name) === key)
     || lib.plays.find(p => p.pub && file(p) === key)
+    || lib.plays.find(p => p.pub && sharePaths(p.pub).includes(`s/${key}/`))   // a former name
     || lib.plays.find(p => p.id === key);
 }
 /* the team's plays may still be on their way: until the site has been read, the link waits */
@@ -2140,7 +2141,7 @@ async function syncFromSite() {
     if (!item || !validPlay(item[1])) continue;
     const [e, remote] = item;
     remote.id = e.id; remote.category = normCat(remote.category);
-    const pub = { path: e.path, updated: e.updated, hash: hashPlay(remote), ...(e.share ? { share: e.share } : {}) };
+    const pub = { path: e.path, updated: e.updated, hash: hashPlay(remote), ...(e.share ? { share: e.share } : {}), ...(e.aliases ? { aliases: e.aliases } : {}) };
     const local = lib.plays.find(p => p.id === e.id);
     // a draft of this device that has been published as it is (same content): it is now the published play;
     // a draft that differs is left alone
@@ -2155,7 +2156,12 @@ async function syncFromSite() {
   // share pages appear without the play itself changing: keep up with them
   for (const e of entries) {
     const local = lib.plays.find(p => p.id === e.id);
-    if (local && local.pub && e.share && local.pub.share !== e.share) { local.pub.share = e.share; changed = true; }
+    if (!local || !local.pub || !e.share) continue;
+    if (local.pub.share !== e.share) { local.pub.share = e.share; changed = true; }
+    if (JSON.stringify(local.pub.aliases || []) !== JSON.stringify(e.aliases || [])) {
+      if (e.aliases) local.pub.aliases = e.aliases; else delete local.pub.aliases;
+      changed = true;
+    }
   }
   // plays removed from the site
   const ids = new Set(entries.map(e => e.id)), recent = Date.now() - 15 * 60e3;
@@ -2245,11 +2251,13 @@ function playPath(p, index) {
 
 /* Share pages: s/<name>/index.html for each published play. Messaging apps read a link's card (title, image)
    from the page itself, without running the tool or looking past the '#': this tiny page carries the play's name
-   as its title, then sends the browser on to the tool, open on that play (by id, so the target never goes stale). */
+   as its title, then sends the browser on to the tool, open on that play (by id, so the target never goes stale).
+   A renamed play keeps its former pages as aliases (rewritten with the new name): links already sent keep working. */
 const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sharePaths = e => [e.share, ...(e.aliases || [])].filter(Boolean);
 function shareDir(p, index) {
   const d = `s/${slugify(p.name) || p.id}/`;
-  return index.plays.some(e => e.share === d && e.id !== p.id) ? `s/${slugify(p.name)}-${p.id}/` : d;
+  return index.plays.some(e => e.id !== p.id && sharePaths(e).includes(d)) ? `s/${slugify(p.name)}-${p.id}/` : d;
 }
 /* the site's address, for the card's image: crawlers want it absolute (owner.github.io/repo/ for GitHub Pages) */
 function siteUrl() {
@@ -2297,11 +2305,12 @@ async function publishPlays(list) {
         if (e && e.path !== path) files.push({ path: e.path, content: null });   // renamed or moved to the other category
         files.push({ path, content: JSON.stringify(publicPlay(p), null, 1) + '\n' });
         const share = shareDir(p, index);
-        if (e && e.share && e.share !== share) files.push({ path: e.share + 'index.html', content: null });   // renamed
-        files.push({ path: share + 'index.html', content: sharePage(p, siteUrl()) });
-        const entry = { id: p.id, name: p.name, category: p.category, path, share, steps: p.steps.length, updated: now };
+        // renamed: the former pages stay, as aliases, and every page shows the current name
+        const aliases = (e ? sharePaths(e) : []).filter((d, k, a) => d !== share && a.indexOf(d) === k);
+        for (const d of [share, ...aliases]) files.push({ path: d + 'index.html', content: sharePage(p, siteUrl()) });
+        const entry = { id: p.id, name: p.name, category: p.category, path, share, ...(aliases.length ? { aliases } : {}), steps: p.steps.length, updated: now };
         if (e) index.plays[i] = entry; else index.plays.push(entry);
-        stamp[p.id] = { path, share, updated: now, hash: hashPlay(p) };
+        stamp[p.id] = { path, share, ...(aliases.length ? { aliases } : {}), updated: now, hash: hashPlay(p) };
       }
       return files;
     });
@@ -2321,7 +2330,7 @@ async function unpublish(p) {
       const e = index.plays.find(x => x.id === p.id);
       if (!e) return [];
       index.plays = index.plays.filter(x => x !== e);
-      return [{ path: e.path, content: null }, ...(e.share ? [{ path: e.share + 'index.html', content: null }] : [])];
+      return [{ path: e.path, content: null }, ...sharePaths(e).map(d => ({ path: d + 'index.html', content: null }))];
     });
     toast('Système retiré du site');
     return true;

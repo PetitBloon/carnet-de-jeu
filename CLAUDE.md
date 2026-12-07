@@ -125,12 +125,15 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
   `share` dans `plays/index.json` et dans `pub`) dont le titre est le nom du système (carte des messageries) et qui
   redirige vers l'outil sur `#<id>`. Le bouton Publier la crée / la renomme / la supprime avec le système ; « Copier le
   lien » donne cette adresse. Attention : `</script>` dans le modèle doit rester échappé (`<\/script>`), sinon il ferme
-  le script de l'outil. Renommer un système supprime l'ancienne page : les liens déjà envoyés ne marchent plus.
+  le script de l'outil. **Renommage** : les anciennes pages restent comme alias (`aliases` dans l'index et dans `pub`,
+  `sharePaths`), réécrites avec le nouveau nom à chaque publication ; les liens déjà envoyés continuent de marcher.
+  Retirer un système supprime toutes ses pages. Un nouveau système dont le nom tombe sur l'alias d'un autre reçoit
+  un chemin suffixé par son id.
 - **Liens en `#`** (anciens, ou système sans page de partage) : lien court au nom du système (`#recentrage-1-fake-puis-around`, `slugify(name)`),
   qui ouvre le système de l'équipe (recherche par nom, puis nom de fichier, puis id : `findLinked`), en attendant
   la synchronisation si besoin (`pendingLink`). Brouillon → le système voyage dans le lien (`#p=…`) et est ajouté
   au playbook du destinataire. Les liens marchent aussi site déjà ouvert (`hashchange`).
-  Renommer un système publié casse ses anciens liens.
+  Un ancien nom est retrouvé par les alias de pages de partage (`findLinked`).
 - `tactiques-prioritaires.json` (ancien format, à importer via l'outil) reste local et n'est pas committé.
 
 ## Pièges connus
