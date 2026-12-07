@@ -470,7 +470,9 @@ function catchSpot(r, from, sg) {
 const CATS = ['Attaque', 'Défense'];
 const normCat = c => /d[ée]f/i.test(c || '') ? 'Défense' : 'Attaque';
 function hashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
-const hashPlay = p => hashStr(JSON.stringify([p.name, p.category, p.force || 'fh', p.pieces, p.steps, ...(p.options && p.options.length ? [p.options] : [])]));
+// the framing counts only when set, so plays published before it keep their hash
+const hashPlay = p => hashStr(JSON.stringify([p.name, p.category, p.force || 'fh', p.pieces, p.steps,
+  ...(p.options && p.options.length ? [p.options] : []), ...(p.frame ? [{ frame: p.frame }] : [])]));
 const publicPlay = p => { const d = clone(p); delete d.pub; delete d.sample; return d; };
 const isDirty = p => !p.pub || p.pub.hash !== hashPlay(p);
 const stateOf = p => !p.pub ? 'draft' : isDirty(p) ? 'modified' : 'published';
@@ -2087,7 +2089,7 @@ async function syncFromSite() {
   // fetch only what is new or newer than our copy; local unpublished changes are never overwritten
   const wanted = entries.filter(e => {
     const local = lib.plays.find(p => p.id === e.id);
-    return !local || restore.has(e.id) || (!isDirty(local) && !(local.pub && local.pub.updated >= e.updated));
+    return !local || restore.has(e.id) || !local.pub || (!isDirty(local) && !(local.pub && local.pub.updated >= e.updated));
   });
   const got = await Promise.all(wanted.map(e => fetchSite(e.path).then(r => [e, r], () => null)));
   let changed = false;
@@ -2097,6 +2099,12 @@ async function syncFromSite() {
     remote.id = e.id; remote.category = normCat(remote.category);
     const pub = { path: e.path, updated: e.updated, hash: hashPlay(remote) };
     const local = lib.plays.find(p => p.id === e.id);
+    // a draft of this device that has been published as it is (same content): it is now the published play;
+    // a draft that differs is left alone
+    if (local && !local.pub && !restore.has(e.id)) {
+      if (hashPlay(local) === pub.hash) { local.pub = pub; changed = true; }
+      continue;
+    }
     if (local) { replacePlay(local, remote, pub); if (local === play) undo = []; }
     else lib.plays.push({ ...remote, pub });
     changed = true;

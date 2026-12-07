@@ -1,0 +1,179 @@
+{
+ "id": "73ot04o",
+ "name": "Cut en 7 - Middle",
+ "category": "Attaque",
+ "force": "fh",
+ "pieces": [
+  {
+   "id": "o1",
+   "type": "o",
+   "label": "1"
+  },
+  {
+   "id": "o2",
+   "type": "o",
+   "label": "2"
+  },
+  {
+   "id": "o3",
+   "type": "o",
+   "label": "3"
+  },
+  {
+   "id": "o4",
+   "type": "o",
+   "label": "4"
+  },
+  {
+   "id": "disc",
+   "type": "disc"
+  },
+  {
+   "id": "dqinmcjr",
+   "type": "d",
+   "label": "1"
+  },
+  {
+   "id": "dzsxc0qg",
+   "type": "d",
+   "label": "2"
+  },
+  {
+   "id": "dqu3mqtf",
+   "type": "d",
+   "label": "3"
+  },
+  {
+   "id": "dg1j4sfg",
+   "type": "d",
+   "label": "4"
+  }
+ ],
+ "steps": [
+  {
+   "note": "Handler de soutien sur la même ligne dans le fermé",
+   "pos": {
+    "o1": [
+     50.6,
+     18.59
+    ],
+    "o2": [
+     51.19,
+     8.26
+    ],
+    "o3": [
+     72.25,
+     16.93
+    ],
+    "o4": [
+     77.73,
+     17.02
+    ],
+    "disc": [
+     51.2,
+     20.99
+    ],
+    "dqinmcjr": [
+     51.77,
+     16.82
+    ],
+    "dzsxc0qg": [
+     51.7,
+     10.71
+    ],
+    "dqu3mqtf": [
+     70.82,
+     19.85
+    ],
+    "dg1j4sfg": [
+     76.85,
+     20.21
+    ]
+   }
+  },
+  {
+   "note": "Strike depuis le stack. Défendu par l'adversaire.\nRefusé par le handler",
+   "pos": {
+    "o1": [
+     50.6,
+     18.59
+    ],
+    "o2": [
+     51.19,
+     8.26
+    ],
+    "o3": [
+     61.64,
+     25.51
+    ],
+    "o4": [
+     77.73,
+     17.02
+    ],
+    "disc": [
+     51.2,
+     20.99
+    ],
+    "dqinmcjr": [
+     51.77,
+     16.82
+    ],
+    "dzsxc0qg": [
+     51.7,
+     10.71
+    ],
+    "dqu3mqtf": [
+     59.39,
+     28.79
+    ],
+    "dg1j4sfg": [
+     76.76,
+     20.3
+    ]
+   }
+  },
+  {
+   "note": "Le middle fait un contre cut latéral.\nLe handler lui fait une petite passe dans la course.",
+   "pos": {
+    "o1": [
+     50.6,
+     18.59
+    ],
+    "o2": [
+     51.19,
+     8.26
+    ],
+    "o3": [
+     61.74,
+     19.61
+    ],
+    "o4": [
+     77.73,
+     17.02
+    ],
+    "disc": [
+     60.35,
+     19.79
+    ],
+    "dqinmcjr": [
+     51.77,
+     16.82
+    ],
+    "dzsxc0qg": [
+     51.7,
+     10.71
+    ],
+    "dqu3mqtf": [
+     59.39,
+     23.95
+    ],
+    "dg1j4sfg": [
+     76.76,
+     20.3
+    ]
+   },
+   "bend": 1.42
+  }
+ ],
+ "frame": "top"
+}

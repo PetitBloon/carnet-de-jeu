@@ -15,6 +15,22 @@
    "path": "plays/attaque/handler-de-soutien-dans-l-ouvert.json",
    "steps": 2,
    "updated": "2026-12-07T15:40:53.000Z"
+  },
+  {
+   "id": "adjcp8g",
+   "name": "Cut en 7 - Handler",
+   "category": "Attaque",
+   "path": "plays/attaque/cut-en-7-handler.json",
+   "steps": 3,
+   "updated": "2026-12-07T16:55:40.000Z"
+  },
+  {
+   "id": "73ot04o",
+   "name": "Cut en 7 - Middle",
+   "category": "Attaque",
+   "path": "plays/attaque/cut-en-7-middle.json",
+   "steps": 3,
+   "updated": "2026-12-07T16:55:40.000Z"
   }
  ]
 }

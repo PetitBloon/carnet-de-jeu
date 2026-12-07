@@ -106,6 +106,9 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - Publication : GitHub Pages, dépôt `PetitBloon/playbook-ultimate` (branche `main`).
   Un fichier JSON par système dans `plays/attaque/` ou `plays/defense/`, listés dans `plays/index.json`.
   Le bouton Publier committe via l'API GitHub avec un jeton fine-grained gardé dans le navigateur de l'éditeur.
+- Synchronisation : un brouillon local dont l'id est publié avec un contenu identique (`hashPlay`) devient le système
+  publié (cas d'un système ajouté au dépôt avec git depuis un export) ; un brouillon différent n'est pas touché.
+  `hashPlay` inclut `frame` seulement s'il est défini (les hash des systèmes déjà publiés ne changent pas).
 - **Le jeton ne doit jamais être écrit dans le dépôt, un fichier ou un log.**
 - Le dossier local est un clone du dépôt (branche `main`) : committer et pousser avec git
   (identifiants GitHub déjà enregistrés sur la machine, `gh` non installé).
