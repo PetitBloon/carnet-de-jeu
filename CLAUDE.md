@@ -65,6 +65,9 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
   l'en-but d'attaque en haut, `'bottom'` = moitié avec l'en-but du bas. La bande affichée est `[VX0, VX1]`
   (calculée par `layoutField`, appelé dans `renderAll`) : aussi zoomée que la largeur le permet, au moins `HALF_MIN` m de long.
   Réglage « Cadrage du terrain » dans ⋯ (édition) ; les mentions ouvert / fermé se placent en bas de la bande visible.
+  Les stacks s'adaptent au cadrage (`fitFormation`) : en `'top'`, la formation glisse vers l'en-but d'attaque
+  (dernier joueur ~5 m avant la ligne) ; dans tous les cas elle est ramenée dans la bande visible.
+  Changer de cadrage ne déplace pas les joueurs déjà placés : un message signale ceux qui sortent du cadre.
 - Le portrait est obtenu par une rotation du groupe « monde » (`matrix(0 -1 1 0 0 W)`) ;
   les textes et plots sont redressés avec `upright()`.
 - **Droite de l'écran = +y.** Côté ouvert : coup droit = +1 (droite), revers = −1 (gauche).

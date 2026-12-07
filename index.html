@@ -618,7 +618,16 @@ function discHolder(p, s) {
   }
   return best;
 }
-const offense = coords => (p, s) => { const o = ensurePieces(p, 'o', 7); place(p, s, o, coords); stickDisc(p, s, o[0].id); };
+/* A stack is drawn for the whole field; on a half view (play.frame) it slides along the field to be seen:
+   'top' brings it near the attacking goal line (red zone), and it always ends up inside the band shown. */
+function fitFormation(p, coords) {
+  const [a, b] = p === play ? [VX0, VX1] : [X0, X1], m = 3;
+  const xs = coords.map(c => c[0]), lo = Math.min(...xs), hi = Math.max(...xs);
+  let dx = p.frame === 'top' ? (W - EZ - 5) - hi : 0;   // a few metres short of the goal line
+  dx = Math.max(a + m - lo, Math.min(b - m - hi, dx));
+  return coords.map(([x, y]) => [+(x + dx).toFixed(2), y]);
+}
+const offense = coords => (p, s) => { const o = ensurePieces(p, 'o', 7); place(p, s, o, fitFormation(p, coords)); stickDisc(p, s, o[0].id); };
 const FORMATIONS = {
   vert: offense([[28,18.5],[38,18.5],[42,18.5],[46,18.5],[50,18.5],[54,18.5],[58,18.5]]),
   ho:   offense([[28,18.5],[26,8],[26,29],[42,4],[42,13.5],[42,23.5],[42,33]]),
@@ -1759,6 +1768,9 @@ document.querySelectorAll('#category button').forEach(b => b.onclick = () => {
 document.querySelectorAll('#frame button').forEach(b => b.onclick = () => {
   if ((play.frame || '') === b.dataset.v) return;
   mutate(() => { if (b.dataset.v) play.frame = b.dataset.v; else delete play.frame; });
+  const pos = currentPositions(stepIdx);
+  const out = play.pieces.filter(pc => pos[pc.id] && (pos[pc.id][0] < VX0 - 1 || pos[pc.id][0] > VX1 + 1)).length;
+  if (out) toast(`${out} pièce${out > 1 ? 's' : ''} hors du cadrage : replacez une formation ou déplacez-les`);
 });
 $('note').oninput = e => { autosize(); if (!playing) { path()[stepIdx].note = e.target.value; save(); renderPubState(); } };
 $('search').oninput = renderLibrary;
