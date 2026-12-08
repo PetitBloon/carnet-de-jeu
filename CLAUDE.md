@@ -112,6 +112,11 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - Palette **« Feutre marine »** sur fond blanc, centralisée dans l'objet `T` : passer par `T`, pas de couleur en dur.
 - Attaque bleu marine plein ; **défense en rouge « vide »** (fond blanc, contour rouge) : choix délibéré de l'utilisateur.
 - Affichage discret : éviter tout élément qui gêne la lecture de la tactique.
+- Marge blanche autour du terrain : `PAD` = 1,8 m (réduite depuis 3 m pour agrandir le terrain).
+- Barre d'étapes : étape en cours remplie en jaune (`--acc`), étapes déjà vues en jaune atténué (`--acc-soft`).
+- Pas de pastilles sur le terrain : le compteur d'étapes (`#badge`) n'apparaît qu'en pause ou quand la barre est dense
+  (`body.dense-steps`, plus de 10 étapes) ; la direction (`#dirBadge`) est masquée, les mentions ouvert / fermé la donnent.
+- Sur ordinateur, consigne et barre d'étapes prennent la largeur du terrain (`--colw`, `fitColumn`, au moins 460 px).
 
 ## Interaction
 
