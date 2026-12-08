@@ -19,12 +19,14 @@ les conventions et les décisions à respecter quand on modifie le code.
   Logo et nom en haut du menu ☰, dans le titre de l'onglet (`nom du système · Le carnet de jeu`) et dans un coin des PNG
   (`drawBrand`). Ces images sont les seuls fichiers hors d'`index.html` ; le code reste dans un seul fichier.
 - **Accueil** (`#home`, `showHome` / `hideHome` / `renderHome`) : ouvrir le site sans lien de système affiche l'accueil
-  (logo, phrase d'explication validée par l'utilisateur, systèmes par catégorie, « Comment ça marche », liens Créer /
+  (logo, phrase d'explication validée par l'utilisateur : « Les systèmes et tactiques de jeu de l'équipe, animés étape
+  par étape. Choisissez-en un pour le revoir. », systèmes par catégorie, « Comment ça marche », liens Créer /
   Paramètres de publication). Un lien de système (page de partage, `#nom`, `#p=…`) ouvre directement le système ;
   le logo en haut du menu ☰ (`#btnHome`) ramène à l'accueil. Toute action qui ouvre un système depuis l'accueil (liste
   latérale, + Nouveau, import, lien) appelle `hideHome()` ; `selectPlay` seul ne ferme pas l'accueil (la synchronisation l'appelle). La phrase de l'accueil n'est pas une « description »
   au sens des aperçus de liens (qui restent sans description).
 - **Interface en français**, vocabulaire d'ultimate francophone (ouvert / fermé, coup droit / revers, en-but, stack…).
+  On dit « système » dans l'interface (pas « tactique », décision de l'utilisateur).
 - Deux modes : **spectateur** (lecture seule, légende) et **édition** (tout). Toute nouvelle commande d'édition
   doit être masquée en mode spectateur (`body.view`).
   Choix par l'interrupteur `[👁 | ✎]` de l'en-tête (`#modeTg`, moitié allumée = mode actuel) ; préférence `modePref`,
