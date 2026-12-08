@@ -122,6 +122,7 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - Icônes au trait (`.ic`) aussi dans « Partager » et pour « Dupliquer pour modifier » / « Créer un nouveau système » ;
   le panneau Formation garde ses symboles.
 - Accueil : sans jeton, les catégories vides sont masquées (un carnet entièrement vide garde une ligne « Aucun système »).
+  Système à options : « 2 étapes · ⑂ 2 options » en gris comme les autres lignes (plus de pastille jaune, jugée trop voyante).
 - Vitesse (`#btnSpeed`) : petite pastille collée à gauche de ‹ ▶ ›.
 - « Comment ça marche » (accueil, `#homeHow`, `<details>`) : six cartes avec icône jaune au trait (Toucher, Balayer,
   Fourche, Légende, Vitesse, Partager), textes courts validés par l'utilisateur ; mêmes cartes sur ordinateur
