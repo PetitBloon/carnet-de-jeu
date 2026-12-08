@@ -1900,8 +1900,13 @@ $('search').oninput = renderLibrary;
 
 $('btnNew').onclick = () => {
   const p = makePlay('Nouveau système', play.category || 'Attaque');
+  if (p.category === 'Attaque') p.frame = 'top';   // an attack starts on the attacking half
   lib.plays.push(p); save(); hideHome(); selectPlay(p); closeAll();
   if (isView()) setMode('edit');   // from a team play (read-only), the new one opens ready to edit
+  if (p.category === 'Attaque') {
+    // once it is the play shown (framing laid out): vertical stack near the end zone and its man-to-man defense
+    FORMATIONS.vert(play, 0); FORMATIONS.man(play, 0); save(); renderAll();
+  }
   setTimeout(() => $('name').select(), 300);
 };
 $('btnDup').onclick = () => {

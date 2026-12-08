@@ -100,8 +100,11 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
   mentions « ouvert / fermé » **fixes au-dessus de l'en-but du bas** (pas sur le jeu). Toucher une mention inverse la force.
 - Lanceurs supposés **droitiers**.
 - Panneau Formation : les 2 stacks (vertical, horizontal ; side stack retiré à la demande) placent l'attaque **et** sa défense homme à homme
-  selon la force de l'étape (`data-man` : `FORMATIONS[stack]` puis `FORMATIONS.man`). `makePlay` n'utilise que
-  l'attaque (`FORMATIONS.vert`). « Défense seule » : « Replacer l'homme à homme » et « Zone 3-3-1 ».
+  selon la force de l'étape (`data-man` : `FORMATIONS[stack]` puis `FORMATIONS.man`). « Défense seule » :
+  « Replacer l'homme à homme » et « Zone 3-3-1 ».
+- **Nouveau système** (`btnNew`) : en catégorie Attaque, cadrage « en-but en haut » (`frame: 'top'`), vertical stack
+  près de l'en-but et sa défense homme à homme (appliqués une fois le système affiché, pour que `fitFormation`
+  connaisse la bande visible). En Défense, attaque seule en vertical stack, terrain entier (`makePlay`).
 - Après un changement de force, « Replacer l'homme à homme » doit être réappliqué (limite connue).
 
 ## Visuel
