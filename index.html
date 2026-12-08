@@ -51,6 +51,8 @@
   .title{flex:1;min-width:0;display:flex;flex-direction:column}
   #name{background:none;border:0;border-radius:8px;padding:2px 6px;font-weight:700;font-size:17px;width:100%;text-overflow:ellipsis}
   #name:focus{outline:none;background:var(--panel2)}
+  /* spectators: the whole name, on two lines at most */
+  #nameView{font-weight:700;font-size:16px;line-height:1.2;padding:0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   #catLabel{font-size:12px;color:var(--mute);padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* field */
@@ -86,7 +88,7 @@
   .play:active{transform:scale(.95)}
   .nav{width:44px;height:40px;border-radius:12px;background:var(--panel);font-size:18px}
   .nav:disabled{opacity:.3}
-  .speed{justify-self:start;height:40px;padding:0 6px;background:none;font-size:13px;font-weight:700;color:var(--mute)}
+  .speed{justify-self:end;height:32px;min-width:42px;padding:0 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mute)}
 
   /* toolbar */
   .toolbar{display:flex;justify-content:space-around;gap:2px;padding:6px 6px calc(6px + var(--safe-b));background:var(--panel);border-top:1px solid var(--line)}
@@ -119,7 +121,7 @@
   .home-cat{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:16px 2px 6px}
   .home-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:6px}
   .home-item:active{background:var(--panel2)}
-  .home-item b{flex:1;min-width:0;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .home-item b{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .home-item span{font-size:12px;color:var(--mute);flex:none}
   .home-item .tag{color:var(--acc-ink);background:var(--acc);border-radius:999px;padding:1px 7px}
   .home-empty{color:var(--mute);font-size:14px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
@@ -208,6 +210,8 @@
   .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .tiles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:12px;background:var(--bg);font-size:13px;font-weight:600}
   .tiles .e{font-size:20px}
+  .tiles .ic{width:22px;height:22px}
+  .list-btn .ic{width:24px}
   .tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tiles.two button{flex-direction:row;justify-content:flex-start;gap:8px;padding:12px 10px;text-align:left}
   .tiles .danger{color:var(--danger)}
@@ -325,7 +329,8 @@
     <header class="top">
       <button class="icon-btn" id="btnMenu" aria-label="Mes systèmes">☰</button>
       <div class="title">
-        <input id="name" placeholder="Nom du système" aria-label="Nom du système">
+        <input id="name" class="edit-only" placeholder="Nom du système" aria-label="Nom du système">
+        <div id="nameView" class="view-only"></div>
         <span id="catLabel"></span>
       </div>
       <button class="icon-btn edit-only" id="btnUndo" aria-label="Annuler">↶</button>
@@ -444,14 +449,14 @@
     <label class="switch">Estomper les joueurs non concernés <input type="checkbox" id="showFocus" checked></label>
     <div class="label">Partager</div>
     <div class="tiles">
-      <button id="btnShare"><span class="e">🔗</span>Lien</button>
-      <button id="btnPng"><span class="e">🖼️</span>Cette étape</button>
-      <button id="btnPngAll"><span class="e">🗂️</span>Toutes les étapes</button>
+      <button id="btnShare"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>Lien</button>
+      <button id="btnPng"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg>Cette étape</button>
+      <button id="btnPngAll"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="12" rx="2"/><path d="M17 19H5a2 2 0 0 1-2-2V7"/><path d="M21 12l-4-4-6 6"/></svg>Toutes les étapes</button>
     </div>
     <!-- a team play, read-only without a token: the way to make one's own variant -->
     <div id="lockNote" hidden>
       <div class="label">Modifier</div>
-      <button class="list-btn" data-dup><span class="e">⧉</span>Dupliquer pour modifier</button>
+      <button class="list-btn" data-dup><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Dupliquer pour modifier</button>
       <div class="hint">Système de l'équipe, en lecture seule : la copie reste sur cet appareil.</div>
     </div>
   </div>
@@ -461,8 +466,8 @@
   <div class="grip"></div>
   <h3>Système de l'équipe</h3>
   <div class="hint">Il est en lecture seule. Faites-en une copie pour proposer une variante : elle restera sur cet appareil.</div>
-  <button class="list-btn" data-dup><span class="e">⧉</span>Dupliquer pour modifier</button>
-  <button class="list-btn" data-new><span class="e">＋</span>Créer un nouveau système</button>
+  <button class="list-btn" data-dup><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Dupliquer pour modifier</button>
+  <button class="list-btn" data-new><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Créer un nouveau système</button>
 </section>
 
 <section class="sheet" id="sheetPub">
@@ -1234,6 +1239,7 @@ function renderAll() {
   document.title = play && play.name && $('home').hidden ? `${play.name} · ${APP_NAME}` : APP_NAME;
   layoutField();   // the framing belongs to the play
   if (document.activeElement !== $('name')) $('name').value = play.name;
+  $('nameView').textContent = play.name || '(sans nom)';
   document.querySelectorAll('#category button').forEach(b => b.classList.toggle('on', b.dataset.v === play.category));
   document.querySelectorAll('#frame button').forEach(b => b.classList.toggle('on', b.dataset.v === (play.frame || '')));
   if (branch !== null && branch >= opts().length) branch = null;
@@ -2699,6 +2705,7 @@ function renderHome() {
   const box = $('homeList'); box.innerHTML = '';
   for (const cat of CATS) {
     const list = lib.plays.filter(p => (p.category || 'Attaque') === cat).sort((a, b) => a.name.localeCompare(b.name));
+    if (!list.length && !isEditor()) continue;   // spectators: only the categories that have plays
     const h = document.createElement('div'); h.className = 'home-cat'; h.textContent = `${cat} · ${list.length}`; box.appendChild(h);
     if (!list.length) {
       const e = document.createElement('div'); e.className = 'home-empty'; e.textContent = 'Aucun système pour l\'instant'; box.appendChild(e);
@@ -2715,6 +2722,9 @@ function renderHome() {
       it.onclick = () => { hideHome(); selectPlay(p); introLegend(); };
       box.appendChild(it);
     }
+  }
+  if (!box.children.length) {
+    const e = document.createElement('div'); e.className = 'home-empty'; e.textContent = 'Aucun système pour l\'instant'; box.appendChild(e);
   }
 }
 function showHome() {

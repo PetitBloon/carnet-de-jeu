@@ -117,6 +117,12 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - Pas de pastilles sur le terrain : le compteur d'étapes (`#badge`) n'apparaît qu'en pause ou quand la barre est dense
   (`body.dense-steps`, plus de 10 étapes) ; la direction (`#dirBadge`) est masquée, les mentions ouvert / fermé la donnent.
 - Sur ordinateur, consigne et barre d'étapes prennent la largeur du terrain (`--colw`, `fitColumn`, au moins 460 px).
+- Nom du système : en spectateur, `#nameView` (texte, deux lignes au plus) remplace le champ `#name`, qui reste pour l'édition.
+  Les noms de l'accueil passent aussi sur deux lignes.
+- Icônes au trait (`.ic`) aussi dans « Partager » et pour « Dupliquer pour modifier » / « Créer un nouveau système » ;
+  le panneau Formation garde ses symboles.
+- Accueil : sans jeton, les catégories vides sont masquées (un carnet entièrement vide garde une ligne « Aucun système »).
+- Vitesse (`#btnSpeed`) : petite pastille collée à gauche de ‹ ▶ ›.
 
 ## Interaction
 
