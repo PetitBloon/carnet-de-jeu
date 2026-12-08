@@ -236,6 +236,8 @@
   .fpill .fa{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .fpill .fa:empty{display:none}
   .fpill.on{background:color-mix(in srgb,var(--opt) 28%,var(--panel))}
+  .fplay{font-size:11px;color:var(--opt);margin-left:-2px;flex:none}
+  #note.optnote{color:var(--opt);font-weight:700}
   .fpill.dim{opacity:.35}
   #forkCards:not(:empty){margin-top:5px}
   .fall{background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink);flex:none}
@@ -1255,7 +1257,11 @@ function midMove() { return playing && animT > 0; }   // declared, not const: re
 /* pause freezes the clock where it is; play picks up from the same moment */
 function pause() { if (!playing) return; paused = true; renderPlayState(); updateNav(); }
 function resume() { if (!playing) return; paused = false; renderPlayState(); }
-function togglePlay() { if (!playing) start(); else if (paused) resume(); else pause(); }
+function togglePlay() {
+  // spectators on the fork with an option picked: play that option from the fork
+  if (!playing && isView() && atFork() && branch === null && pinnedOpt !== null && opts()[pinnedOpt]) { playOption(pinnedOpt); return; }
+  if (!playing) start(); else if (paused) resume(); else pause();
+}
 /* previous: back to the start of the move under way, or to the step before.
    next: to the end of the move under way, or to the step after (option A past the fork).
    Both return whether they went somewhere. */
@@ -1731,6 +1737,7 @@ function renderFork() {
   const box = $('fork'), show = atFork() && (!playing || forkHold || $('btnAll').classList.contains('on'));
   box.hidden = !show;
   document.body.classList.toggle('atfork', show);
+  $('note').classList.remove('optnote');
   if (!show) return;
   const cards = $('forkCards'), pills = $('forkPills'), edit = !isView(), touring = playing;
   // keep the editor's inputs while they type
@@ -1738,7 +1745,9 @@ function renderFork() {
   if (pinnedOpt !== null && !opts()[pinnedOpt]) pinnedOpt = null;
   cards.innerHTML = ''; cards.dataset.n = opts().length;
   box.setAttribute('aria-label', edit ? 'Fourche : touchez une option pour la décrire' : 'Fourche : selon ce qu\'il voit, le joueur choisit');
-  // one pill per option: a tap pins it alone on the field and opens its details below; a second tap closes them.
+  // one pill per option: a tap pins it alone on the field. Editors: its details open below, a second tap closes them.
+  // Spectators: no details box; the option's full text takes the place of the step's text, the pill shows ▶,
+  // and a second tap (or ▶ / a tap on the field) plays the option from the fork.
   // With a mouse, hovering previews an option and leaving returns to the pinned one.
   pills.innerHTML = '';
   opts().forEach((o, i) => {
@@ -1750,8 +1759,10 @@ function renderFork() {
     const l = document.createElement('b'); l.className = 'fl'; l.textContent = LETTERS[i];
     const a = document.createElement('span'); a.className = 'fa'; a.textContent = o.act || (edit ? 'à décrire' : '');
     pl.append(l, a);
+    if (!edit && pinnedOpt === i) { const go = document.createElement('span'); go.className = 'fplay'; go.textContent = '▶'; pl.appendChild(go); }
     pl.onclick = () => {
       if (touring) return;
+      if (!edit && pinnedOpt === i) { playOption(i); return; }
       pinnedOpt = pinnedOpt === i ? null : i;
       renderFork();
       setFocusOpt(pinnedOpt === null && canHover ? i : pinnedOpt);
@@ -1762,8 +1773,15 @@ function renderFork() {
     }
     pills.appendChild(pl);
   });
+  if (!edit) {   // the pinned option's text in place of the step's
+    const o = opts()[pinnedOpt];
+    if (o) {
+      $('note').value = (o.read ? o.read + ' → ' : '') + (o.act || `Option ${LETTERS[pinnedOpt]}`);
+      $('note').style.setProperty('--opt', OPT_COLORS[pinnedOpt]); $('note').classList.add('optnote');
+    } else $('note').value = path()[stepIdx].note || '';
+  }
   opts().forEach((o, i) => {
-    if (i !== pinnedOpt) return;   // details: the pinned option only
+    if (i !== pinnedOpt || !edit) return;   // details: the pinned option only, for editors
     const c = document.createElement('div');
     c.className = 'fcard';
     c.dataset.i = i; c.style.setProperty('--opt', OPT_COLORS[i]);

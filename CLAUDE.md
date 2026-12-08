@@ -59,8 +59,10 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
   Lire et écrire les étapes via `path()` / `stepsOf(p)`, jamais `play.steps` seul. Étapes affichées « 3A », « 4B » (`stepLabel`).
   Avant la fourche, seules les passes du tronc sont tracées. En lecture avec une option choisie, arrêt d'environ 1,5 s
   sur la fourche (`holdFork`) : toutes les options, celle choisie en avant, puis la suite de l'option.
-  En spectateur, choisir une option (« Voir la suite » ou pastilles A / B de la barre d'étapes) la joue depuis la fourche
-  (`playOption`) ; en édition, on saute directement à sa première étape (`chooseOption`).
+  Spectateur, sur la fourche : pas d'encart de détail. Toucher une pastille d'option la met en avant (`pinnedOpt`), son
+  texte complet remplace la consigne (`#note.optnote`, couleur de l'option) et la pastille affiche ▶ ; un second toucher,
+  ▶ ou un toucher sur le terrain joue l'option depuis la fourche (`playOption`). Les pastilles A / B de la barre d'étapes
+  jouent aussi l'option. En édition : encart de détail (Si… / → action, Éditer, 🗑) et saut direct (`chooseOption`).
 - **Joueurs estompés** : `autoActive` (règle automatique), corrigée par `step.on` / `step.off` ; `step.read` = joueurs
   « à lire » (halo orange, jamais estompés). Sur la fourche, règle propre : `forkActors`.
   L'aperçu de la fourche montre pour chaque option sa première étape où quelqu'un bouge (`previewIdx`).
