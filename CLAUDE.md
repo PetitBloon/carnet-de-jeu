@@ -123,6 +123,11 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
   le panneau Formation garde ses symboles.
 - Accueil : sans jeton, les catégories vides sont masquées (un carnet entièrement vide garde une ligne « Aucun système »).
 - Vitesse (`#btnSpeed`) : petite pastille collée à gauche de ‹ ▶ ›.
+- « Comment ça marche » (accueil, `#homeHow`, `<details>`) : six cartes avec icône jaune au trait (Toucher, Balayer,
+  Fourche, Légende, Vitesse, Partager), textes courts validés par l'utilisateur ; mêmes cartes sur ordinateur
+  (pas de variante Cliquer / Clavier, choix de l'utilisateur). Ouvert tant qu'aucun système n'a été ouvert depuis
+  l'accueil, replié ensuite (`hideHome` note `ultiPlaybook.howSeen`). L'astuce « écran d'accueil » (`.home-tip`)
+  n'apparaît que sur téléphone, hors appli installée.
 
 ## Interaction
 
@@ -150,7 +155,7 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 
 ## Stockage et publication
 
-- Clés localStorage : `ultiPlaybook.v1` (bibliothèque), `.speed`, `.gh` (dépôt + jeton), `.mode`, `.legend`, `.paths` (`.maskAll` n'est plus lu : l'option « Masque du côté fermé » a été retirée).
+- Clés localStorage : `ultiPlaybook.v1` (bibliothèque), `.speed`, `.gh` (dépôt + jeton), `.mode`, `.legend`, `.paths`, `.howSeen` (`.maskAll` n'est plus lu : l'option « Masque du côté fermé » a été retirée).
   Les accès sont toujours dans un `try/catch` (localStorage indisponible dans certains aperçus).
 - Publication : GitHub Pages, dépôt `PetitBloon/carnet-de-jeu` (branche `main`), site https://petitbloon.github.io/carnet-de-jeu/
   (dépôt renommé depuis `playbook-ultimate` le 7 décembre 2026 : les liens vers l'ancienne adresse ne marchent plus).

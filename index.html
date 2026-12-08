@@ -126,8 +126,18 @@
   .home-item .tag{color:var(--acc-ink);background:var(--acc);border-radius:999px;padding:1px 7px}
   .home-empty{color:var(--mute);font-size:14px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
   .home-how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .home-how div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;line-height:1.35;color:var(--mute)}
-  .home-how strong{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+  .home-how div{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;line-height:1.35;color:var(--mute)}
+  .home-how .ic{width:20px;height:20px;color:var(--acc)}
+  .home-how strong{color:var(--ink);font-weight:600}
+  .home-how span{grid-column:1 / -1;margin-top:3px}
+  /* the "home screen" tip: phones only, and not once the site is opened as an app */
+  @media (hover:hover) and (pointer:fine){ .home-tip{display:none} }
+  @media (display-mode:standalone){ .home-tip{display:none} }
+  /* folded once a play has been opened from here */
+  .home-how-box summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .home-how-box summary::-webkit-details-marker{display:none}
+  .home-how-box summary::after{content:'▸';font-size:13px;transition:transform .15s}
+  .home-how-box[open] summary::after{transform:rotate(90deg)}
   .home-foot{font-size:12px;color:var(--mute);text-align:center;margin-top:16px;line-height:1.6}
   .home-foot button{color:var(--ink);text-decoration:underline;padding:4px;font-size:12px}
   .drawer-head h2{margin:0;font-size:18px}
@@ -300,15 +310,19 @@
         <p>Les systèmes de jeu de l'équipe, animés étape par étape. Choisissez-en un pour le revoir.</p>
       </div>
       <div id="homeList"></div>
-      <div class="home-cat">Comment ça marche</div>
+      <details class="home-how-box" id="homeHow" open>
+      <summary class="home-cat">Comment ça marche</summary>
       <div class="home-how">
-        <div><strong>Toucher le terrain</strong>Lance ou met en pause l'animation</div>
-        <div><strong>Balayer</strong>Étape suivante ou précédente</div>
-        <div><strong>Bouton « i »</strong>La légende des symboles</div>
-        <div><strong>⋯ › Lien</strong>Partager un système</div>
+        <div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><path d="M12 4.5a7.5 7.5 0 0 1 7.5 7.5"/><path d="M4.5 12A7.5 7.5 0 0 1 12 4.5" opacity=".5"/><path d="M12 19.5A7.5 7.5 0 0 1 4.5 12"/><path d="M19.5 12a7.5 7.5 0 0 1-7.5 7.5" opacity=".5"/></svg><strong>Toucher</strong><span>Lire ou mettre en pause</span></div>
+        <div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/></svg><strong>Balayer</strong><span>Étape suivante ou précédente</span></div>
+        <div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7"/><path d="M12 12v5"/></svg><strong>Fourche</strong><span>Voir chaque option</span></div>
+        <div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><strong>Légende</strong><span>Afficher le détail des symboles</span></div>
+        <div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg><strong>Vitesse</strong><span>Ralentir ou accélérer l'animation</span></div>
+        <div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><strong>Partager</strong><span>Envoyer un lien ou des images</span></div>
       </div>
+      </details>
       <div class="home-foot">
-        Astuce : ajoutez le site à l'écran d'accueil pour l'ouvrir comme une appli.<br>
+        <span class="home-tip">Astuce : ajoutez le site à l'écran d'accueil pour l'ouvrir comme une appli.<br></span>
         <button id="homeNew">+ Créer un système</button> · <button id="homePub">Paramètres de publication (éditeurs)</button>
       </div>
     </div>
@@ -2727,12 +2741,14 @@ function renderHome() {
     const e = document.createElement('div'); e.className = 'home-empty'; e.textContent = 'Aucun système pour l\'instant'; box.appendChild(e);
   }
 }
+const HOW_SEEN = 'ultiPlaybook.howSeen';   // a play has been opened from the home: the help folds away
 function showHome() {
+  try { $('homeHow').open = !localStorage.getItem(HOW_SEEN); } catch (e) {}
   stopAll(); closeAll(); renderHome();
   $('home').hidden = false; $('home').scrollTop = 0;
   document.title = APP_NAME;
 }
-function hideHome() { if (!isHome()) return; $('home').hidden = true; renderAll(); }
+function hideHome() { if (!isHome()) return; $('home').hidden = true; try { localStorage.setItem(HOW_SEEN, '1'); } catch (e) {} renderAll(); }
 $('btnHome').onclick = showHome;
 $('homeNew').onclick = () => { hideHome(); $('btnNew').click(); };
 $('homePub').onclick = () => { hideHome(); openSettings(); };
