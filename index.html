@@ -1105,7 +1105,8 @@ function renderSteps() {
       b.textContent = LETTERS[i];
       b.setAttribute('aria-label', `Option ${LETTERS[i]}${o.act ? ' : ' + o.act : ''}`);
       b.title = [o.read, o.act].filter(Boolean).join(' → ');
-      b.onclick = () => { stopAll(); chooseOption(i); };
+      // spectators: the option is played from the fork (like « Voir la suite »); editors jump to it to edit it
+      b.onclick = () => { if (isView()) playOption(i); else { stopAll(); chooseOption(i); } };
       g.appendChild(b);
     });
     box.appendChild(g);
