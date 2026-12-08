@@ -92,7 +92,7 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - **Réception** : le disque attrapé reste du côté d'où il arrive (`catchSpot`), jamais dans la main qui lance (sinon trajectoire en crochet).
   L'éditeur peut le passer de l'autre côté du joueur en touchant à nouveau le disque déjà sélectionné (`flipDisc`) ;
   les étapes suivantes où le disque n'a pas bougé suivent.
-- **Force** : demi-terrain fermé légèrement teinté + ligne de séparation qui suivent le lanceur ;
+- **Force** : demi-terrain fermé légèrement teinté (à la première étape seulement, `forceMaskAt`) + ligne de séparation qui suivent le lanceur ;
   mentions « ouvert / fermé » **fixes au-dessus de l'en-but du bas** (pas sur le jeu). Toucher une mention inverse la force.
 - Lanceurs supposés **droitiers**.
 - Panneau Formation : les 2 stacks (vertical, horizontal ; side stack retiré à la demande) placent l'attaque **et** sa défense homme à homme
@@ -114,11 +114,19 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - Affichage : « Courses des joueurs » (`showTrails`, dernière course fléchée, à l'arrêt) et « Tracé complet des joueurs »
   (`showPaths`, `drawPaths`, désactivé par défaut, mémorisé dans `.paths`) : chemin de chaque joueur depuis la première
   étape jusqu'à sa position actuelle, y compris pendant l'animation ; masqué comme les courses sur la fourche en spectateur.
+- **Menu ⋯** (`#sheetMore`) : en édition, deux onglets (`#moreTabs`, `setMoreTab`) « Système » (ouvert par défaut à
+  chaque ouverture : catégorie, cadrage, force, publication, modifier en tuiles, carnet Exporter / Importer en JSON)
+  et « Affichage » (lecture, affichage, partager). En spectateur, pas d'onglets : la partie « Affichage » seule, plus
+  « Dupliquer pour modifier » sur un système de l'équipe (`#lockNote`). Pas de choix du mode ni de « Publier ce
+  système » dans le menu (interrupteur et ⤴ de l'en-tête), pas de vitesse (bouton à côté de la lecture).
+  Icônes au trait en SVG (`.ic`, couleur du texte) pour les actions d'édition. Lignes de 44 px.
+- Forces proposées : coup droit, revers, milieu, aucune. « Ligne » a été retirée de l'interface (inutilisée) mais
+  reste comprise dans les données (`FORCES`, `openSideOf`) pour les anciens fichiers.
 - Toute modification passe par `mutate(fn)` (pile d'annulation + sauvegarde + rendu).
 
 ## Stockage et publication
 
-- Clés localStorage : `ultiPlaybook.v1` (bibliothèque), `.speed`, `.gh` (dépôt + jeton), `.mode`, `.legend`, `.maskAll`, `.paths`.
+- Clés localStorage : `ultiPlaybook.v1` (bibliothèque), `.speed`, `.gh` (dépôt + jeton), `.mode`, `.legend`, `.paths` (`.maskAll` n'est plus lu : l'option « Masque du côté fermé » a été retirée).
   Les accès sont toujours dans un `try/catch` (localStorage indisponible dans certains aperçus).
 - Publication : GitHub Pages, dépôt `PetitBloon/carnet-de-jeu` (branche `main`), site https://petitbloon.github.io/carnet-de-jeu/
   (dépôt renommé depuis `playbook-ultimate` le 7 décembre 2026 : les liens vers l'ancienne adresse ne marchent plus).

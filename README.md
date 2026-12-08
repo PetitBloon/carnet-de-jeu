@@ -56,24 +56,24 @@ et les brouillons faits dans Safari n'y apparaissent pas (et inversement).
 - **Joueurs** : ouvrent le lien du site (ou d'un système). Les systèmes publiés se chargent automatiquement,
   **en lecture seule** (cadenas 🔒). Toucher le terrain lance ou met en pause l'animation, balayer change d'étape.
   Pour proposer une variante : 🔒 › *Dupliquer pour modifier* ; la copie, comme tout système créé avec *+ Nouveau*,
-  reste sur leur appareil (*⋯ › Exporter* pour l'envoyer à un éditeur).
+  reste sur leur appareil (en mode ✎, *⋯ › Exporter en JSON* pour l'envoyer à un éditeur).
 - **Ajouter à l'écran d'accueil** (menu du navigateur) installe « Carnet de jeu » comme une appli, en plein écran.
 - **Éditeurs** : passent en mode édition avec l'interrupteur [👁 | ✎] en haut, modifient un système puis le publient
-  avec le bouton **⤴** (un point jaune signale des modifications non publiées), ou via *⋯ › Publier toutes les modifications*.
+  avec le bouton **⤴** (un point jaune signale des modifications non publiées), ou via *⋯ › Tout publier*.
   Chaque publication crée un commit dans le dépôt ; l'équipe la voit après une à deux minutes (le temps que GitHub Pages redéploie).
 - Dans la liste, **brouillon** = jamais publié, **modifié** = changements locaux non publiés.
-  *⋯ › Revenir à la version publiée* annule ses changements locaux.
+  *⋯ › Annuler mes modifs* revient à la version publiée.
 - **Supprimer le système** (éditeur) le retire du site pour toute l'équipe.
 - Si un autre éditeur a republié le même système entre-temps, l'outil demande confirmation avant d'écraser sa version.
 - Tout l'historique est dans l'onglet *Commits* du dépôt : on peut y retrouver ou restaurer une ancienne version.
 
 ## Partager un système
 
-- *⋯ › Copier le lien du système* donne une adresse au nom du système, par exemple
+- *⋯ › Lien* (section Partager) copie une adresse au nom du système, par exemple
   `https://<compte>.github.io/<dépôt>/s/cut-en-7-middle/`. Dans WhatsApp, Messenger…, la carte du lien affiche
   le logo et le nom du système ; le lien ouvre l'outil directement sur ce système.
 - **Renommer** un système publié ne casse pas les liens déjà envoyés : les anciennes adresses restent valides
   et affichent le nouveau nom.
 - Un **brouillon** (non publié) se partage aussi : le système voyage dans le lien et s'ajoute au carnet de celui qui l'ouvre.
 - Les messageries gardent parfois quelques jours l'aperçu d'une adresse déjà partagée.
-- *⋯ › Image de l'étape* et *Planche de toutes les étapes* donnent des images PNG à envoyer.
+- *⋯ › Cette étape* et *Toutes les étapes* donnent des images PNG à envoyer.

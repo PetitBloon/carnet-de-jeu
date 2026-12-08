@@ -189,6 +189,30 @@
   .legend .lg{display:flex;align-items:center;gap:8px;white-space:nowrap}
   .legend svg{width:26px;height:16px;flex:none}
   .hint{color:var(--mute);font-size:12px;margin:6px 4px 0}
+  /* options sheet, compact: 44 px rows, tabs for editors, tiles and small buttons */
+  .sheet .switch,.sheet .list-btn{min-height:44px;padding-top:10px;padding-bottom:10px}
+  .tabs{margin:2px 0 10px}
+  .tabs button{padding:8px}
+  body:not(.view) #sheetMore[data-tab="sys"] .tab-view{display:none}
+  body:not(.view) #sheetMore[data-tab="view"] .tab-sys{display:none}
+  .row2{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .row2>span{width:76px;flex:none;font-size:14px;color:var(--mute);padding-left:4px}
+  .row2 .seg{flex:1}
+  .row2 .seg button{padding:8px 4px;font-size:13px}
+  .seg.small button{padding:8px 2px;font-size:13px}
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .tiles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:12px;background:var(--bg);font-size:13px;font-weight:600}
+  .tiles .e{font-size:20px}
+  .tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiles.two button{flex-direction:row;justify-content:flex-start;gap:8px;padding:12px 10px;text-align:left}
+  .tiles .danger{color:var(--danger)}
+  .tiles button:disabled,.minis button:disabled{opacity:.4}
+  .minis{display:flex;gap:6px}
+  .minis button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 6px;min-height:40px;border-radius:10px;background:var(--bg);font-size:13px;font-weight:600}
+  .minis button[hidden]{display:none}
+  .minis button:last-child{flex:none;width:44px}
+  .minis.even button:last-child{flex:1;width:auto}
+  .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
   .tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:6px;background:var(--panel2);color:var(--acc);margin-right:6px}
   #syncStatus{font-size:12px;color:var(--mute);padding:0 14px 4px}
   #btnPublish{position:relative}
@@ -269,7 +293,7 @@
         <div><strong>Toucher le terrain</strong>Lance ou met en pause l'animation</div>
         <div><strong>Balayer</strong>Étape suivante ou précédente</div>
         <div><strong>Bouton « i »</strong>La légende des symboles</div>
-        <div><strong>⋯ › Copier le lien</strong>Partager un système</div>
+        <div><strong>⋯ › Lien</strong>Partager un système</div>
       </div>
       <div class="home-foot">
         Astuce : ajoutez le site à l'écran d'accueil pour l'ouvrir comme une appli.<br>
@@ -364,69 +388,65 @@
   <button class="list-btn" data-team="d"><span class="e">○</span>Toute la défense</button>
 </section>
 
-<section class="sheet" id="sheetMore">
+<section class="sheet" id="sheetMore" data-tab="sys">
   <div class="grip"></div>
-  <div class="label" style="margin-top:4px">Mode</div>
-  <div class="seg" id="modeSeg">
-    <button data-v="view">👁 Spectateur</button><button data-v="edit">✎ Édition</button>
-  </div>
-  <div id="lockNote" hidden>
-    <div class="hint" style="margin:0 4px 4px">🔒 Système de l'équipe, en lecture seule.</div>
-    <button class="list-btn" data-dup><span class="e">⧉</span>Dupliquer pour modifier</button>
-  </div>
-  <div class="edit-only">
+  <!-- editors: two tabs, each fitting one phone screen, « Système » first; spectators see the « Affichage » part only -->
+  <div class="seg tabs edit-only" id="moreTabs"><button data-t="sys">Système</button><button data-t="view">Affichage</button></div>
+
+  <div class="tab-sys edit-only">
+    <div class="row2"><span>Catégorie</span>
+      <div class="seg" id="category"><button data-v="Attaque">Attaque</button><button data-v="Défense">Défense</button></div></div>
+    <div class="row2"><span>Cadrage</span>
+      <div class="seg" id="frame"><button data-v="">Entier</button><button data-v="top">En-but ↑</button><button data-v="bottom">En-but ↓</button></div></div>
+    <div class="label" style="margin-top:8px">Force de la défense</div>
+    <div class="seg small" id="force"><button data-v="fh">Coup droit</button><button data-v="bh">Revers</button><button data-v="middle">Milieu</button><button data-v="none">Aucune</button></div>
+
     <div class="label">Publication</div>
-    <div class="hint" id="pubStatus" style="margin:0 4px 4px"></div>
-    <button class="list-btn" id="btnPubOne"><span class="e">⤴</span>Publier ce système</button>
-    <button class="list-btn" id="btnPubAll"><span class="e">⇪</span><span id="pubAllLabel">Publier toutes les modifications</span></button>
-    <button class="list-btn" id="btnRevert"><span class="e">↺</span>Revenir à la version publiée</button>
-    <button class="list-btn" id="btnPubSettings"><span class="e">⚙</span>Paramètres de publication</button>
-    <div class="label">Catégorie</div>
-    <div class="seg" id="category">
-      <button data-v="Attaque">Attaque</button><button data-v="Défense">Défense</button>
+    <div class="hint" id="pubStatus" style="margin:0 4px 6px"></div>
+    <div class="minis">
+      <button id="btnPubAll"><span id="pubAllLabel">Tout publier</span></button>
+      <button id="btnRevert">Annuler mes modifs</button>
+      <button id="btnPubSettings" aria-label="Paramètres de publication" title="Paramètres de publication">⚙</button>
     </div>
-    <div class="label">Cadrage du terrain</div>
-    <div class="seg" id="frame">
-      <button data-v="">Entier</button><button data-v="top">En-but en haut</button><button data-v="bottom">En-but en bas</button>
-    </div>
-    <div class="hint">Une moitié de terrain, vue de plus près. Le cadrage est enregistré avec le système : les spectateurs le voient aussi.</div>
-  </div>
-  <div class="label">Lecture</div>
-  <div class="seg" id="speed">
-    <button data-v="0.5">0,5×</button><button data-v="1">1×</button><button data-v="1.5">1,5×</button>
-  </div>
-  <div class="hint">Le bouton de vitesse à côté de la lecture passe d'une vitesse à l'autre, même pendant l'animation.</div>
-  <label class="switch">Lecture en boucle <input type="checkbox" id="loop"></label>
-  <div class="edit-only">
-    <div class="label" id="forceLabel">Force de la défense</div>
-    <div class="seg wrap" id="force">
-      <button data-v="fh">Coup droit</button><button data-v="bh">Revers</button><button data-v="line">Ligne</button>
-      <button data-v="middle">Milieu</button><button data-v="none">Aucune</button>
-    </div>
-    <div class="hint">Le marqueur ferme le côté fermé (break), les défenseurs se placent côté ouvert (open). Touchez « ouvert » ou « fermé » sur le terrain pour inverser.</div>
-  </div>
-  <div class="label">Affichage</div>
-  <label class="switch">Afficher la force sur le terrain <input type="checkbox" id="showForce" checked></label>
-  <label class="switch">Masque du côté fermé après l'étape 1 <input type="checkbox" id="forceMaskAll"></label>
-  <label class="switch">Trajectoire du disque <input type="checkbox" id="showDisc" checked></label>
-  <label class="switch">Courses des joueurs <input type="checkbox" id="showTrails" checked></label>
-  <label class="switch">Tracé complet des joueurs <input type="checkbox" id="showPaths"></label>
-  <div class="hint">Le tracé suit chaque joueur depuis la première étape, y compris pendant l'animation.</div>
-  <label class="switch">Estomper les joueurs non concernés <input type="checkbox" id="showFocus" checked></label>
-  <div class="label">Partager</div>
-  <button class="list-btn" id="btnShare"><span class="e">🔗</span>Copier le lien du système</button>
-  <button class="list-btn" id="btnPng"><span class="e">🖼️</span>Image de l'étape (PNG)</button>
-  <button class="list-btn" id="btnPngAll"><span class="e">🗂️</span>Planche de toutes les étapes (PNG)</button>
-  <div class="edit-only">
-    <button class="list-btn" id="btnExport"><span class="e">⬇️</span>Exporter tout le carnet</button>
-    <button class="list-btn" id="btnImport"><span class="e">⬆️</span>Importer un fichier</button>
+
     <div class="label">Modifier</div>
-    <button class="list-btn" id="btnFork"><span class="e">⑂</span>Créer une fourche à cette étape</button>
-    <button class="list-btn" id="btnDup"><span class="e">⧉</span>Dupliquer le système</button>
-    <button class="list-btn danger" id="delStep"><span class="e">−</span>Supprimer l'étape en cours</button>
-    <button class="list-btn danger" id="btnDel"><span class="e">🗑</span>Supprimer le système</button>
+    <div class="tiles two">
+      <button id="btnFork"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7"/><path d="M12 12v5"/></svg>Créer une fourche</button>
+      <button id="btnDup"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Dupliquer</button>
+      <button id="delStep" class="danger"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12h7"/></svg>Supprimer l'étape</button>
+      <button id="btnDel" class="danger"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>Supprimer le système</button>
+    </div>
+
+    <div class="label">Carnet</div>
+    <div class="minis even">
+      <button id="btnExport" title="Télécharger tout le carnet (fichier JSON)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>Exporter en JSON</button>
+      <button id="btnImport" title="Ajouter les systèmes d'un fichier JSON"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>Importer un JSON</button>
+    </div>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
   </div>
-  <input type="file" id="fileImport" accept=".json,application/json" hidden>
+
+  <div class="tab-view">
+    <div class="label" style="margin-top:4px">Lecture</div>
+    <label class="switch">Lecture en boucle <input type="checkbox" id="loop"></label>
+    <div class="label">Affichage</div>
+    <label class="switch">Force sur le terrain <input type="checkbox" id="showForce" checked></label>
+    <label class="switch">Trajectoire du disque <input type="checkbox" id="showDisc" checked></label>
+    <label class="switch">Courses des joueurs <input type="checkbox" id="showTrails" checked></label>
+    <label class="switch">Tracé complet des joueurs <input type="checkbox" id="showPaths"></label>
+    <label class="switch">Estomper les joueurs non concernés <input type="checkbox" id="showFocus" checked></label>
+    <div class="label">Partager</div>
+    <div class="tiles">
+      <button id="btnShare"><span class="e">🔗</span>Lien</button>
+      <button id="btnPng"><span class="e">🖼️</span>Cette étape</button>
+      <button id="btnPngAll"><span class="e">🗂️</span>Toutes les étapes</button>
+    </div>
+    <!-- a team play, read-only without a token: the way to make one's own variant -->
+    <div id="lockNote" hidden>
+      <div class="label">Modifier</div>
+      <button class="list-btn" data-dup><span class="e">⧉</span>Dupliquer pour modifier</button>
+      <div class="hint">Système de l'équipe, en lecture seule : la copie reste sur cet appareil.</div>
+    </div>
+  </div>
 </section>
 
 <section class="sheet" id="sheetLock">
@@ -762,7 +782,7 @@ const T = {
 /* Force: the break half (from the thrower's line to the break-side sideline) is lightly tinted,
    with small "ouvert" / "fermé" labels fixed above the bottom end zone. Tapping a label flips the force. */
 let forceLabels = [];
-const forceMaskAt = s => s === 0 || $('forceMaskAll').checked;
+const forceMaskAt = s => s === 0;   // the closed side is tinted on the first step only (the former option to keep it was dropped)
 /* fade: 0 → 1 while leaving a step that shows the mask for one that doesn't (the mask fades away,
    the labels slide to their usual place) */
 function drawForce(g, positions, s, fade = 0) {
@@ -1187,7 +1207,6 @@ function renderAll() {
   const force = forceAt(play, stepIdx), holder = discHolder(play, stepIdx);
   const sg = openSideOf(force, holder ? posAt(stepIdx, holder)[1] : H / 2);
   $('dirBadge').textContent = sg > 0 ? 'Attaque ▲ · Ouvert ▶' : sg < 0 ? '◀ Ouvert · Attaque ▲' : 'Attaque ▲';
-  $('forceLabel').textContent = stepIdx ? `Force à partir de l'étape ${stepLabel(stepIdx)}` : 'Force de la défense';
   document.querySelectorAll('#force button').forEach(b => b.classList.toggle('on', b.dataset.v === force));
   $('delSel').disabled = !sel.size;
   $('delSelLabel').textContent = sel.size > 1 ? `Retirer (${sel.size})` : 'Retirer';
@@ -1823,17 +1842,15 @@ document.querySelectorAll('#sheetForm [data-f]').forEach(b => b.onclick = () => 
   mutate(() => { FORMATIONS[b.dataset.f](play, stepIdx); if (b.hasAttribute('data-man')) FORMATIONS.man(play, stepIdx); });
   closeAll();
 });
-/* playback speed: chosen in the options sheet or cycled with the button next to Play; remembered on this device */
+/* playback speed: cycled with the button next to Play (0,5× → 1× → 1,5×); remembered on this device */
 const fmtSpeed = v => String(v).replace('.', ',') + '×';
 function setSpeed(v, announce) {
   speed = v;
   try { localStorage.setItem(SPEED_STORE, String(v)); } catch (e) {}
-  document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', parseFloat(x.dataset.v) === v));
   $('btnSpeed').textContent = fmtSpeed(v);
   $('btnSpeed').setAttribute('aria-label', `Vitesse de lecture : ${fmtSpeed(v)}`);
   if (announce) toast(`Vitesse ${fmtSpeed(v)}`);
 }
-document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(parseFloat(b.dataset.v)));
 $('btnSpeed').onclick = () => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length], true);
 setSpeed(SPEEDS.includes(speed) ? speed : 1);
 
@@ -1891,7 +1908,13 @@ function openPanel(id) { closeAll(); $(id).classList.add('open'); backdrop.class
 function closeAll() { document.querySelectorAll('.sheet.open,.drawer.open').forEach(x => x.classList.remove('open')); backdrop.classList.remove('show'); }
 backdrop.onclick = closeAll;
 $('btnMenu').onclick = () => openPanel('drawer');
-$('btnMore').onclick = () => openPanel('sheetMore');
+$('btnMore').onclick = () => { setMoreTab('sys'); openPanel('sheetMore'); };
+function setMoreTab(t) {
+  $('sheetMore').dataset.tab = t;
+  document.querySelectorAll('#moreTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+}
+document.querySelectorAll('#moreTabs button').forEach(b => b.onclick = () => setMoreTab(b.dataset.t));
+setMoreTab('sys');
 $('btnForm').onclick = () => {
   const f = forceAt(play, stepIdx);
   $('formHint').textContent = f !== 'none' && FORCES[f] ? `Attaque et défense homme à homme, force ${FORCES[f].toLowerCase()}.`
@@ -2424,10 +2447,9 @@ function renderPubState() {
   $('btnPublish').disabled = busy || st === 'published';
   $('btnPublish').classList.toggle('dirty', st !== 'published');
   const n = lib.plays.filter(isDirty).length;
-  $('btnPubOne').hidden = $('btnPubAll').hidden = !editor;
-  $('btnPubOne').disabled = busy || st === 'published';
+  $('btnPubAll').hidden = !editor;
   $('btnPubAll').disabled = busy || !n;
-  $('pubAllLabel').textContent = `Publier toutes les modifications${n ? ` (${n})` : ''}`;
+  $('pubAllLabel').textContent = `Tout publier${n ? ` (${n})` : ''}`;
   $('btnRevert').hidden = st !== 'modified';
   $('pubStatus').textContent = editor
     ? `Dépôt ${ghCfg.repo} · ce système : ${txt}`
@@ -2444,7 +2466,6 @@ function openSettings() {
 }
 $('btnPubSettings').onclick = openSettings;
 $('btnPublish').onclick = () => publishPlays([play]);
-$('btnPubOne').onclick = () => { closeAll(); publishPlays([play]); };
 $('btnPubAll').onclick = () => { closeAll(); publishPlays(lib.plays.filter(isDirty)); };
 $('btnRevert').onclick = async () => {
   const target = play;
@@ -2512,8 +2533,7 @@ function renderMode() {
   const view = isView(), locked = isLocked();
   $('modeTg').hidden = locked; $('btnLock').hidden = !locked;
   document.querySelectorAll('#modeTg button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'view') === view));
-  $('modeSeg').hidden = locked; $('lockNote').hidden = !locked;
-  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'view') === view));
+  $('lockNote').hidden = !locked;
   $('name').readOnly = view;
   $('note').readOnly = view;
   $('note').placeholder = view ? '' : 'Consigne de l\'étape (qui coupe, où va le disque…)';
@@ -2558,7 +2578,6 @@ document.querySelectorAll('#modeTg button').forEach(b => b.onclick = () => { if 
 $('btnLock').onclick = () => openPanel('sheetLock');
 document.querySelectorAll('[data-dup]').forEach(b => b.onclick = duplicateToEdit);
 document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { $('btnNew').click(); setMode('edit'); });
-document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { if ((b.dataset.v === 'view') !== isView()) setMode(b.dataset.v, true); });
 /* The legend opens with the "i" button and closes with a tap on it (or on the button again), or when play starts.
    A spectator who has never seen it gets it once, for a few seconds, so they know it is there. */
 let legendT;
@@ -2576,8 +2595,6 @@ function introLegend() {
   showLegendPanel(true);
   legendT = setTimeout(() => showLegendPanel(false), 5000);
 }
-$('forceMaskAll').onchange = () => { try { localStorage.setItem('ultiPlaybook.maskAll', $('forceMaskAll').checked ? '1' : '0'); } catch (e) {} renderAll(); };
-try { if (localStorage.getItem('ultiPlaybook.maskAll') === '1') $('forceMaskAll').checked = true; } catch (e) {}
 applyMode();
 
 let toastT;
