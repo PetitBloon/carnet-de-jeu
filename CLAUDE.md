@@ -130,6 +130,12 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - Forces proposées : coup droit, revers, milieu, aucune. « Ligne » a été retirée de l'interface (inutilisée) mais
   reste comprise dans les données (`FORCES`, `openSideOf`) pour les anciens fichiers.
 - Toute modification passe par `mutate(fn)` (pile d'annulation + sauvegarde + rendu).
+- **Animation incrémentale** : la première image d'un mouvement est dessinée en entier par `renderField`, qui garde
+  ses groupes dans `moveCache` ; les images suivantes (`moveFrame`, appelé par `drawFrame`) ne font que déplacer les
+  pièces et redessiner ce qui dépend des positions (force, tracé complet, halos « à lire »). Tout nouvel élément du
+  terrain qui bouge pendant un mouvement doit être ajouté à `moveFrame`, sinon il reste figé jusqu'au mouvement
+  suivant. `renderAll` et tout appel à `renderField` vident le cache (le rendu complet reprend la main).
+- **Accueil** : tant que `#home` est affiché, `renderField` ne dessine rien ; `hideHome` → `renderAll` dessine le terrain.
 
 ## Stockage et publication
 

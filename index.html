@@ -917,14 +917,22 @@ function drawDiscRoute(g, seg) {
 }
 
 const ORDER = { cone: 0, d: 1, o: 2, disc: 3 };
+/* The move under way, drawn in full on its first frame. Its other frames (moveFrame) only move the pieces
+   and redraw what follows them: the force, the full paths, the "à lire" halos. Rebuilding the whole field
+   60 times a second made the animation stutter on modest phones. Any full render drops it. */
+let moveCache = null;
+// leaving step 1, the mask is gone by the middle of the move
+const forceFade = (s, seg, t) => seg !== s && !forceMaskAt(seg) ? Math.min(1, t * 2) : 0;
 /* t: progress of the move from s to seg, while animating */
 function renderField(positions, s, seg = s, t = 0) {
+  moveCache = null;
+  if (!$('home').hidden) return;   // hidden behind the home: drawn when it closes (hideHome → renderAll)
   svg.innerHTML = '';
   defs();
   const world = el('g', { id: 'world', transform: worldTransform() }, svg);
   drawField(el('g', {}, world));
-  // leaving step 1, the mask is gone by the middle of the move
-  drawForce(el('g', {}, world), positions, s, seg !== s && !forceMaskAt(seg) ? Math.min(1, t * 2) : 0);
+  const force = el('g', {}, world);
+  drawForce(force, positions, s, forceFade(s, seg, t));
   const trails = el('g', {}, world), route = el('g', {}, world), pieces = el('g', {}, world);
   const sorted = [...play.pieces].sort((a, b) => ORDER[a.type] - ORDER[b.type]);
 
@@ -948,8 +956,10 @@ function renderField(positions, s, seg = s, t = 0) {
   if (!(fork && isView())) drawDiscRoute(route, seg);
   const active = fork ? forkActors() : activeAt(seg);
   if (fork) drawForkOptions(route, positions);
-  for (const pc of sorted) drawPiece(pieces, pc, positions[pc.id], false, active && !active.has(pc.id));
-  drawReads(pieces, positions, seg);
+  const pieceEls = new Map();
+  for (const pc of sorted) pieceEls.set(pc.id, drawPiece(pieces, pc, positions[pc.id], false, active && !active.has(pc.id)));
+  const reads = el('g', {}, pieces);
+  drawReads(reads, positions, seg);
   route.querySelectorAll('.handle').forEach(h => pieces.appendChild(h));   // handle above the players
   if (lasso) {
     const [[x1, y1], [x2, y2]] = lasso;
@@ -957,6 +967,16 @@ function renderField(positions, s, seg = s, t = 0) {
       fill: T.off.fill, 'fill-opacity': .08, stroke: T.off.fill, 'stroke-width': .2, 'stroke-dasharray': '.8 .5', 'pointer-events': 'none' }, world);
   }
   setBadge(s);
+  if (seg !== s) moveCache = { play, branch, s, seg, pieceEls, force, trails, reads, sorted };
+}
+/* a later frame of the move drawn by renderField: everything that depends on the positions is updated here */
+function moveFrame(positions, t) {
+  const c = moveCache;
+  for (const [id, g] of c.pieceEls) { const p = positions[id]; if (p) g.setAttribute('transform', `translate(${p[0]} ${p[1]})`); }
+  c.force.replaceChildren(); drawForce(c.force, positions, c.s, forceFade(c.s, c.seg, t));
+  if ($('showPaths').checked) { c.trails.replaceChildren(); drawPaths(c.trails, positions, c.s, c.sorted); }
+  c.reads.replaceChildren(); drawReads(c.reads, positions, c.seg);
+  setBadge(c.s);
 }
 
 const currentPositions = s => Object.fromEntries(play.pieces.map(pc => [pc.id, posAt(s, pc.id)]));
@@ -1221,6 +1241,7 @@ function renderAll() {
   renderLibrary();
   renderFork();
   renderSelBar();
+  moveCache = null;   // whatever changed shows: the frame is drawn in full
   if (midMove()) drawFrame(stepIdx, animT);   // paused mid-move: keep the pieces where they stopped
   else renderField(currentPositions(stepIdx), stepIdx);
 }
@@ -1301,7 +1322,9 @@ function beginPlay() {
    false if playback was stopped or replaced. */
 /* one frame of the move from step `from` to the next one, at progress t (0 → 1) */
 function drawFrame(from, t) {
-  renderField(interp(from, ease(t)), from, from + 1, t);
+  const pos = interp(from, ease(t)), c = moveCache;
+  if (c && c.play === play && c.branch === branch && c.s === from && c.seg === from + 1) moveFrame(pos, t);
+  else renderField(pos, from, from + 1, t);
   setBadge(t > .5 ? from + 1 : from);
   const next = $('steps').querySelector(`[data-i="${from + 1}"]`);   // the step being reached fills up as the pieces travel
   if (next && next.firstChild) next.firstChild.style.width = (t * 100).toFixed(1) + '%';
@@ -2651,7 +2674,7 @@ window.addEventListener('resize', autosize);
 let lastPortrait = null;
 new ResizeObserver(() => {
   layoutField();
-  if (portrait !== lastPortrait) { lastPortrait = portrait; if (!playing) renderField(currentPositions(stepIdx), stepIdx); }
+  if (portrait !== lastPortrait) { lastPortrait = portrait; moveCache = null; if (!playing) renderField(currentPositions(stepIdx), stepIdx); }
 }).observe($('stage'));
 
 /* ---------- home ----------
@@ -2691,10 +2714,12 @@ $('homeNew').onclick = () => { hideHome(); $('btnNew').click(); };
 $('homePub').onclick = () => { hideHome(); openSettings(); };
 
 layoutField();
-renderAll();
+// the home shows first when there is no link: the field behind it is not drawn (renderField), only once it closes
 const linked = location.hash.length > 1;
+if (!linked) showHome();
+renderAll();
 readHash();
-if (linked) introLegend(); else showHome();
+if (linked) introLegend();
 syncFromSite().finally(() => { synced = true; openLinked(); if (isHome()) renderHome(); });
 </script>
 </body>
