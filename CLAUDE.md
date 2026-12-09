@@ -48,6 +48,14 @@ les conventions et les décisions à respecter quand on modifie le code.
 - Gestes spectateur sur le terrain : toucher n'importe où = lecture / pause, balayer = étape suivante / précédente
   (sans animation). La barre ‹ ▶ › reste sous le terrain. Essayés puis abandonnés : zones gauche / centre / droite
   sur le terrain, boutons sur les côtés (pas intuitifs).
+- **Inverser la force** (spectateur seulement) : pastille ⇋ à gauche du « i » sur le terrain (`#btnFlip`, jaune avec
+  « Force inversée » quand c'est actif) et interrupteur dans ⋯ › Affichage (`#flipForce`). Affichage seulement : le terrain
+  est dessiné en miroir gauche ↔ droite (`flipView`, `mirrored()`, inclus dans `worldTransform` ; `upright()` garde les
+  textes lisibles, y compris EN-BUT ; la flèche de « ouvert » suit le côté à l'écran). Rien n'est enregistré ni marqué
+  « Modifié » ; les consignes ne sont pas réécrites (décision de l'utilisateur : elles ne parlent que d'ouvert / fermé).
+  Non mémorisé : revient à la normale à l'ouverture d'un autre système (`selectPlay`) ; sans effet en édition.
+  Les PNG suivent l'affichage et portent « · force inversée ». Nommé ainsi pour ne pas confondre avec l'option
+  « Miroir » du système « Handler de soutien dans l'ouvert ».
 - En pause au milieu d'un mouvement : ‹ revient au début du mouvement, › va à sa fin.
 - La pause fige l'animation sur place (`paused`, `animT`) et la lecture reprend au même moment.
 

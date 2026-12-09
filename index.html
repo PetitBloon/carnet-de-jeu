@@ -208,6 +208,11 @@
   /* legend (spectators): behind the "i" button, laid over the top of the field so the field never resizes */
   .legend-btn{position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff;font:italic 700 15px/28px Georgia,serif;text-align:center;padding:0}
   .legend-btn[aria-expanded="true"]{background:var(--acc);color:var(--acc-ink)}
+  /* "Inverser la force": a small pill left of the "i"; on, it turns yellow and says so (the play shows mirrored) */
+  .flip-btn{position:absolute;top:10px;right:46px;height:28px;min-width:28px;padding:0 8px;border-radius:14px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff;font:700 15px/28px system-ui,sans-serif;white-space:nowrap}
+  .flip-btn b{display:none;font-size:12.5px;font-weight:700}
+  .flip-btn[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+  .flip-btn[aria-pressed="true"] b{display:inline}
   body.view #dirBadge{right:46px!important}
   .legend{position:absolute;top:46px;left:50%;transform:translateX(-50%);width:min(250px,calc(100% - 24px));display:none;flex-direction:column;gap:7px;padding:12px 14px;background:rgba(13,22,17,.94);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--ink);z-index:5;cursor:pointer}
   .legend.open{display:flex}
@@ -373,6 +378,7 @@
       <svg id="field" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="badge" id="badge"></div>
       <div class="badge" id="dirBadge" style="left:auto;right:12px">Attaque ▲</div>
+      <button class="flip-btn view-only" id="btnFlip" aria-pressed="false" title="Inverser la force (affichage seulement)"><span aria-hidden="true">⇋</span><b> Force inversée</b></button>
       <button class="legend-btn view-only" id="btnLegend" aria-label="Légende" aria-expanded="false" aria-controls="legend">i</button>
       <div class="legend view-only" id="legend" role="dialog" aria-label="Légende"></div>
       <div class="selbar" id="selBar" hidden>
@@ -473,6 +479,7 @@
     <label class="switch">Courses des joueurs <input type="checkbox" id="showTrails" checked></label>
     <label class="switch">Tracé complet des joueurs <input type="checkbox" id="showPaths"></label>
     <label class="switch">Estomper les joueurs non concernés <input type="checkbox" id="showFocus" checked></label>
+    <label class="switch view-only">Inverser la force <input type="checkbox" id="flipForce"></label>
     <div class="label">Partager</div>
     <div class="tiles">
       <button id="btnShare"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>Lien</button>
@@ -810,8 +817,16 @@ function fitColumn() {
   const k = Math.min(r.width / vb.width, r.height / vb.height);
   document.documentElement.style.setProperty('--colw', Math.round(vb.width * k) + 'px');
 }
-const worldTransform = () => portrait ? `matrix(0 -1 1 0 0 ${W})` : '';
-const upright = () => portrait ? 'rotate(90)' : '';
+/* "Inverser la force" (spectators): the field is drawn mirrored left ↔ right, the play itself is untouched.
+   The world transform then includes the mirror; upright() undoes it for texts (they stay readable). */
+let flipView = false;   // asked for; reset when another play opens
+const mirrored = () => flipView && isView();
+const worldTransform = () => mirrored()
+  ? (portrait ? `matrix(0 -1 -1 0 ${H} ${W})` : `matrix(1 0 0 -1 0 ${H})`)
+  : (portrait ? `matrix(0 -1 1 0 0 ${W})` : '');
+const upright = () => mirrored()
+  ? (portrait ? 'matrix(0 -1 -1 0 0 0)' : 'scale(1 -1)')
+  : (portrait ? 'rotate(90)' : '');
 
 /* ---------- colours: "Feutre marine" on a white field ---------- */
 const T = {
@@ -862,7 +877,8 @@ function drawForce(g, positions, s, fade = 0) {
     el('text', { transform: upright(), 'font-size': 1.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: color, opacity: .7, 'font-weight': 700, 'letter-spacing': .08 }, t).textContent = text;
     forceLabels.push([lx, y]);
   };
-  label(sg, sg > 0 ? 'ouvert ›' : '‹ ouvert', T.force.open);
+  const onRight = mirrored() ? sg < 0 : sg > 0;   // where the open side shows on screen
+  label(sg, onRight ? 'ouvert ›' : '‹ ouvert', T.force.open);
   label(-sg, 'fermé', T.force.closed);
 }
 
@@ -878,8 +894,10 @@ function drawField(g) {
   el('line', { x1: W - EZ, y1: 0, x2: W - EZ, y2: H, ...line }, g);
   const lbl = { fill: T.label, opacity: .7, 'font-size': 3, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 800, 'letter-spacing': .4 };
   const r1 = portrait ? 90 : -90, r2 = 90, e1 = EZ - EZV / 2, e2 = W - EZ + EZV / 2;
-  el('text', { x: e1, y: H / 2, ...lbl, transform: `rotate(${r1} ${e1} ${H/2})` }, g).textContent = 'EN-BUT';
-  el('text', { x: e2, y: H / 2, ...lbl, transform: `rotate(${r2} ${e2} ${H/2})` }, g).textContent = 'EN-BUT';
+  // mirrored, the words are set upright the same way as the other texts
+  const turn = (r, e) => portrait && mirrored() ? `translate(${e} ${H / 2}) ${upright()} translate(${-e} ${-H / 2})` : `rotate(${r} ${e} ${H/2})`;
+  el('text', { x: e1, y: H / 2, ...lbl, transform: turn(r1, e1) }, g).textContent = 'EN-BUT';
+  el('text', { x: e2, y: H / 2, ...lbl, transform: turn(r2, e2) }, g).textContent = 'EN-BUT';
 }
 
 function defs() {
@@ -1291,6 +1309,7 @@ $('note').addEventListener('click', () => {
 const APP_NAME = 'Le carnet de jeu';
 function renderAll() {
   applyMode();
+  $('btnFlip').setAttribute('aria-pressed', mirrored()); $('flipForce').checked = flipView;
   document.title = play && play.name && $('home').hidden ? `${play.name} · ${APP_NAME}` : APP_NAME;
   layoutField();   // the framing belongs to the play
   if (document.activeElement !== $('name')) $('name').value = play.name;
@@ -1320,7 +1339,7 @@ function renderAll() {
   else renderField(currentPositions(stepIdx), stepIdx);
 }
 
-function selectPlay(p) { stopAll(); play = p; branch = null; focusOpt = null; stepIdx = 0; sel = new Set(); undo = []; renderAll(); }
+function selectPlay(p) { stopAll(); play = p; branch = null; focusOpt = null; stepIdx = 0; sel = new Set(); undo = []; flipView = false; renderAll(); }
 
 /* ---------- animation ---------- */
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -1984,6 +2003,12 @@ $('btnSpeed').onclick = () => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEE
 setSpeed(SPEEDS.includes(speed) ? speed : 1);
 
 $('showForce').onchange = renderAll;
+function setFlip(on) {
+  flipView = on; renderAll();   // a full render, paused mid-move included
+  if (on) toast('Force inversée (affichage seulement)');
+}
+$('btnFlip').onclick = e => { e.stopPropagation(); setFlip(!flipView); };
+$('flipForce').onchange = () => setFlip($('flipForce').checked);
 document.querySelectorAll('#force button').forEach(b => b.onclick = () => {
   if (forceAt(play, stepIdx) === b.dataset.v) return;
   mutate(() => setForceFrom(play, stepIdx, b.dataset.v));
@@ -2235,7 +2260,7 @@ $('btnPng').onclick = async () => {
     const c = document.createElement('canvas'); c.width = cw; c.height = ch + 96;
     const ctx = c.getContext('2d');
     ctx.fillStyle = PNG_BG; ctx.fillRect(0, 0, c.width, c.height);
-    const lbl = atFork() ? `Étape ${stepIdx + 1} · ${forkLabel()}` : `Étape ${stepLabel(stepIdx)}`;
+    const lbl = (atFork() ? `Étape ${stepIdx + 1} · ${forkLabel()}` : `Étape ${stepLabel(stepIdx)}`) + (mirrored() ? ' · force inversée' : '');
     ctx.fillStyle = '#fff'; ctx.font = `bold 30px ${FONT}`;
     ctx.fillText(wrapText(ctx, play.name, cw - 40 - BRAND_W, 1)[0], 20, 42);
     ctx.fillStyle = '#9fb3a8'; ctx.font = `22px ${FONT}`;
@@ -2299,7 +2324,7 @@ $('btnPngAll').onclick = async () => {
   ctx.fillText(wrapText(ctx, play.name, W - 2 * M - BRAND_W - 40, 1)[0], M, M + 38);
   await loadBrand(); drawBrand(ctx, W - M, M + 6, 44);
   ctx.fillStyle = '#9fb3a8'; ctx.font = `20px ${FONT}`;
-  ctx.fillText(`${play.category} · ${play.steps.length} étape${play.steps.length > 1 ? 's' : ''}${opts().length ? ` + ${opts().length} options` : ''}`, M, M + 72);
+  ctx.fillText(`${play.category} · ${play.steps.length} étape${play.steps.length > 1 ? 's' : ''}${opts().length ? ` + ${opts().length} options` : ''}${mirrored() ? ' · force inversée' : ''}`, M, M + 72);
   let y = HEAD;
   for (const row of rows) {
     if (row.sec && row.sec.title) {
