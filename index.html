@@ -83,6 +83,11 @@
   #badge,#dirBadge{display:none}
   body.paused #badge,body.dense-steps #badge{display:block}
   .chip.add{flex:0 0 32px;color:var(--acc);border-style:dashed;font-size:16px}
+  /* editors: the current step carries its own delete cross (a wider chip so the cross is easy to hit) */
+  .chip.active.del{flex:1.5 1 0;min-width:52px;padding-right:22px}
+  .chip .chip-x{position:absolute;right:0;top:0;bottom:0;width:24px;display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--acc-ink);border-left:1px solid color-mix(in srgb,var(--acc-ink) 25%,transparent)}
+  body.view .chip .chip-x{display:none}
+  body.view .chip.active.del{flex:1 1 0;min-width:0;padding-right:0}
   .transport{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:14px}
   .play{width:44px;height:44px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:19px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(250,204,21,.25)}
   .play:active{transform:scale(.95)}
@@ -1155,6 +1160,13 @@ function renderSteps() {
     b.lastChild.textContent = (i === f ? '⑂ ' : '') + stepLabel(i);
     if (i >= trunk) b.style.setProperty('--opt', OPT_COLORS[branch]);
     b.onclick = () => { stopAll(); stepIdx = i; renderAll(); };
+    if (i === stepIdx && canDeleteStep()) {   // edit mode only (hidden in spectator by CSS)
+      b.classList.add('del');
+      const x = document.createElement('span'); x.className = 'chip-x'; x.textContent = '×';
+      x.setAttribute('role', 'button'); x.setAttribute('aria-label', `Supprimer l'étape ${stepLabel(i)}`);
+      x.onclick = e => { e.stopPropagation(); stopAll(); deleteStep(); };
+      b.appendChild(x);
+    }
     box.appendChild(b);
   };
   for (let i = 0; i < trunk; i++) chip(i);
@@ -1695,11 +1707,19 @@ function addStep() {
   });
   toast(`Étape ${stepLabel(stepIdx)} : déplacez les joueurs`);
 }
+/* a step can go when it is not the only one of the trunk or of its option */
+function canDeleteStep() {
+  if (path().length < 2) return false;
+  return locate(stepIdx).arr.length > 1;
+}
+/* always asked first (the × of the current step, or ⋯ › Supprimer l'étape); ↶ still brings it back */
 function deleteStep() {
   if (path().length < 2) return;
   const { arr, j } = locate(stepIdx);
   if (arr === play.steps && arr.length === 1) { toast('Le tronc commun garde au moins une étape'); return; }
   if (arr !== play.steps && arr.length === 1) { toast('Dernière étape de l\'option : supprimez l\'option depuis la fourche'); return; }
+  const lbl = stepLabel(stepIdx), note = (arr[j].note || '').trim();
+  if (!confirm(`Supprimer l'étape ${lbl} ?` + (note ? `\n« ${note.length > 80 ? note.slice(0, 80) + '…' : note} »` : ''))) return;
   mutate(() => {
     const gone = arr[j];
     // what follows inherits the positions it relied on: the next step, or every option after the fork
@@ -1708,6 +1728,7 @@ function deleteStep() {
     arr.splice(j, 1);
     stepIdx = Math.max(0, stepIdx - 1);
   });
+  toast(`Étape ${lbl} supprimée`);
 }
 
 /* ---- options: create, add, describe, delete ---- */
@@ -1940,7 +1961,7 @@ document.querySelectorAll('#force button').forEach(b => b.onclick = () => {
   toast(`Force ${FORCES[b.dataset.v].toLowerCase()}${stepIdx ? ` à partir de l'étape ${stepLabel(stepIdx)}` : ''}${hasD && b.dataset.v !== 'none' ? ' — réappliquez « Homme à homme »' : ''}`);
 });
 
-$('delStep').onclick = () => { deleteStep(); closeAll(); };
+$('delStep').onclick = () => { closeAll(); deleteStep(); };
 
 $('name').oninput = e => { play.name = e.target.value; save(); renderLibrary(); renderPubState(); };
 $('name').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };

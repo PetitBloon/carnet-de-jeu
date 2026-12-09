@@ -152,6 +152,10 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
   Icônes au trait en SVG (`.ic`, couleur du texte) pour les actions d'édition. Lignes de 44 px.
 - Forces proposées : coup droit, revers, milieu, aucune. « Ligne » a été retirée de l'interface (inutilisée) mais
   reste comprise dans les données (`FORCES`, `openSideOf`) pour les anciens fichiers.
+- **Supprimer une étape** : en édition, la pastille de l'étape en cours porte une croix × (`.chip-x`, pastille élargie
+  `.chip.del`), absente quand l'étape est la seule du tronc ou de son option (`canDeleteStep`). La croix comme
+  ⋯ › « Supprimer l'étape » demandent toujours confirmation (`confirm` avec le numéro et le début de la consigne,
+  demande de l'utilisateur) ; ↶ annule ensuite.
 - Toute modification passe par `mutate(fn)` (pile d'annulation + sauvegarde + rendu).
 - **Animation incrémentale** : la première image d'un mouvement est dessinée en entier par `renderField`, qui garde
   ses groupes dans `moveCache` ; les images suivantes (`moveFrame`, appelé par `drawFrame`) ne font que déplacer les
