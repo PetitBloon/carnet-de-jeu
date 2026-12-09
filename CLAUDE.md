@@ -223,6 +223,7 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - Le système d'exemple (`samplePlay`) est construit avant la déclaration de certaines `const` :
   utiliser des fonctions déclarées (hoistées, comme `catchSpot`) ou des valeurs en dur, sinon erreur TDZ.
 - Ne pas indiquer Claude comme auteur dans les commits.
+- **Demander la validation de l'utilisateur avant chaque commit** (montrer ce qui a changé et les tests, puis attendre son accord).
 
 ## Vérification
 
