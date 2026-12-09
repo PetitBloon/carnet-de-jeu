@@ -70,8 +70,8 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 
 - **Fourche (options)** : au plus une par système, toujours sur la **dernière étape** de `play.steps` (le tronc) ;
   2 à 3 options (A, B, C), qui ne se rejoignent jamais. **Jamais sur l'étape 1** (demande de l'utilisateur) : « Créer une
-  fourche » est grisé à l'étape 1 et explique pourquoi (`FORK_STEP1`) ; avec une fourche, le tronc garde au moins 2 étapes
-  (`canDeleteStep` / `deleteStep`). `branch` = option choisie, `path()` = tronc + étapes de l'option.
+  fourche » depuis l'étape 1 la place sur l'étape 2 (créée à partir de l'étape 1 si le système n'en a qu'une) ;
+  avec une fourche, le tronc garde au moins 2 étapes (`canDeleteStep` / `deleteStep`). `branch` = option choisie, `path()` = tronc + étapes de l'option.
   Lire et écrire les étapes via `path()` / `stepsOf(p)`, jamais `play.steps` seul. Étapes affichées « 3A », « 4B » (`stepLabel`).
   Avant la fourche, seules les passes du tronc sont tracées. En lecture avec une option choisie, arrêt d'environ 1,5 s
   sur la fourche (`holdFork`) : toutes les options, celle choisie en avant, puis la suite de l'option.

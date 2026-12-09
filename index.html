@@ -241,7 +241,7 @@
   .tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tiles.two button{flex-direction:row;justify-content:flex-start;gap:8px;padding:12px 10px;text-align:left}
   .tiles .danger{color:var(--danger)}
-  .tiles button:disabled,.minis button:disabled,.tiles button[aria-disabled="true"]{opacity:.4}
+  .tiles button:disabled,.minis button:disabled{opacity:.4}
   .minis{display:flex;gap:6px}
   .minis button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 6px;min-height:40px;border-radius:10px;background:var(--bg);font-size:13px;font-weight:600}
   .minis button[hidden]{display:none}
@@ -1330,7 +1330,6 @@ function renderAll() {
   $('btnUndo').disabled = !undo.length;
   $('addDisc').disabled = play.pieces.some(p => p.type === 'disc');
   $('btnFork').hidden = opts().length > 0;   // one fork per play
-  $('btnFork').setAttribute('aria-disabled', stepIdx === 0);   // never on step 1 (still tappable, to say why)
   renderSteps();
   renderLibrary();
   renderFork();
@@ -1784,12 +1783,16 @@ function deleteStep() {
 }
 
 /* ---- options: create, add, describe, delete ---- */
-const FORK_STEP1 = 'Pas de fourche sur l\'étape 1 : choisissez l\'étape où les options se séparent';
+/* never on step 1: asked from step 1, the fork goes on step 2 (made from step 1 when the play has a single step) */
 function createFork() {
   if (opts().length) { toast('Une seule fourche par système'); return; }
-  if (stepIdx === 0) { toast(FORK_STEP1); return; }
   stopAll();
+  const moved = stepIdx === 0;
   mutate(() => {
+    if (moved) {
+      if (play.steps.length < 2) play.steps.push({ note: '', pos: clone(currentPositions(0)) });
+      stepIdx = 1;
+    }
     const i = stepIdx, here = { note: '', pos: clone(currentPositions(i)) };
     const tail = play.steps.splice(i + 1);   // what came after becomes option A
     play.options = [
@@ -1799,7 +1802,7 @@ function createFork() {
     branch = null; focusOpt = null; stepIdx = i; sel = new Set();
   });
   closeAll();
-  toast('Fourche créée : décrivez chaque option, puis déplacez les joueurs dans chacune');
+  toast(`Fourche créée${moved ? ' sur l\'étape 2' : ''} : décrivez chaque option, puis déplacez les joueurs dans chacune`);
 }
 function addOption() {
   if (opts().length >= MAX_OPTS) { toast(`${MAX_OPTS} options au maximum`); return; }
