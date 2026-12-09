@@ -56,7 +56,7 @@ les conventions et les décisions à respecter quand on modifie le code.
 ```
 play   = { id, name, category: 'Attaque'|'Défense', force, pieces, steps, options?, frame?, pub? }
 piece  = { id, type: 'o'|'d'|'disc'|'cone', label }
-step   = { note, pos: { [pieceId]: [x, y] }, bend?, force?, on?, off?, read? }
+step   = { note, pos: { [pieceId]: [x, y] }, bend?, curves?, force?, on?, off?, read? }
 option = { read, act, steps }   // « Si… » / « → action », étapes propres à l'option
 ```
 
@@ -75,6 +75,10 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 
 - `posAt(s, id)` : position d'une pièce à l'étape s, avec repli sur les étapes précédentes puis suivantes.
 - `step.bend` : courbure de la passe qui **arrive** à cette étape (décalage perpendiculaire en mètres, courbe de Bézier quadratique).
+- `step.curves` : même chose pour les courses des joueurs, `{ [pieceId]: décalage }` sur l'étape d'arrivée de la course
+  (`curveOf` / `setCurve`, `bendOf` pour le disque comme pour un joueur). Absent = course droite ; la clé disparaît
+  quand la course redevient droite (les hash des systèmes non touchés ne changent pas). Suivie par l'animation
+  (`interp`), la dernière course fléchée, le tracé complet (`drawPaths`, partie en cours comprise) et les courses des options.
 - `step.force` : surcharge de la force à partir de cette étape (`forceAt` remonte jusqu'à la dernière définie, sinon `play.force`).
 - `pub` : métadonnées de publication locales (chemin, hash) ; retirées par `publicPlay` avant envoi.
 - **Le format des fichiers `plays/**/*.json` est publié** : toute évolution doit rester rétrocompatible
@@ -139,7 +143,9 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 ## Interaction
 
 - Sélection par **distance** (`pickPiece`, `REACH`) avec **priorité au disque** ; pas de hit-test DOM.
-- La poignée de courbure (losange) n'apparaît que si le disque seul est sélectionné et que la passe fait ≥ 5 m.
+- La poignée de courbure (losange jaune, `handlePoint`) apparaît en édition quand le disque seul ou un joueur seul est
+  sélectionné et que sa passe / course arrivant à l'étape fait ≥ 5 m (et que passes / courses sont affichées). Glisser = courber,
+  toucher = redresser.
 - Multi-sélection : ensemble `sel`, rectangle tracé sur une zone vide (lasso) ou Maj / Ctrl + clic ; déplacement de groupe borné au terrain. Le bouton « Multi » a été retiré (demande de l'utilisateur).
 - Affichage : « Courses des joueurs » (`showTrails`, dernière course fléchée, à l'arrêt) et « Tracé complet des joueurs »
   (`showPaths`, `drawPaths`, désactivé par défaut, mémorisé dans `.paths`) : chemin de chaque joueur depuis la première

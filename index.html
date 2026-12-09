@@ -915,6 +915,16 @@ function drawPiece(g, pc, [x, y], ghost, dim) {
 /* ---- disc flight: a quadratic curve bent sideways by step.bend (metres) ---- */
 const discPiece = () => play.pieces.find(p => p.type === 'disc');
 const bendAt = k => (path()[k] && path()[k].bend) || 0;   // bend of the pass that ends at step k
+/* players' runs bend the same way: step.curves[pieceId] (metres), on the step the run ends at.
+   Absent = straight, so older files and their hashes are unchanged. */
+const curveOf = (k, id) => { const st = path()[k]; return (st && st.curves && st.curves[id]) || 0; };
+function setCurve(k, id, v) {
+  const st = path()[k]; if (!st) return;
+  if (v) (st.curves = st.curves || {})[id] = v;
+  else if (st.curves) { delete st.curves[id]; if (!Object.keys(st.curves).length) delete st.curves; }
+}
+const isDiscId = id => { const d = discPiece(); return !!d && d.id === id; };
+const bendOf = (k, id) => isDiscId(id) ? bendAt(k) : curveOf(k, id);
 function chord(a, b) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
   return { len, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n: [-(b[1] - a[1]) / len, (b[0] - a[0]) / len] };
@@ -923,14 +933,18 @@ function curveCtrl(a, b, bend) { const { mid, n } = chord(a, b); return [mid[0] 
 const qb = (a, c, b, t) => [0, 1].map(i => (1 - t) ** 2 * a[i] + 2 * (1 - t) * t * c[i] + t * t * b[i]);
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
-/* The bend handle of the pass ending at the current step: only while the disc alone is selected
-   and the pass is long enough to bend. Returns { seg, m } (m = handle position) or null. */
+/* The bend handle of the pass (disc) or of the run (player) ending at the current step: only while
+   that piece alone is selected, its pass or run is shown, and it is long enough to bend.
+   Returns { seg, id, disc, m } (m = handle position) or null. */
 function handlePoint() {
-  const d = discPiece();
-  if (playing || !d || stepIdx < 1 || sel.size !== 1 || !sel.has(d.id) || !$('showDisc').checked) return null;
-  const a = posAt(stepIdx - 1, d.id), b = posAt(stepIdx, d.id);
+  if (playing || isView() || stepIdx < 1 || sel.size !== 1) return null;
+  const id = [...sel][0], pc = play.pieces.find(p => p.id === id);
+  if (!pc || pc.type === 'cone') return null;
+  const disc = pc.type === 'disc';
+  if (!$(disc ? 'showDisc' : 'showTrails').checked) return null;
+  const a = posAt(stepIdx - 1, id), b = posAt(stepIdx, id);
   if (chord(a, b).len < 5) return null;
-  return { seg: stepIdx, m: qb(a, curveCtrl(a, b, bendAt(stepIdx)), b, .5) };
+  return { seg: stepIdx, id, disc, m: qb(a, curveCtrl(a, b, bendOf(stepIdx, id)), b, .5) };
 }
 
 /* seg = index of the pass to highlight (the one ending at that step) */
@@ -953,11 +967,6 @@ function drawDiscRoute(g, seg) {
     const te = Math.max(0, 1 - 1.4 / len), c2 = lerp(a, c, te), e = qb(a, c, b, te);
     el('path', { d: `M${a} Q${c2} ${e}`, fill: 'none', stroke: T.pass, 'stroke-width': .42, 'stroke-linecap': 'round', 'stroke-dasharray': '1 .55', 'marker-end': 'url(#arDisc)' }, g);
     if (!playing) el('circle', { cx: a[0], cy: a[1], r: .9, fill: T.disc.fill, opacity: .4 }, g);   // where the disc comes from
-    const hp = handlePoint();
-    if (hp && hp.seg === k) {   // the bend handle shows only while the disc is selected
-      const h = el('g', { class: 'handle', transform: `translate(${hp.m})` }, g);
-      el('rect', { x: -.7, y: -.7, width: 1.4, height: 1.4, rx: .2, fill: T.disc.fill, stroke: T.disc.stroke, 'stroke-width': .18, transform: 'rotate(45)' }, h);
-    }
   }
 }
 
@@ -985,7 +994,7 @@ function renderField(positions, s, seg = s, t = 0) {
   // alone; the editor also keeps the way into the fork (trails, pass), which they may be editing.
   const fork = seg === s && atFork(s);
   // the whole way each player has come since the first step, growing with the animation
-  if ($('showPaths').checked && !(fork && isView())) drawPaths(trails, positions, s, sorted);
+  if ($('showPaths').checked && !(fork && isView())) drawPaths(trails, positions, s, sorted, seg !== s ? t : 0);
   if (!playing && s > 0 && $('showTrails').checked && !(fork && isView())) {
     for (const pc of sorted) {
       if (pc.type === 'disc') continue;
@@ -993,8 +1002,9 @@ function renderField(positions, s, seg = s, t = 0) {
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (len < 0.4) continue;
       const color = pc.type === 'd' ? T.def.trail : T.off.trail;
-      const ex = b[0] - (b[0] - a[0]) * 2 / len, ey = b[1] - (b[1] - a[1]) * 2 / len;
-      el('line', { x1: a[0], y1: a[1], x2: ex, y2: ey, stroke: color, 'stroke-width': .28, 'stroke-linecap': 'round', 'stroke-dasharray': '1.3 .7', 'marker-end': `url(#${pc.type === 'd' ? 'arD' : 'arO'})` }, trails);
+      // cut short so the arrow tip stays outside the player; bent like the run (step.curves)
+      const c = curveCtrl(a, b, curveOf(s, pc.id)), te = Math.max(0, 1 - 2 / len), c2 = lerp(a, c, te), e = qb(a, c, b, te);
+      el('path', { d: `M${a} Q${c2} ${e}`, fill: 'none', stroke: color, 'stroke-width': .28, 'stroke-linecap': 'round', 'stroke-dasharray': '1.3 .7', 'marker-end': `url(#${pc.type === 'd' ? 'arD' : 'arO'})` }, trails);
       drawPiece(trails, pc, a, true);
     }
   }
@@ -1005,7 +1015,11 @@ function renderField(positions, s, seg = s, t = 0) {
   for (const pc of sorted) pieceEls.set(pc.id, drawPiece(pieces, pc, positions[pc.id], false, active && !active.has(pc.id)));
   const reads = el('g', {}, pieces);
   drawReads(reads, positions, seg);
-  route.querySelectorAll('.handle').forEach(h => pieces.appendChild(h));   // handle above the players
+  const hp = handlePoint();   // the bend handle (pass or run), above the players
+  if (hp) {
+    const h = el('g', { class: 'handle', transform: `translate(${hp.m})` }, pieces);
+    el('rect', { x: -.7, y: -.7, width: 1.4, height: 1.4, rx: .2, fill: T.disc.fill, stroke: T.disc.stroke, 'stroke-width': .18, transform: 'rotate(45)' }, h);
+  }
   if (lasso) {
     const [[x1, y1], [x2, y2]] = lasso;
     el('rect', { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1),
@@ -1019,7 +1033,7 @@ function moveFrame(positions, t) {
   const c = moveCache;
   for (const [id, g] of c.pieceEls) { const p = positions[id]; if (p) g.setAttribute('transform', `translate(${p[0]} ${p[1]})`); }
   c.force.replaceChildren(); drawForce(c.force, positions, c.s, forceFade(c.s, c.seg, t));
-  if ($('showPaths').checked) { c.trails.replaceChildren(); drawPaths(c.trails, positions, c.s, c.sorted); }
+  if ($('showPaths').checked) { c.trails.replaceChildren(); drawPaths(c.trails, positions, c.s, c.sorted, t); }
   c.reads.replaceChildren(); drawReads(c.reads, positions, c.seg);
   setBadge(c.s);
 }
@@ -1028,18 +1042,25 @@ const currentPositions = s => Object.fromEntries(play.pieces.map(pc => [pc.id, p
 
 /* Full path of each player: its spot at every step from the first one to s, then where it is now
    (mid-move while animating). A thin solid line, lighter than the runs, with a dot at each step. */
-function drawPaths(g, positions, s, sorted) {
+function drawPaths(g, positions, s, sorted, t = 0) {
   for (const pc of sorted) {
     if (pc.type !== 'o' && pc.type !== 'd') continue;
-    const pts = [];
-    for (let k = 0; k <= s; k++) pts.push(posAt(k, pc.id));
-    pts.push(positions[pc.id]);
-    const way = pts.filter((q, i) => i === 0 || Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) > .3);
-    if (way.length < 2) continue;
+    // one curve per run (bent by step.curves), then the part of the run under way (t = progress of the move)
+    const segs = [];
+    for (let k = 1; k <= s; k++) {
+      const a = posAt(k - 1, pc.id), b = posAt(k, pc.id);
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) > .3) segs.push([a, curveCtrl(a, b, curveOf(k, pc.id)), b]);
+    }
+    const a = posAt(s, pc.id), now = positions[pc.id];
+    if (t > 0 && Math.hypot(now[0] - a[0], now[1] - a[1]) > .3) {
+      const b = posAt(s + 1, pc.id);
+      segs.push([a, lerp(a, curveCtrl(a, b, curveOf(s + 1, pc.id)), ease(t)), now]);
+    }
+    if (!segs.length) continue;
     const color = pc.type === 'd' ? T.def.trail : T.off.trail;
-    el('polyline', { points: way.map(q => q.join(',')).join(' '), fill: 'none', stroke: color, 'stroke-width': .22,
+    el('path', { d: segs.map(([p, c, q]) => `M${p} Q${c} ${q}`).join(' '), fill: 'none', stroke: color, 'stroke-width': .22,
       'stroke-opacity': .55, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'pointer-events': 'none' }, g);
-    way.slice(0, -1).forEach(q => el('circle', { cx: q[0], cy: q[1], r: .32, fill: color, 'fill-opacity': .55, 'pointer-events': 'none' }, g));
+    segs.forEach(([p]) => el('circle', { cx: p[0], cy: p[1], r: .32, fill: color, 'fill-opacity': .55, 'pointer-events': 'none' }, g));
   }
 }
 
@@ -1113,8 +1134,9 @@ function drawForkOptions(g, positions) {
       if (pc.type !== 'o') continue;
       const a = positions[pc.id], b = optPosAt(i, k, pc.id), len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (len < .4) continue;
-      const ex = b[0] - (b[0] - a[0]) * 2 / len, ey = b[1] - (b[1] - a[1]) * 2 / len;
-      el('line', { x1: a[0], y1: a[1], x2: ex, y2: ey, stroke: col, 'stroke-width': .32, 'stroke-linecap': 'round', 'marker-end': `url(#arOpt${i})` }, og);
+      const cv = (o.steps[k] && o.steps[k].curves && o.steps[k].curves[pc.id]) || 0;
+      const c = curveCtrl(a, b, cv), te = Math.max(0, 1 - 2 / len), c2 = lerp(a, c, te), e = qb(a, c, b, te);
+      el('path', { d: `M${a} Q${c2} ${e}`, fill: 'none', stroke: col, 'stroke-width': .32, 'stroke-linecap': 'round', 'marker-end': `url(#arOpt${i})` }, og);
       ghostAt(og, b, pc.label, i);
     }
     if (disc) {
@@ -1306,7 +1328,8 @@ function interp(s, t) {
   const out = {};
   for (const pc of play.pieces) {
     const a = posAt(s, pc.id), b = posAt(s + 1, pc.id);
-    out[pc.id] = pc.type === 'disc' ? qb(a, curveCtrl(a, b, bendAt(s + 1)), b, t) : lerp(a, b, t);
+    const bend = pc.type === 'disc' ? bendAt(s + 1) : curveOf(s + 1, pc.id);
+    out[pc.id] = bend ? qb(a, curveCtrl(a, b, bend), b, t) : lerp(a, b, t);
   }
   return out;
 }
@@ -1481,7 +1504,7 @@ function fieldPoint(e) {
   return pt.matrixTransform($('world').getScreenCTM().inverse());
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-let curveHinted = false;
+let curveHinted = false, runHinted = false;
 /* The element closest to the finger, within its reach (metres). Picking by distance rather than
    by the shape under the finger keeps the small disc easy to grab next to its thrower. */
 const REACH = { disc: 2.4, o: 2.4, d: 2.4, cone: 2 };
@@ -1509,12 +1532,12 @@ svg.addEventListener('pointerdown', e => {
   }
   // the bend handle, unless the finger is on the disc or nearer to another element
   const hp = handlePoint();
-  if (hp && g !== discPiece().id) {
+  if (hp && g !== hp.id) {
     const dh = Math.hypot(hp.m[0] - p.x, hp.m[1] - p.y);
     const dg = g ? Math.hypot(posAt(stepIdx, g)[0] - p.x, posAt(stepIdx, g)[1] - p.y) : Infinity;
     if (dh < 2 && dh < dg) {
       pushUndo();
-      drag = { seg: hp.seg, moved: false };
+      drag = { seg: hp.seg, bendId: hp.id, disc: hp.disc, moved: false };
       svg.setPointerCapture(e.pointerId);
       return;
     }
@@ -1553,11 +1576,12 @@ svg.addEventListener('pointermove', e => {
   }
   if (drag.seg) {
     // the handle sits at the curve's midpoint B(.5) = (a + 2c + b) / 4, so c = 2p - (a + b) / 2
-    const d = discPiece(), a = posAt(drag.seg - 1, d.id), b = posAt(drag.seg, d.id);
+    const a = posAt(drag.seg - 1, drag.bendId), b = posAt(drag.seg, drag.bendId);
     const { mid, n } = chord(a, b);
     const c = [2 * p.x - mid[0], 2 * p.y - mid[1]];
     const bend = (c[0] - mid[0]) * n[0] + (c[1] - mid[1]) * n[1];
-    path()[drag.seg].bend = Math.abs(bend) < 1 ? 0 : +clamp(bend, -40, 40).toFixed(2);
+    const v = Math.abs(bend) < 1 ? 0 : +clamp(bend, -40, 40).toFixed(2);
+    if (drag.disc) path()[drag.seg].bend = v; else setCurve(drag.seg, drag.bendId, v);
     drag.moved = true;
     renderField(currentPositions(stepIdx), stepIdx);
     return;
@@ -1585,10 +1609,13 @@ function endDrag() {
     } else if (!drag.additive) sel = new Set();   // a tap on the grass clears the selection
     lasso = null; drag = null; renderAll(); return;
   }
-  if (drag.seg) {   // a tap on the handle straightens the pass
+  if (drag.seg) {   // a tap on the handle straightens the pass or the run
     if (!drag.moved) {
-      if (bendAt(drag.seg)) { path()[drag.seg].bend = 0; toast('Passe redevenue droite'); }
-      else { undo.pop(); toast('Glissez le losange jaune pour courber la passe'); }
+      const what = drag.disc ? 'Passe' : 'Course';
+      if (bendOf(drag.seg, drag.bendId)) {
+        if (drag.disc) path()[drag.seg].bend = 0; else setCurve(drag.seg, drag.bendId, 0);
+        toast(`${what} redevenue droite`);
+      } else { undo.pop(); toast(`Glissez le losange jaune pour courber la ${what.toLowerCase()}`); }
     }
     drag = null; save(); renderAll(); return;
   }
@@ -1611,6 +1638,9 @@ function endDrag() {
       buzz(12);
     }
     if (handlePoint() && !curveHinted) { curveHinted = true; setTimeout(() => toast('Glissez le losange jaune pour courber la passe'), 50); }
+  }
+  if (pc && (pc.type === 'o' || pc.type === 'd') && drag.moved && sel.size === 1 && !runHinted && handlePoint()) {
+    runHinted = true; setTimeout(() => toast('Glissez le losange jaune pour courber la course'), 50);
   }
   if (pc && pc.type === 'disc' && !drag.moved && sel.size === 1 && discHolder(play, stepIdx)) {
     if (drag.retap) { flipDisc(); buzz(12); drag = null; save(); renderAll(); return; }   // a second tap: other side
