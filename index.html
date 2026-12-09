@@ -158,7 +158,7 @@
   .item small{color:var(--mute);flex:none}
 
   /* bottom sheets */
-  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:26;opacity:0;pointer-events:none;transition:opacity .2s}
   .backdrop.show{opacity:1;pointer-events:auto}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-radius:20px 20px 0 0;padding:8px 14px calc(16px + var(--safe-b));transform:translateY(105%);transition:transform .25s ease;max-height:85dvh;overflow:auto;max-width:560px;margin:0 auto}
   .sheet.open{transform:none}
@@ -2584,7 +2584,7 @@ $('ghSave').onclick = async () => {
   Object.assign(ghCfg, { repo, branch, token });
   try {
     await ghApi(`/git/ref/heads/${branch}`);
-    saveGh(); closeAll(); renderAll();
+    saveGh(); closeAll(); renderAll(); if (isHome()) renderHome();
     toast('Connecté : vous pouvez publier');
   } catch (e) {
     Object.keys(ghCfg).forEach(k => delete ghCfg[k]); Object.assign(ghCfg, prev);
@@ -2592,7 +2592,7 @@ $('ghSave').onclick = async () => {
   }
 };
 $('ghForget').onclick = () => {
-  delete ghCfg.token; saveGh(); closeAll(); renderAll();
+  delete ghCfg.token; saveGh(); closeAll(); renderAll(); if (isHome()) renderHome();
   toast('Jeton supprimé de cet appareil');
 };
 
@@ -2767,7 +2767,7 @@ function showHome() {
 }
 function hideHome() { if (!isHome()) return; $('home').hidden = true; try { localStorage.setItem(HOW_SEEN, '1'); } catch (e) {} renderAll(); }
 $('btnHome').onclick = showHome;
-$('homePub').onclick = () => { hideHome(); openSettings(); };
+$('homePub').onclick = openSettings;   // over the home: no play opens behind
 
 layoutField();
 // the home shows first when there is no link: the field behind it is not drawn (renderField), only once it closes

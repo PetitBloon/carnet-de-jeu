@@ -22,7 +22,8 @@ les conventions et les décisions à respecter quand on modifie le code.
   (logo, phrase d'explication validée par l'utilisateur : « Les systèmes et tactiques de jeu de l'équipe, animés étape
   par étape. Choisissez-en un pour le revoir. », systèmes par catégorie, « Comment ça marche », liens Créer /
   Paramètres de publication). Un lien de système (page de partage, `#nom`, `#p=…`) ouvre directement le système ;
-  le logo en haut du menu ☰ (`#btnHome`) ramène à l'accueil. Tuiles « + Nouvelle attaque / défense » au bout de chaque catégorie pour tout le monde
+  le logo en haut du menu ☰ (`#btnHome`) ramène à l'accueil. « Paramètres de publication » (`#homePub`) s'ouvre par-dessus l'accueil sans ouvrir de
+  système (le fond `.backdrop`, z-index 26, passe au-dessus de `#home`, 25). Tuiles « + Nouvelle attaque / défense » au bout de chaque catégorie pour tout le monde
   (`createPlay(cat)`) ; sans jeton, une note explique que le système reste sur l'appareil et qu'il faut envoyer son lien
   à un éditeur en fichier JSON pour le publier (`#homeNote`). Badges « Non publié » / « Modifié » dans la liste (`.home-state`), et
   « · non publié » dans l'en-tête aussi en spectateur. Toute action qui ouvre un système depuis l'accueil (liste
