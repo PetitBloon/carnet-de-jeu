@@ -56,7 +56,7 @@ et les brouillons faits dans Safari n'y apparaissent pas (et inversement).
 - **Joueurs** : ouvrent le lien du site (ou d'un système). Les systèmes publiés se chargent automatiquement,
   **en lecture seule** (cadenas 🔒). Toucher le terrain lance ou met en pause l'animation, balayer change d'étape.
   Pour proposer une variante : 🔒 › *Dupliquer pour modifier* ; la copie, comme tout système créé avec *+ Nouveau*,
-  reste sur leur appareil (en mode ✎, *⋯ › Exporter en JSON* pour l'envoyer à un éditeur).
+  reste sur leur appareil (*⋯ › Fichier JSON* pour l'envoyer à un éditeur, qui l'importe et le publie).
 - **Ajouter à l'écran d'accueil** (menu du navigateur) installe « Carnet de jeu » comme une appli, en plein écran.
 - **Éditeurs** : passent en mode édition avec l'interrupteur [👁 | ✎] en haut, modifient un système puis le publient
   avec le bouton **⤴** (un point jaune signale des modifications non publiées), ou via *⋯ › Tout publier*.
@@ -74,6 +74,7 @@ et les brouillons faits dans Safari n'y apparaissent pas (et inversement).
   le logo et le nom du système ; le lien ouvre l'outil directement sur ce système.
 - **Renommer** un système publié ne casse pas les liens déjà envoyés : les anciennes adresses restent valides
   et affichent le nouveau nom.
-- Un **brouillon** (non publié) se partage aussi : le système voyage dans le lien et s'ajoute au carnet de celui qui l'ouvre.
+- Un système **non publié** se partage en fichier : *⋯ › Fichier JSON* ouvre le partage du téléphone avec le fichier
+  du système (ou le télécharge sur ordinateur). L'éditeur qui le reçoit fait *⋯ › Importer un JSON* puis le publie.
 - Les messageries gardent parfois quelques jours l'aperçu d'une adresse déjà partagée.
 - *⋯ › Cette étape* et *Toutes les étapes* donnent des images PNG à envoyer.

@@ -22,7 +22,10 @@ les conventions et les décisions à respecter quand on modifie le code.
   (logo, phrase d'explication validée par l'utilisateur : « Les systèmes et tactiques de jeu de l'équipe, animés étape
   par étape. Choisissez-en un pour le revoir. », systèmes par catégorie, « Comment ça marche », liens Créer /
   Paramètres de publication). Un lien de système (page de partage, `#nom`, `#p=…`) ouvre directement le système ;
-  le logo en haut du menu ☰ (`#btnHome`) ramène à l'accueil. Toute action qui ouvre un système depuis l'accueil (liste
+  le logo en haut du menu ☰ (`#btnHome`) ramène à l'accueil. Tuiles « + Nouvelle attaque / défense » au bout de chaque catégorie pour tout le monde
+  (`createPlay(cat)`) ; sans jeton, une note explique que le système reste sur l'appareil et qu'il faut envoyer son lien
+  à un éditeur en fichier JSON pour le publier (`#homeNote`). Badges « Non publié » / « Modifié » dans la liste (`.home-state`), et
+  « · non publié » dans l'en-tête aussi en spectateur. Toute action qui ouvre un système depuis l'accueil (liste
   latérale, + Nouveau, import, lien) appelle `hideHome()` ; `selectPlay` seul ne ferme pas l'accueil (la synchronisation l'appelle). La phrase de l'accueil n'est pas une « description »
   au sens des aperçus de liens (qui restent sans description).
 - **Interface en français**, vocabulaire d'ultimate francophone (ouvert / fermé, coup droit / revers, en-but, stack…).
@@ -136,7 +139,7 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 
 - Sélection par **distance** (`pickPiece`, `REACH`) avec **priorité au disque** ; pas de hit-test DOM.
 - La poignée de courbure (losange) n'apparaît que si le disque seul est sélectionné et que la passe fait ≥ 5 m.
-- Multi-sélection : ensemble `sel`, lasso, mode Multi, déplacement de groupe borné au terrain.
+- Multi-sélection : ensemble `sel`, rectangle tracé sur une zone vide (lasso) ou Maj / Ctrl + clic ; déplacement de groupe borné au terrain. Le bouton « Multi » a été retiré (demande de l'utilisateur).
 - Affichage : « Courses des joueurs » (`showTrails`, dernière course fléchée, à l'arrêt) et « Tracé complet des joueurs »
   (`showPaths`, `drawPaths`, désactivé par défaut, mémorisé dans `.paths`) : chemin de chaque joueur depuis la première
   étape jusqu'à sa position actuelle, y compris pendant l'animation ; masqué comme les courses sur la fourche en spectateur.
@@ -188,8 +191,9 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 - Une seule équipe pour l'instant (décision de l'utilisateur) : pas de tri par équipe.
 - **Liens en `#`** (anciens, ou système sans page de partage) : lien court au nom du système (`#recentrage-1-fake-puis-around`, `slugify(name)`),
   qui ouvre le système de l'équipe (recherche par nom, puis nom de fichier, puis id : `findLinked`), en attendant
-  la synchronisation si besoin (`pendingLink`). Brouillon → le système voyage dans le lien (`#p=…`) et est ajouté
-  au playbook du destinataire. Les liens marchent aussi site déjà ouvert (`hashchange`).
+  la synchronisation si besoin (`pendingLink`). Brouillon : le partage donne un **fichier JSON** du seul système
+  (`sharePlayFile`, menu de partage du téléphone ou téléchargement ; tuile « Fichier JSON » au lieu de « Lien »), car un
+  lien `#p=…` (2 à 3 000 caractères) ne passe pas dans les messageries. Les anciens liens `#p=…` restent lus. Les liens marchent aussi site déjà ouvert (`hashchange`).
   Un ancien nom est retrouvé par les alias de pages de partage (`findLinked`).
 - `tactiques-prioritaires.json` (ancien format, à importer via l'outil) reste local et n'est pas committé.
 

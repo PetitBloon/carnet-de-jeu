@@ -138,8 +138,14 @@
   .home-how-box summary::-webkit-details-marker{display:none}
   .home-how-box summary::after{content:'▸';font-size:13px;transition:transform .15s}
   .home-how-box[open] summary::after{transform:rotate(90deg)}
-  .home-foot{font-size:12px;color:var(--mute);text-align:center;margin-top:16px;line-height:1.6}
-  .home-foot button{color:var(--ink);text-decoration:underline;padding:4px;font-size:12px}
+  .home-foot{font-size:14px;color:var(--mute);text-align:center;margin-top:18px;line-height:1.5}
+  .home-note{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-align:left;color:var(--ink)}
+  .home-note[hidden]{display:none}
+  .home-foot .home-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+  .home-foot button{color:var(--ink);font-size:14px;font-weight:600;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  .home-add{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;margin-bottom:6px;border:1.5px dashed var(--line);border-radius:12px;color:var(--acc);font-size:15px;font-weight:700;background:transparent}
+  .home-add:active{background:var(--panel2)}
+  .home-state{display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;border:1px solid var(--acc);color:var(--acc);font-size:11px;font-weight:700;line-height:18px;vertical-align:1px}
   .drawer-head h2{margin:0;font-size:18px}
   .pill{background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:999px;padding:9px 14px}
   #search{margin:6px 12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
@@ -322,8 +328,10 @@
       </div>
       </details>
       <div class="home-foot">
-        <span class="home-tip">Astuce : ajoutez le site à l'écran d'accueil pour l'ouvrir comme une appli.<br></span>
-        <button id="homeNew">+ Créer un système</button> · <button id="homePub">Paramètres de publication (éditeurs)</button>
+        <p class="home-note" id="homeNote">Les systèmes que vous créez restent sur cet appareil (« non publié »).
+          Pour les proposer à l'équipe, envoyez-les à un éditeur en fichier (⋯ › Fichier JSON) : il pourra les importer et les publier.</p>
+        <span class="home-tip">Astuce : ajoutez le site à l'écran d'accueil pour l'ouvrir comme une appli.</span>
+        <div class="home-btns"><button id="homePub">⚙ Paramètres de publication</button></div>
       </div>
     </div>
   </section>
@@ -392,7 +400,6 @@
       <button class="tool" id="addDisc"><span class="ic"><span class="disc"></span></span>Disque</button>
       <button class="tool" id="addCone"><span class="ic"><span class="cone"></span></span>Plot</button>
       <button class="tool" id="btnForm"><span class="ic" style="font-size:20px">⚑</span>Formation</button>
-      <button class="tool" id="btnMulti" aria-label="Sélection multiple"><span class="ic" style="font-size:20px">⧉</span>Multi</button>
       <button class="tool danger" id="delSel" disabled><span class="ic" style="font-size:20px">✕</span><span id="delSelLabel">Retirer</span></button>
     </nav>
   </div>
@@ -605,7 +612,7 @@ const save = () => {
 
 let play = lib.plays[0];
 let stepIdx = 0, sel = new Set(), playing = false, undo = [];
-let multiMode = false, lasso = null;   // lasso: [[x1, y1], [x2, y2]] while drawing a selection box
+let lasso = null;   // lasso: [[x1, y1], [x2, y2]] while drawing a selection box (several players: a box on the empty field, or Shift / Ctrl + click)
 const SPEED_STORE = 'ultiPlaybook.speed', STEP_MS = 2600;   // STEP_MS: one step at 1×
 const SPEEDS = [0.5, 1, 1.5];
 let speed = (() => { try { return parseFloat(localStorage.getItem(SPEED_STORE)) || 1; } catch (e) { return 1; } })();
@@ -1267,7 +1274,6 @@ function renderAll() {
   document.querySelectorAll('#force button').forEach(b => b.classList.toggle('on', b.dataset.v === force));
   $('delSel').disabled = !sel.size;
   $('delSelLabel').textContent = sel.size > 1 ? `Retirer (${sel.size})` : 'Retirer';
-  $('btnMulti').classList.toggle('on', multiMode);
   $('btnUndo').disabled = !undo.length;
   $('addDisc').disabled = play.pieces.some(p => p.type === 'disc');
   $('btnFork').hidden = opts().length > 0;   // one fork per play
@@ -1481,7 +1487,7 @@ svg.addEventListener('pointerdown', e => {
   if (isView()) { viewTouch = { x: e.clientX, y: e.clientY }; return; }
   if (playing) stopAll();
   e.preventDefault();
-  const p = fieldPoint(e), additive = multiMode || e.shiftKey || e.ctrlKey || e.metaKey;
+  const p = fieldPoint(e), additive = e.shiftKey || e.ctrlKey || e.metaKey;
   const g = pickPiece(p);
   if (!g && forceLabels.some(([x, y]) => Math.hypot(x - p.x, y - p.y) < 3)) {   // flip the force
     const cur = openSignAt(play, stepIdx), v = cur > 0 ? 'bh' : 'fh';
@@ -1893,10 +1899,6 @@ $('addD').onclick = () => addPiece('d');
 $('addDisc').onclick = () => addPiece('disc');
 $('addCone').onclick = () => addPiece('cone');
 $('delSel').onclick = removeSelected;
-$('btnMulti').onclick = () => {
-  multiMode = !multiMode; renderAll();
-  toast(multiMode ? 'Sélection multiple : touchez les joueurs ou encadrez-les' : 'Sélection multiple désactivée');
-};
 document.querySelectorAll('#sheetForm [data-team]').forEach(b => b.onclick = () => selectTeam(b.dataset.team));
 $('btnUndo').onclick = doUndo;
 $('showTrails').onchange = renderAll;
@@ -1955,8 +1957,9 @@ document.querySelectorAll('#frame button').forEach(b => b.onclick = () => {
 $('note').oninput = e => { autosize(); if (!playing) { path()[stepIdx].note = e.target.value; save(); renderPubState(); } };
 $('search').oninput = renderLibrary;
 
-$('btnNew').onclick = () => {
-  const p = makePlay('Nouveau système', play.category || 'Attaque');
+$('btnNew').onclick = () => createPlay(play.category || 'Attaque');
+function createPlay(cat) {
+  const p = makePlay('Nouveau système', cat);
   if (p.category === 'Attaque') p.frame = 'top';   // an attack starts on the attacking half
   lib.plays.push(p); save(); hideHome(); selectPlay(p); closeAll();
   if (isView()) setMode('edit');   // from a team play (read-only), the new one opens ready to edit
@@ -1965,7 +1968,7 @@ $('btnNew').onclick = () => {
     FORMATIONS.vert(play, 0); FORMATIONS.man(play, 0); save(); renderAll();
   }
   setTimeout(() => $('name').select(), 300);
-};
+}
 $('btnDup').onclick = () => {
   const p = publicPlay(play); p.id = uid(); p.name += ' (copie)';
   lib.plays.push(p); save(); selectPlay(p); closeAll(); toast('Système dupliqué');
@@ -2050,17 +2053,25 @@ const enc = s => btoa(unescape(encodeURIComponent(s)));
 const dec = s => decodeURIComponent(escape(atob(s)));
 /* Share: a team play gets a short link bearing its name (…/#recentrage-1), which opens the published play itself;
    a draft, absent from the site, travels inside the link (#p=…) and is added to the receiver's playbook. */
+/* A play not on the site goes as a JSON file of this play alone (a link holding it would be thousands of characters
+   long, too long for messaging apps): the phone's share sheet with the file attached, or a download. The editor who
+   gets it imports it (⋯ › Importer un JSON) and publishes it. */
+async function sharePlayFile() {
+  const name = (slugify(play.name) || 'systeme') + '.json';
+  const blob = new Blob([JSON.stringify({ plays: [publicPlay(play)] }, null, 1) + '\n'], { type: 'application/json' });
+  try {
+    const file = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: play.name }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  download(name, blob);
+  toast('Fichier téléchargé : envoyez-le à un éditeur pour qu\'il le publie');
+}
 $('btnShare').onclick = async () => {
+  if (!play.pub) { sharePlayFile(); return; }
   const base = location.href.split('#')[0];
-  let url;
-  if (play.pub) {
-    // its share page when it has one (the link card then bears its name), otherwise the tool itself
-    url = play.pub.share ? new URL(play.pub.share, new URL('.', base)).href : base + '#' + (slugify(play.name) || play.id);
-    if (isDirty(play)) toast('Le lien ouvre la version publiée, sans vos modifications en cours');
-  } else {
-    const data = publicPlay(play); delete data.id;
-    url = base + '#p=' + encodeURIComponent(enc(JSON.stringify(data)));
-  }
+  // its share page when it has one (the link card then bears its name), otherwise the tool itself
+  const url = play.pub.share ? new URL(play.pub.share, new URL('.', base)).href : base + '#' + (slugify(play.name) || play.id);
+  if (isDirty(play)) toast('Le lien ouvre la version publiée, sans vos modifications en cours');
   try {
     if (navigator.share) { await navigator.share({ title: play.name, url }); }
     else { await navigator.clipboard.writeText(url); toast('Lien copié'); }
@@ -2521,9 +2532,12 @@ async function unpublish(p) {
 
 function renderPubState() {
   const st = stateOf(play), editor = isEditor();
+  $('btnShare').innerHTML = play.pub ? '<span class="e">🔗</span>Lien' : '<span class="e">📄</span>Fichier JSON';
+  $('btnShare').title = play.pub ? 'Copier ou partager le lien du système' : 'Envoyer ce système en fichier JSON (il n\'est pas publié)';
   const txt = { draft: 'brouillon, non publié', modified: 'modifications non publiées', published: 'publié' }[st];
   $('catLabel').textContent = isLocked() ? `${play.category || 'Attaque'} · système de l'équipe`
-    : isView() ? (play.category || 'Attaque') : `${play.category || 'Attaque'} · ${txt}`;
+    : isView() ? `${play.category || 'Attaque'}${st === 'draft' ? ' · non publié' : st === 'modified' ? ' · modifié, non publié' : ''}`
+    : `${play.category || 'Attaque'} · ${txt}`;
   $('btnPublish').hidden = !editor;
   $('btnPublish').disabled = busy || st === 'published';
   $('btnPublish').classList.toggle('dirty', st !== 'published');
@@ -2594,14 +2608,14 @@ function isLocked() { return !!(play && play.pub) && !isEditor(); }
 function applyMode() {
   const pref = modePref === 'auto' ? (isEditor() ? 'edit' : 'view') : modePref;
   const view = pref === 'view' || isLocked();
-  if (view && !isView()) { sel = new Set(); multiMode = false; }
+  if (view && !isView()) sel = new Set();
   document.body.classList.toggle('view', view);
   document.body.classList.toggle('locked', isLocked());   // "+ Nouveau" stays at hand: making a play is always allowed
 }
 function setMode(m, announce) {
   modePref = m;
   try { localStorage.setItem(MODE_STORE, m); } catch (e) {}
-  if (m === 'view') { sel = new Set(); multiMode = false; closeAll(); }
+  if (m === 'view') { sel = new Set(); closeAll(); }
   renderAll();
   if (announce) { toast(m === 'view' ? 'Mode spectateur' : 'Mode édition'); introLegend(); }
 }
@@ -2720,28 +2734,29 @@ function renderHome() {
   const box = $('homeList'); box.innerHTML = '';
   for (const cat of CATS) {
     const list = lib.plays.filter(p => (p.category || 'Attaque') === cat).sort((a, b) => a.name.localeCompare(b.name));
-    if (!list.length && !isEditor()) continue;   // spectators: only the categories that have plays
     const h = document.createElement('div'); h.className = 'home-cat'; h.textContent = `${cat} · ${list.length}`; box.appendChild(h);
-    if (!list.length) {
-      const e = document.createElement('div'); e.className = 'home-empty'; e.textContent = 'Aucun système pour l\'instant'; box.appendChild(e);
-      continue;
-    }
     for (const p of list) {
       const it = document.createElement('button'); it.className = 'home-item';
       const n = document.createElement('b'); n.textContent = p.name;
       // in grey like the others: steps, then the fork icon and the number of options (no more yellow badge)
       const m = document.createElement('span');
       const no = (p.options || []).length;
-      m.textContent = !p.pub ? 'brouillon' : `${p.steps.length} étape${p.steps.length > 1 ? 's' : ''}`;
+      // not on the site (yet): said plainly, in a badge before the counts
+      const st = stateOf(p);
+      if (st !== 'published') { const b = document.createElement('i'); b.className = 'home-state'; b.textContent = st === 'draft' ? 'Non publié' : 'Modifié'; m.appendChild(b); }
+      m.append(`${p.steps.length} étape${p.steps.length > 1 ? 's' : ''}`);
       if (no) { m.append(' · '); m.insertAdjacentHTML('beforeend', FORK_IC); m.append(`${no} options`); }
       it.append(n, m);
       it.onclick = () => { hideHome(); selectPlay(p); introLegend(); };
       box.appendChild(it);
     }
+    // everyone can start a play here; without a token it stays on the device (see the note below)
+    const add = document.createElement('button'); add.className = 'home-add';
+    add.textContent = cat === 'Défense' ? '+ Nouvelle défense' : '+ Nouvelle attaque';
+    add.onclick = () => createPlay(cat);
+    box.appendChild(add);
   }
-  if (!box.children.length) {
-    const e = document.createElement('div'); e.className = 'home-empty'; e.textContent = 'Aucun système pour l\'instant'; box.appendChild(e);
-  }
+  $('homeNote').hidden = isEditor();
 }
 const HOW_SEEN = 'ultiPlaybook.howSeen';   // a play has been opened from the home: the help folds away
 function showHome() {
@@ -2752,7 +2767,6 @@ function showHome() {
 }
 function hideHome() { if (!isHome()) return; $('home').hidden = true; try { localStorage.setItem(HOW_SEEN, '1'); } catch (e) {} renderAll(); }
 $('btnHome').onclick = showHome;
-$('homeNew').onclick = () => { hideHome(); $('btnNew').click(); };
 $('homePub').onclick = () => { hideHome(); openSettings(); };
 
 layoutField();
