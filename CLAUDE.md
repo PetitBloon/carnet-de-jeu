@@ -62,7 +62,7 @@ les conventions et les décisions à respecter quand on modifie le code.
 ## Modèle de données
 
 ```
-play   = { id, name, category: 'Attaque'|'Défense', force, pieces, steps, options?, frame?, pub? }
+play   = { id, name, category: 'Attaque'|'Défense', force, pieces, steps, options?, frame?, author?, pub? }
 piece  = { id, type: 'o'|'d'|'disc'|'cone', label }
 step   = { note, pos: { [pieceId]: [x, y] }, bend?, curves?, force?, on?, off?, read? }
 option = { read, act, steps }   // « Si… » / « → action », étapes propres à l'option
@@ -90,6 +90,11 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
   quand la course redevient droite (les hash des systèmes non touchés ne changent pas). Suivie par l'animation
   (`interp`), la dernière course fléchée, le tracé complet (`drawPaths`, partie en cours comprise) et les courses des options.
 - `step.force` : surcharge de la force à partir de cette étape (`forceAt` remonte jusqu'à la dernière définie, sinon `play.force`).
+- `author` (facultatif) : auteur du système. Affiché **seulement sur l'écran du système**, sous son nom (`#catLabel`,
+  « Attaque · par Ben ») ; jamais sur l'accueil, la liste ou les menus (décision de l'utilisateur). Saisi en édition dans
+  ⋯ › Système (`#author`) ; l'appareil retient le dernier nom (`ultiPlaybook.author`, `myAuthor`) et le met sur les
+  systèmes qu'il crée. `hashPlay` ne l'inclut que s'il est défini. À la synchronisation, un brouillon identique au
+  système publié à l'auteur près est remplacé par la version publiée (cas d'un auteur ajouté à la publication).
 - `pub` : métadonnées de publication locales (chemin, hash) ; retirées par `publicPlay` avant envoi.
 - **Le format des fichiers `plays/**/*.json` est publié** : toute évolution doit rester rétrocompatible
   (les anciens fichiers doivent toujours se charger).
@@ -172,7 +177,8 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
   `.chip.del`), absente quand l'étape est la seule du tronc ou de son option (`canDeleteStep`). La croix comme
   ⋯ › « Supprimer l'étape » demandent toujours confirmation (`confirm` avec le numéro et le début de la consigne,
   demande de l'utilisateur) ; ↶ annule ensuite.
-- Toute modification passe par `mutate(fn)` (pile d'annulation + sauvegarde + rendu).
+- Toute modification passe par `mutate(fn)` (pile d'annulation + sauvegarde + rendu). `doUndo` retire aussi les clés
+  ajoutées depuis l'instantané (fourche, cadrage, auteur…).
 - **Animation incrémentale** : la première image d'un mouvement est dessinée en entier par `renderField`, qui garde
   ses groupes dans `moveCache` ; les images suivantes (`moveFrame`, appelé par `drawFrame`) ne font que déplacer les
   pièces et redessiner ce qui dépend des positions (force, tracé complet, halos « à lire »). Tout nouvel élément du
@@ -182,7 +188,7 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 
 ## Stockage et publication
 
-- Clés localStorage : `ultiPlaybook.v1` (bibliothèque), `.speed`, `.gh` (dépôt + jeton), `.mode`, `.legend`, `.paths`, `.howSeen` (`.maskAll` n'est plus lu : l'option « Masque du côté fermé » a été retirée).
+- Clés localStorage : `ultiPlaybook.v1` (bibliothèque), `.speed`, `.gh` (dépôt + jeton), `.mode`, `.legend`, `.paths`, `.howSeen`, `.author` (`.maskAll` n'est plus lu : l'option « Masque du côté fermé » a été retirée).
   Les accès sont toujours dans un `try/catch` (localStorage indisponible dans certains aperçus).
 - Publication : GitHub Pages, dépôt `PetitBloon/carnet-de-jeu` (branche `main`), site https://petitbloon.github.io/carnet-de-jeu/
   (dépôt renommé depuis `playbook-ultimate` le 7 décembre 2026 : les liens vers l'ancienne adresse ne marchent plus).
@@ -222,7 +228,8 @@ option = { read, act, steps }   // « Si… » / « → action », étapes propr
 
 - Le système d'exemple (`samplePlay`) est construit avant la déclaration de certaines `const` :
   utiliser des fonctions déclarées (hoistées, comme `catchSpot`) ou des valeurs en dur, sinon erreur TDZ.
-- Ne pas indiquer Claude comme auteur dans les commits.
+- Ne pas indiquer Claude comme auteur dans les commits : committer en tant que **PetitBloon**
+  (`git config user.name PetitBloon`, `user.email PetitBloon@users.noreply.github.com`), sans ligne Co-Authored-By.
 - **Demander la validation de l'utilisateur avant chaque commit** (montrer ce qui a changé et les tests, puis attendre son accord).
 
 ## Vérification

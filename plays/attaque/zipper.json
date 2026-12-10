@@ -1,0 +1,214 @@
+{
+ "id": "h6eyv6f",
+ "name": "Zipper",
+ "category": "Attaque",
+ "force": "fh",
+ "pieces": [
+  {
+   "id": "o1",
+   "type": "o",
+   "label": "1"
+  },
+  {
+   "id": "o2",
+   "type": "o",
+   "label": "2"
+  },
+  {
+   "id": "o3",
+   "type": "o",
+   "label": "3"
+  },
+  {
+   "id": "o4",
+   "type": "o",
+   "label": "4"
+  },
+  {
+   "id": "o5",
+   "type": "o",
+   "label": "5"
+  },
+  {
+   "id": "disc",
+   "type": "disc"
+  },
+  {
+   "id": "ds15tdrp",
+   "type": "d",
+   "label": "1"
+  },
+  {
+   "id": "d84w4ewi",
+   "type": "d",
+   "label": "2"
+  },
+  {
+   "id": "drifnxre",
+   "type": "d",
+   "label": "3"
+  },
+  {
+   "id": "d8121smj",
+   "type": "d",
+   "label": "4"
+  },
+  {
+   "id": "dmwiwr6i",
+   "type": "d",
+   "label": "5"
+  }
+ ],
+ "steps": [
+  {
+   "note": "Handler de soutien dans le fermé. Stack vertical",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     46.45,
+     4.24
+    ],
+    "o3": [
+     61,
+     18.5
+    ],
+    "o4": [
+     65,
+     18.5
+    ],
+    "o5": [
+     69,
+     18.5
+    ],
+    "disc": [
+     47.6,
+     20.9
+    ],
+    "ds15tdrp": [
+     49,
+     15.9
+    ],
+    "d84w4ewi": [
+     48.99,
+     6.82
+    ],
+    "drifnxre": [
+     61.6,
+     21.6
+    ],
+    "d8121smj": [
+     65.6,
+     21.6
+    ],
+    "dmwiwr6i": [
+     69.6,
+     21.6
+    ]
+   }
+  },
+  {
+   "note": "Les deuxième et troisième middles font un appel dans le fermé pour amener les défenseurs. Le premier middle fait un appel vers l'avant pour fixer son défenseur.",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     46.45,
+     4.24
+    ],
+    "o3": [
+     57.17,
+     19.81
+    ],
+    "o4": [
+     64.95,
+     7.61
+    ],
+    "o5": [
+     69.01,
+     3.64
+    ],
+    "disc": [
+     47.6,
+     20.9
+    ],
+    "ds15tdrp": [
+     49,
+     15.9
+    ],
+    "d84w4ewi": [
+     48.99,
+     6.82
+    ],
+    "drifnxre": [
+     56.19,
+     24.1
+    ],
+    "d8121smj": [
+     64.9,
+     12.43
+    ],
+    "dmwiwr6i": [
+     69.77,
+     7.81
+    ]
+   }
+  },
+  {
+   "note": " Le premier middle part au fond et reçoit la passe.",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     46.45,
+     4.24
+    ],
+    "o3": [
+     87.17,
+     18.5
+    ],
+    "o4": [
+     57.61,
+     5.05
+    ],
+    "o5": [
+     62.31,
+     2.02
+    ],
+    "disc": [
+     85.83,
+     19.01
+    ],
+    "ds15tdrp": [
+     49,
+     15.9
+    ],
+    "d84w4ewi": [
+     48.99,
+     6.82
+    ],
+    "drifnxre": [
+     77.61,
+     21.4
+    ],
+    "d8121smj": [
+     64.9,
+     12.43
+    ],
+    "dmwiwr6i": [
+     69.77,
+     7.81
+    ]
+   },
+   "bend": 21.51
+  }
+ ],
+ "frame": "top",
+ "author": "Ben"
+}

@@ -1,0 +1,430 @@
+{
+ "id": "anhumyv",
+ "name": "Side Stack",
+ "category": "Attaque",
+ "force": "bh",
+ "pieces": [
+  {
+   "id": "o1",
+   "type": "o",
+   "label": "1"
+  },
+  {
+   "id": "o2",
+   "type": "o",
+   "label": "2"
+  },
+  {
+   "id": "o3",
+   "type": "o",
+   "label": "3"
+  },
+  {
+   "id": "o4",
+   "type": "o",
+   "label": "4"
+  },
+  {
+   "id": "o5",
+   "type": "o",
+   "label": "5"
+  },
+  {
+   "id": "disc",
+   "type": "disc"
+  },
+  {
+   "id": "dcn72n74",
+   "type": "d",
+   "label": "1"
+  },
+  {
+   "id": "dlfm6tji",
+   "type": "d",
+   "label": "2"
+  },
+  {
+   "id": "dvmt508f",
+   "type": "d",
+   "label": "3"
+  },
+  {
+   "id": "d4x89r65",
+   "type": "d",
+   "label": "4"
+  },
+  {
+   "id": "dmvnklpi",
+   "type": "d",
+   "label": "5"
+  }
+ ],
+ "steps": [
+  {
+   "note": "Handler de soutien dans le fermé. Tous les middles sont sur la ligne côté fermé.",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     46.81,
+     32.89
+    ],
+    "o3": [
+     61.35,
+     35.26
+    ],
+    "o4": [
+     65.35,
+     35.26
+    ],
+    "o5": [
+     69.35,
+     35.26
+    ],
+    "disc": [
+     47.6,
+     16.1
+    ],
+    "dcn72n74": [
+     49,
+     21.1
+    ],
+    "dlfm6tji": [
+     48.63,
+     29.79
+    ],
+    "dvmt508f": [
+     60.54,
+     32.12
+    ],
+    "d4x89r65": [
+     64.54,
+     32.12
+    ],
+    "dmvnklpi": [
+     69.95,
+     32.16
+    ]
+   }
+  },
+  {
+   "note": "Appel du premier middle, il se recentre sur le terrain puis fait son appel dans l'ouvert",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     46.81,
+     32.89
+    ],
+    "o3": [
+     60.39,
+     20.48
+    ],
+    "o4": [
+     65.35,
+     35.26
+    ],
+    "o5": [
+     69.35,
+     35.26
+    ],
+    "disc": [
+     47.6,
+     16.1
+    ],
+    "dcn72n74": [
+     49,
+     21.1
+    ],
+    "dlfm6tji": [
+     48.63,
+     29.79
+    ],
+    "dvmt508f": [
+     57.88,
+     17.73
+    ],
+    "d4x89r65": [
+     64.44,
+     32.11
+    ],
+    "dmvnklpi": [
+     69.95,
+     32.16
+    ]
+   }
+  }
+ ],
+ "frame": "top",
+ "options": [
+  {
+   "read": "Si défenseur protège l'ouvert vers l'avant",
+   "act": "Passe longue ouvert",
+   "steps": [
+    {
+     "note": "Le défenseur couvre l'ouvert mais pas le fond",
+     "pos": {
+      "o1": [
+       47,
+       18.5
+      ],
+      "o2": [
+       46.81,
+       32.89
+      ],
+      "o3": [
+       53.07,
+       8.85
+      ],
+      "o4": [
+       65.35,
+       35.26
+      ],
+      "o5": [
+       69.35,
+       35.26
+      ],
+      "disc": [
+       47.6,
+       16.1
+      ],
+      "dcn72n74": [
+       49,
+       21.1
+      ],
+      "dlfm6tji": [
+       48.63,
+       29.79
+      ],
+      "dvmt508f": [
+       49.73,
+       9.86
+      ],
+      "d4x89r65": [
+       64.44,
+       32.11
+      ],
+      "dmvnklpi": [
+       69.95,
+       32.16
+      ]
+     }
+    },
+    {
+     "note": "Le défenseur couvre l'ouvert mais pas le fond - Passe au fond",
+     "pos": {
+      "o1": [
+       47,
+       18.5
+      ],
+      "o2": [
+       46.81,
+       32.89
+      ],
+      "o3": [
+       66.29,
+       8.57
+      ],
+      "o4": [
+       65.35,
+       35.26
+      ],
+      "o5": [
+       69.35,
+       35.26
+      ],
+      "disc": [
+       64.99,
+       9.09
+      ],
+      "dcn72n74": [
+       49,
+       21.1
+      ],
+      "dlfm6tji": [
+       48.63,
+       29.79
+      ],
+      "dvmt508f": [
+       59.14,
+       10.07
+      ],
+      "d4x89r65": [
+       64.44,
+       32.11
+      ],
+      "dmvnklpi": [
+       69.95,
+       32.16
+      ]
+     },
+     "bend": -13.7
+    }
+   ]
+  },
+  {
+   "read": "Si défenseur se fait déborder dans l'ouvert",
+   "act": "Passe courte ouvert",
+   "steps": [
+    {
+     "note": "Le défenseur se fait déborder directement dans l'ouvert - Passe courte dans l'ouvert",
+     "pos": {
+      "o1": [
+       47,
+       18.5
+      ],
+      "o2": [
+       46.81,
+       32.89
+      ],
+      "o3": [
+       51.43,
+       8.73
+      ],
+      "o4": [
+       65.35,
+       35.26
+      ],
+      "o5": [
+       69.35,
+       35.26
+      ],
+      "disc": [
+       50.78,
+       9.97
+      ],
+      "dcn72n74": [
+       49,
+       21.1
+      ],
+      "dlfm6tji": [
+       48.63,
+       29.79
+      ],
+      "dvmt508f": [
+       53.61,
+       13.27
+      ],
+      "d4x89r65": [
+       64.44,
+       32.11
+      ],
+      "dmvnklpi": [
+       69.95,
+       32.16
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "read": "Si le défenseur couvre l'ouvert et le fond",
+   "act": "Passe courte break",
+   "steps": [
+    {
+     "note": "Le défenseur couvre bien l'ouvert et le fond",
+     "pos": {
+      "o1": [
+       47,
+       18.5
+      ],
+      "o2": [
+       46.81,
+       32.89
+      ],
+      "o3": [
+       53.49,
+       8.36
+      ],
+      "o4": [
+       65.35,
+       35.26
+      ],
+      "o5": [
+       69.35,
+       35.26
+      ],
+      "disc": [
+       47.6,
+       16.1
+      ],
+      "dcn72n74": [
+       49,
+       21.1
+      ],
+      "dlfm6tji": [
+       48.63,
+       29.79
+      ],
+      "dvmt508f": [
+       52.81,
+       7.07
+      ],
+      "d4x89r65": [
+       64.44,
+       32.11
+      ],
+      "dmvnklpi": [
+       69.95,
+       32.16
+      ]
+     }
+    },
+    {
+     "note": "Le défenseur couvre bien l'ouvert et le fond - Passe avec un petit break",
+     "pos": {
+      "o1": [
+       47,
+       18.5
+      ],
+      "o2": [
+       46.81,
+       32.89
+      ],
+      "o3": [
+       54.58,
+       17.75
+      ],
+      "o4": [
+       65.35,
+       35.26
+      ],
+      "o5": [
+       69.35,
+       35.26
+      ],
+      "disc": [
+       53.22,
+       17.43
+      ],
+      "dcn72n74": [
+       49,
+       21.1
+      ],
+      "dlfm6tji": [
+       48.63,
+       29.79
+      ],
+      "dvmt508f": [
+       57.28,
+       13.28
+      ],
+      "d4x89r65": [
+       64.44,
+       32.11
+      ],
+      "dmvnklpi": [
+       69.95,
+       32.16
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "author": "Ben"
+}

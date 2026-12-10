@@ -1,0 +1,214 @@
+{
+ "id": "ffwzk9x",
+ "name": "Sexy",
+ "category": "Attaque",
+ "force": "fh",
+ "pieces": [
+  {
+   "id": "o1",
+   "type": "o",
+   "label": "1"
+  },
+  {
+   "id": "o2",
+   "type": "o",
+   "label": "2"
+  },
+  {
+   "id": "o3",
+   "type": "o",
+   "label": "3"
+  },
+  {
+   "id": "o4",
+   "type": "o",
+   "label": "4"
+  },
+  {
+   "id": "o5",
+   "type": "o",
+   "label": "5"
+  },
+  {
+   "id": "disc",
+   "type": "disc"
+  },
+  {
+   "id": "da2kywgp",
+   "type": "d",
+   "label": "1"
+  },
+  {
+   "id": "didzvqum",
+   "type": "d",
+   "label": "2"
+  },
+  {
+   "id": "dqlo8sis",
+   "type": "d",
+   "label": "3"
+  },
+  {
+   "id": "dswpmzqo",
+   "type": "d",
+   "label": "4"
+  },
+  {
+   "id": "ds596ka2",
+   "type": "d",
+   "label": "5"
+  }
+ ],
+ "steps": [
+  {
+   "note": "Handler de soutien dans le fermé. Stack vertical",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     47.01,
+     3.92
+    ],
+    "o3": [
+     61,
+     18.5
+    ],
+    "o4": [
+     65,
+     18.5
+    ],
+    "o5": [
+     69,
+     18.5
+    ],
+    "disc": [
+     47.6,
+     20.9
+    ],
+    "da2kywgp": [
+     49,
+     15.9
+    ],
+    "didzvqum": [
+     48.8,
+     8.04
+    ],
+    "dqlo8sis": [
+     61.6,
+     21.6
+    ],
+    "dswpmzqo": [
+     65.6,
+     21.6
+    ],
+    "ds596ka2": [
+     69.6,
+     21.6
+    ]
+   }
+  },
+  {
+   "note": "Le premier middle fait un appel dans l'ouvert. Le deuxième middle fait un appel dans le fermé. Ils ne sont pas servis et amènent leurs défenseurs.",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     47.01,
+     3.92
+    ],
+    "o3": [
+     60.93,
+     31.73
+    ],
+    "o4": [
+     64.96,
+     5.12
+    ],
+    "o5": [
+     73.27,
+     16.95
+    ],
+    "disc": [
+     47.6,
+     20.9
+    ],
+    "da2kywgp": [
+     49,
+     15.9
+    ],
+    "didzvqum": [
+     48.8,
+     8.04
+    ],
+    "dqlo8sis": [
+     58.82,
+     34.08
+    ],
+    "dswpmzqo": [
+     65.16,
+     9.61
+    ],
+    "ds596ka2": [
+     73.69,
+     20.35
+    ]
+   }
+  },
+  {
+   "note": "Le dernier middle fait son cut au fond et revient fort vers l'avant. Il est servi par le handler",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     47.01,
+     3.92
+    ],
+    "o3": [
+     75.73,
+     31.38
+    ],
+    "o4": [
+     77.13,
+     5.05
+    ],
+    "o5": [
+     58.66,
+     17.09
+    ],
+    "disc": [
+     57.34,
+     17.55
+    ],
+    "da2kywgp": [
+     49,
+     15.9
+    ],
+    "didzvqum": [
+     48.8,
+     8.04
+    ],
+    "dqlo8sis": [
+     73.15,
+     34.12
+    ],
+    "dswpmzqo": [
+     75.7,
+     9.6
+    ],
+    "ds596ka2": [
+     63.97,
+     20.4
+    ]
+   },
+   "bend": 1.66
+  }
+ ],
+ "frame": "top",
+ "author": "Ben"
+}

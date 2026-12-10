@@ -1,0 +1,264 @@
+{
+ "id": "k9sffus",
+ "name": "Beta",
+ "category": "Attaque",
+ "force": "fh",
+ "pieces": [
+  {
+   "id": "o1",
+   "type": "o",
+   "label": "1"
+  },
+  {
+   "id": "o2",
+   "type": "o",
+   "label": "2"
+  },
+  {
+   "id": "o3",
+   "type": "o",
+   "label": "3"
+  },
+  {
+   "id": "o4",
+   "type": "o",
+   "label": "4"
+  },
+  {
+   "id": "o5",
+   "type": "o",
+   "label": "5"
+  },
+  {
+   "id": "disc",
+   "type": "disc"
+  },
+  {
+   "id": "dy4dfk0t",
+   "type": "d",
+   "label": "1"
+  },
+  {
+   "id": "dszbb0ih",
+   "type": "d",
+   "label": "2"
+  },
+  {
+   "id": "dxhdxjq5",
+   "type": "d",
+   "label": "3"
+  },
+  {
+   "id": "d8tm5e5j",
+   "type": "d",
+   "label": "4"
+  },
+  {
+   "id": "db9ix0mt",
+   "type": "d",
+   "label": "5"
+  }
+ ],
+ "steps": [
+  {
+   "note": "Situation pour une attaque proche de la zone : Handler de soutien dans l'ouvert et stack en end-zone.",
+   "pos": {
+    "o1": [
+     63.6,
+     17.12
+    ],
+    "o2": [
+     67.14,
+     3.24
+    ],
+    "o3": [
+     83.17,
+     16.57
+    ],
+    "o4": [
+     86.16,
+     19.88
+    ],
+    "o5": [
+     88.53,
+     23.7
+    ],
+    "disc": [
+     67.2,
+     4.64
+    ],
+    "dy4dfk0t": [
+     66.71,
+     15.25
+    ],
+    "dszbb0ih": [
+     69.68,
+     1.69
+    ],
+    "dxhdxjq5": [
+     79.58,
+     16.71
+    ],
+    "d8tm5e5j": [
+     83.01,
+     21.95
+    ],
+    "db9ix0mt": [
+     86.25,
+     26.3
+    ]
+   }
+  },
+  {
+   "note": "Handler de soutien amène son défenseur par un appel dans le break en end-zone",
+   "pos": {
+    "o1": [
+     82.99,
+     2.98
+    ],
+    "o2": [
+     67.14,
+     3.24
+    ],
+    "o3": [
+     85.97,
+     12.78
+    ],
+    "o4": [
+     86.16,
+     19.88
+    ],
+    "o5": [
+     88.53,
+     23.7
+    ],
+    "disc": [
+     67.2,
+     4.64
+    ],
+    "dy4dfk0t": [
+     79.28,
+     4.82
+    ],
+    "dszbb0ih": [
+     69.68,
+     1.69
+    ],
+    "dxhdxjq5": [
+     81.41,
+     14.26
+    ],
+    "d8tm5e5j": [
+     83.01,
+     21.95
+    ],
+    "db9ix0mt": [
+     86.25,
+     26.3
+    ]
+   }
+  },
+  {
+   "note": "Le premier middle revient en soutien du handler pour réceptionner la passe",
+   "pos": {
+    "o1": [
+     82.99,
+     2.98
+    ],
+    "o2": [
+     67.14,
+     3.24
+    ],
+    "o3": [
+     68.56,
+     13.77
+    ],
+    "o4": [
+     87.85,
+     17.7
+    ],
+    "o5": [
+     88.53,
+     23.7
+    ],
+    "disc": [
+     68.35,
+     12.39
+    ],
+    "dy4dfk0t": [
+     79.28,
+     4.82
+    ],
+    "dszbb0ih": [
+     69.68,
+     1.69
+    ],
+    "dxhdxjq5": [
+     72.41,
+     14.45
+    ],
+    "d8tm5e5j": [
+     84.79,
+     19.02
+    ],
+    "db9ix0mt": [
+     86.25,
+     26.3
+    ]
+   },
+   "bend": 1.91
+  },
+  {
+   "note": "Le second middle fait la continuité en end-zone dans l'ouvert",
+   "pos": {
+    "o1": [
+     82.99,
+     2.98
+    ],
+    "o2": [
+     67.14,
+     3.24
+    ],
+    "o3": [
+     68.56,
+     13.77
+    ],
+    "o4": [
+     83.88,
+     34.87
+    ],
+    "o5": [
+     88.53,
+     23.7
+    ],
+    "disc": [
+     83.06,
+     33.73
+    ],
+    "dy4dfk0t": [
+     79.28,
+     4.82
+    ],
+    "dszbb0ih": [
+     69.68,
+     1.69
+    ],
+    "dxhdxjq5": [
+     72.41,
+     14.45
+    ],
+    "d8tm5e5j": [
+     82.93,
+     28.3
+    ],
+    "db9ix0mt": [
+     86.25,
+     26.3
+    ]
+   },
+   "bend": 7.58
+  }
+ ],
+ "frame": "top",
+ "author": "Ben"
+}

@@ -1,0 +1,564 @@
+{
+ "id": "g0moyts",
+ "name": "Système",
+ "category": "Attaque",
+ "force": "fh",
+ "pieces": [
+  {
+   "id": "o1",
+   "type": "o",
+   "label": "1"
+  },
+  {
+   "id": "o2",
+   "type": "o",
+   "label": "2"
+  },
+  {
+   "id": "o3",
+   "type": "o",
+   "label": "3"
+  },
+  {
+   "id": "o4",
+   "type": "o",
+   "label": "4"
+  },
+  {
+   "id": "o5",
+   "type": "o",
+   "label": "5"
+  },
+  {
+   "id": "dqekvd7x",
+   "type": "d",
+   "label": "1"
+  },
+  {
+   "id": "d132p5np",
+   "type": "d",
+   "label": "2"
+  },
+  {
+   "id": "dwq5ue0v",
+   "type": "d",
+   "label": "3"
+  },
+  {
+   "id": "d1i2ohn6",
+   "type": "d",
+   "label": "4"
+  },
+  {
+   "id": "dzqn39a2",
+   "type": "d",
+   "label": "5"
+  },
+  {
+   "id": "discrbvaps8",
+   "type": "disc"
+  }
+ ],
+ "steps": [
+  {
+   "note": "Stack vertical. Handler de soutien dans le fermé.",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     46.96,
+     2.51
+    ],
+    "o3": [
+     61,
+     18.5
+    ],
+    "o4": [
+     65,
+     18.5
+    ],
+    "o5": [
+     69,
+     18.5
+    ],
+    "dqekvd7x": [
+     49,
+     15.9
+    ],
+    "d132p5np": [
+     48.73,
+     5.71
+    ],
+    "dwq5ue0v": [
+     61.6,
+     21.6
+    ],
+    "d1i2ohn6": [
+     65.6,
+     21.6
+    ],
+    "dzqn39a2": [
+     69.6,
+     21.6
+    ],
+    "discrbvaps8": [
+     50,
+     18.5
+    ]
+   }
+  },
+  {
+   "note": "Le premier middle fait un petit cut pour se dégager du stack : vers l'avant puis horizontal",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     46.96,
+     2.51
+    ],
+    "o3": [
+     56.71,
+     18.67
+    ],
+    "o4": [
+     65,
+     18.5
+    ],
+    "o5": [
+     69,
+     18.5
+    ],
+    "dqekvd7x": [
+     49,
+     15.9
+    ],
+    "d132p5np": [
+     48.73,
+     5.71
+    ],
+    "dwq5ue0v": [
+     56.99,
+     21.68
+    ],
+    "d1i2ohn6": [
+     65.6,
+     21.6
+    ],
+    "dzqn39a2": [
+     69.6,
+     21.6
+    ]
+   }
+  },
+  {
+   "note": "Le premier middle fait un petit cut pour se dégager du stack : vers l'avant puis horizontal",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     46.96,
+     2.51
+    ],
+    "o3": [
+     56.87,
+     6.56
+    ],
+    "o4": [
+     65,
+     18.5
+    ],
+    "o5": [
+     69,
+     18.5
+    ],
+    "dqekvd7x": [
+     49,
+     15.9
+    ],
+    "d132p5np": [
+     48.73,
+     5.71
+    ],
+    "dwq5ue0v": [
+     57.27,
+     11.8
+    ],
+    "d1i2ohn6": [
+     65.6,
+     21.6
+    ],
+    "dzqn39a2": [
+     69.6,
+     21.6
+    ]
+   }
+  },
+  {
+   "note": "Plusieurs options de passe selon la défense. Le premier middle part au fond.",
+   "pos": {
+    "o1": [
+     47,
+     18.5
+    ],
+    "o2": [
+     46.96,
+     2.51
+    ],
+    "o3": [
+     85.53,
+     16.83
+    ],
+    "o4": [
+     65,
+     18.5
+    ],
+    "o5": [
+     69,
+     18.5
+    ],
+    "dqekvd7x": [
+     49,
+     15.9
+    ],
+    "d132p5np": [
+     48.73,
+     5.71
+    ],
+    "dwq5ue0v": [
+     78.02,
+     16.12
+    ],
+    "d1i2ohn6": [
+     65.6,
+     21.6
+    ],
+    "dzqn39a2": [
+     69.6,
+     21.6
+    ]
+   },
+   "bend": 17.68
+  }
+ ],
+ "frame": "top",
+ "options": [
+  {
+   "read": "Si le premier middle a de l'avance pour le fond",
+   "act": "Passe longue au fond",
+   "steps": [
+    {
+     "note": "Le premier middle part au fond. Il a de l'avance au fond. Passe longue au fond",
+     "pos": {
+      "o1": [
+       47,
+       18.5
+      ],
+      "o2": [
+       46.96,
+       2.51
+      ],
+      "o3": [
+       85.53,
+       16.83
+      ],
+      "o4": [
+       65,
+       18.5
+      ],
+      "o5": [
+       69,
+       18.5
+      ],
+      "dqekvd7x": [
+       49,
+       15.9
+      ],
+      "d132p5np": [
+       48.73,
+       5.71
+      ],
+      "dwq5ue0v": [
+       78.02,
+       16.12
+      ],
+      "d1i2ohn6": [
+       65.6,
+       21.6
+      ],
+      "dzqn39a2": [
+       69.6,
+       21.6
+      ],
+      "discrbvaps8": [
+       84.13,
+       16.9
+      ]
+     },
+     "bend": 17.98
+    }
+   ]
+  },
+  {
+   "read": "Le deuxième middle a de l'avance",
+   "act": "Passe courte dans le break",
+   "steps": [
+    {
+     "note": "Le deuxième middle fait son appel dans le break.",
+     "pos": {
+      "o1": [
+       47,
+       18.5
+      ],
+      "o2": [
+       46.96,
+       2.51
+      ],
+      "o3": [
+       85.53,
+       16.83
+      ],
+      "o4": [
+       62.04,
+       18.39
+      ],
+      "o5": [
+       69,
+       18.5
+      ],
+      "dqekvd7x": [
+       49,
+       15.9
+      ],
+      "d132p5np": [
+       48.73,
+       5.71
+      ],
+      "dwq5ue0v": [
+       78.02,
+       16.12
+      ],
+      "d1i2ohn6": [
+       61.24,
+       21.54
+      ],
+      "dzqn39a2": [
+       69.6,
+       21.6
+      ]
+     }
+    },
+    {
+     "note": "Le deuxième middle a de l'avance dans le break. Passe courte dans le break.",
+     "pos": {
+      "o1": [
+       47,
+       18.5
+      ],
+      "o2": [
+       46.96,
+       2.51
+      ],
+      "o3": [
+       85.53,
+       16.83
+      ],
+      "o4": [
+       56.98,
+       6.61
+      ],
+      "o5": [
+       69,
+       18.5
+      ],
+      "dqekvd7x": [
+       49,
+       15.9
+      ],
+      "d132p5np": [
+       48.73,
+       5.71
+      ],
+      "dwq5ue0v": [
+       78.02,
+       16.12
+      ],
+      "d1i2ohn6": [
+       58.07,
+       13.84
+      ],
+      "dzqn39a2": [
+       69.6,
+       21.6
+      ],
+      "discrbvaps8": [
+       56.27,
+       7.82
+      ]
+     },
+     "bend": -7.14
+    }
+   ]
+  },
+  {
+   "read": "Le troisième middle a de l'avance dans l'ouvert",
+   "act": "Passe courte dans l'ouvert",
+   "steps": [
+    {
+     "note": "Le troisième middle attend que le deuxième middle fasse son appel",
+     "pos": {
+      "o1": [
+       47,
+       18.5
+      ],
+      "o2": [
+       46.96,
+       2.51
+      ],
+      "o3": [
+       85.53,
+       16.83
+      ],
+      "o4": [
+       61.26,
+       18.44
+      ],
+      "o5": [
+       69,
+       18.5
+      ],
+      "dqekvd7x": [
+       49,
+       15.9
+      ],
+      "d132p5np": [
+       48.73,
+       5.71
+      ],
+      "dwq5ue0v": [
+       78.02,
+       16.12
+      ],
+      "d1i2ohn6": [
+       60.22,
+       21.71
+      ],
+      "dzqn39a2": [
+       69.6,
+       21.6
+      ],
+      "discrbvaps8": [
+       50,
+       18.5
+      ]
+     }
+    },
+    {
+     "note": "Le troisième middle fait son appel dans l'ouvert.",
+     "pos": {
+      "o1": [
+       47,
+       18.5
+      ],
+      "o2": [
+       46.96,
+       2.51
+      ],
+      "o3": [
+       85.53,
+       16.83
+      ],
+      "o4": [
+       57.22,
+       6.02
+      ],
+      "o5": [
+       65.74,
+       18.48
+      ],
+      "dqekvd7x": [
+       49,
+       15.9
+      ],
+      "d132p5np": [
+       48.73,
+       5.71
+      ],
+      "dwq5ue0v": [
+       78.02,
+       16.12
+      ],
+      "d1i2ohn6": [
+       54.57,
+       9.34
+      ],
+      "dzqn39a2": [
+       67.78,
+       21.55
+      ],
+      "discrbvaps8": [
+       50,
+       18.5
+      ]
+     }
+    },
+    {
+     "note": "Le troisième middle fait son appel dans l'ouvert. Il a de l'avance dans l'ouvert. Passe courte dans l'ouvert",
+     "pos": {
+      "o1": [
+       47,
+       18.5
+      ],
+      "o2": [
+       46.96,
+       2.51
+      ],
+      "o3": [
+       85.53,
+       16.83
+      ],
+      "o4": [
+       57.22,
+       6.02
+      ],
+      "o5": [
+       59.03,
+       28.13
+      ],
+      "dqekvd7x": [
+       49,
+       15.9
+      ],
+      "d132p5np": [
+       48.73,
+       5.71
+      ],
+      "dwq5ue0v": [
+       78.02,
+       16.12
+      ],
+      "d1i2ohn6": [
+       56.74,
+       10.92
+      ],
+      "dzqn39a2": [
+       63.66,
+       26.43
+      ],
+      "discrbvaps8": [
+       58.07,
+       27.11
+      ]
+     },
+     "bend": 3.4
+    }
+   ]
+  }
+ ],
+ "author": "Ben"
+}

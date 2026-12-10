@@ -1,0 +1,313 @@
+{
+ "id": "rf3n1lx",
+ "name": "Whisky",
+ "category": "Attaque",
+ "force": "fh",
+ "pieces": [
+  {
+   "id": "o1",
+   "type": "o",
+   "label": "1"
+  },
+  {
+   "id": "o2",
+   "type": "o",
+   "label": "2"
+  },
+  {
+   "id": "o3",
+   "type": "o",
+   "label": "3"
+  },
+  {
+   "id": "o4",
+   "type": "o",
+   "label": "4"
+  },
+  {
+   "id": "o5",
+   "type": "o",
+   "label": "5"
+  },
+  {
+   "id": "disc",
+   "type": "disc"
+  },
+  {
+   "id": "d65t32r7",
+   "type": "d",
+   "label": "1"
+  },
+  {
+   "id": "dkz75frt",
+   "type": "d",
+   "label": "2"
+  },
+  {
+   "id": "dp6sry1i",
+   "type": "d",
+   "label": "3"
+  },
+  {
+   "id": "dvtjo9zu",
+   "type": "d",
+   "label": "4"
+  },
+  {
+   "id": "dxf2uxwa",
+   "type": "d",
+   "label": "5"
+  }
+ ],
+ "steps": [
+  {
+   "note": "Attaque de end-zone. Disque proche de la ligne avec une force ligne.",
+   "pos": {
+    "o1": [
+     65.77,
+     34.6
+    ],
+    "o2": [
+     65.06,
+     16.77
+    ],
+    "o3": [
+     79.52,
+     11.87
+    ],
+    "o4": [
+     83.92,
+     12
+    ],
+    "o5": [
+     88.05,
+     12.1
+    ],
+    "disc": [
+     66.37,
+     37
+    ],
+    "d65t32r7": [
+     65.95,
+     30.96
+    ],
+    "dkz75frt": [
+     65.34,
+     21.17
+    ],
+    "dp6sry1i": [
+     79.22,
+     16.01
+    ],
+    "dvtjo9zu": [
+     83.89,
+     16.03
+    ],
+    "dxf2uxwa": [
+     88.37,
+     16.13
+    ]
+   }
+  },
+  {
+   "note": "Le handler de soutien fixe son défenseur avec un cut court dans l'ouvert",
+   "pos": {
+    "o1": [
+     65.77,
+     34.6
+    ],
+    "o2": [
+     69.14,
+     20.57
+    ],
+    "o3": [
+     79.52,
+     11.87
+    ],
+    "o4": [
+     83.92,
+     12
+    ],
+    "o5": [
+     88.05,
+     12.1
+    ],
+    "disc": [
+     66.37,
+     37
+    ],
+    "d65t32r7": [
+     65.95,
+     30.96
+    ],
+    "dkz75frt": [
+     71.49,
+     24.46
+    ],
+    "dp6sry1i": [
+     79.22,
+     16.01
+    ],
+    "dvtjo9zu": [
+     83.89,
+     16.03
+    ],
+    "dxf2uxwa": [
+     88.37,
+     16.13
+    ]
+   }
+  },
+  {
+   "note": "Le deuxième handler revient en soutien et réceptionne la passe.",
+   "pos": {
+    "o1": [
+     65.77,
+     34.6
+    ],
+    "o2": [
+     60.39,
+     21.03
+    ],
+    "o3": [
+     79.52,
+     11.87
+    ],
+    "o4": [
+     83.92,
+     12
+    ],
+    "o5": [
+     88.05,
+     12.1
+    ],
+    "disc": [
+     61.27,
+     22.12
+    ],
+    "d65t32r7": [
+     65.95,
+     30.96
+    ],
+    "dkz75frt": [
+     60.51,
+     17.98
+    ],
+    "dp6sry1i": [
+     79.22,
+     16.01
+    ],
+    "dvtjo9zu": [
+     83.89,
+     16.03
+    ],
+    "dxf2uxwa": [
+     88.37,
+     16.13
+    ]
+   },
+   "bend": -2.7
+  },
+  {
+   "note": "Le premier handler fait son appel vers le centre du terrain en direction de la end-zone pour amener son défenseur",
+   "pos": {
+    "o1": [
+     73.09,
+     23.56
+    ],
+    "o2": [
+     60.36,
+     21.3
+    ],
+    "o3": [
+     79.52,
+     11.87
+    ],
+    "o4": [
+     83.92,
+     12
+    ],
+    "o5": [
+     88.05,
+     12.1
+    ],
+    "disc": [
+     61.24,
+     22.39
+    ],
+    "d65t32r7": [
+     72.63,
+     19.43
+    ],
+    "dkz75frt": [
+     60.66,
+     18.06
+    ],
+    "dp6sry1i": [
+     79.22,
+     16.01
+    ],
+    "dvtjo9zu": [
+     83.89,
+     16.03
+    ],
+    "dxf2uxwa": [
+     88.37,
+     16.13
+    ]
+   }
+  },
+  {
+   "note": "Le premier handler fait son contre cut en revenant vers la ligne. Il est servi par le deuxième handler.",
+   "pos": {
+    "o1": [
+     86.93,
+     33.32
+    ],
+    "o2": [
+     60.22,
+     21.58
+    ],
+    "o3": [
+     79.52,
+     11.87
+    ],
+    "o4": [
+     83.92,
+     12
+    ],
+    "o5": [
+     88.05,
+     12.1
+    ],
+    "disc": [
+     85.56,
+     33.05
+    ],
+    "d65t32r7": [
+     83.75,
+     27.74
+    ],
+    "dkz75frt": [
+     60.82,
+     17.92
+    ],
+    "dp6sry1i": [
+     79.22,
+     16.01
+    ],
+    "dvtjo9zu": [
+     83.89,
+     16.03
+    ],
+    "dxf2uxwa": [
+     88.37,
+     16.13
+    ]
+   },
+   "bend": 11.97
+  }
+ ],
+ "frame": "top",
+ "author": "Ben"
+}

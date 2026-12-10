@@ -441,6 +441,8 @@
   <div class="tab-sys edit-only">
     <div class="row2"><span>Catégorie</span>
       <div class="seg" id="category"><button data-v="Attaque">Attaque</button><button data-v="Défense">Défense</button></div></div>
+    <div class="row2"><span>Auteur</span>
+      <input type="text" id="author" maxlength="40" placeholder="Votre prénom" autocomplete="off" style="flex:1;padding:8px 12px"></div>
     <div class="row2"><span>Cadrage</span>
       <div class="seg" id="frame"><button data-v="">Entier</button><button data-v="top">En-but ↑</button><button data-v="bottom">En-but ↓</button></div></div>
     <div class="label" style="margin-top:8px">Force de la défense</div>
@@ -600,7 +602,8 @@ const normCat = c => /d[ée]f/i.test(c || '') ? 'Défense' : 'Attaque';
 function hashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
 // the framing counts only when set, so plays published before it keep their hash
 const hashPlay = p => hashStr(JSON.stringify([p.name, p.category, p.force || 'fh', p.pieces, p.steps,
-  ...(p.options && p.options.length ? [p.options] : []), ...(p.frame ? [{ frame: p.frame }] : [])]));
+  ...(p.options && p.options.length ? [p.options] : []), ...(p.frame ? [{ frame: p.frame }] : []),
+  ...(p.author ? [{ author: p.author }] : [])]));
 const publicPlay = p => { const d = clone(p); delete d.pub; delete d.sample; return d; };
 const isDirty = p => !p.pub || p.pub.hash !== hashPlay(p);
 const stateOf = p => !p.pub ? 'draft' : isDirty(p) ? 'modified' : 'published';
@@ -676,8 +679,10 @@ function mutate(fn) { pushUndo(); fn(); save(); renderAll(); }
 function doUndo() {
   if (!undo.length) return;
   const pub = play.pub;   // publishing is not undone
-  delete play.options;    // a fork created since the snapshot must go too
-  Object.assign(play, JSON.parse(undo.pop()));
+  const snap = JSON.parse(undo.pop());
+  // a key added since the snapshot (fork, framing, author…) must go too
+  for (const k of Object.keys(play)) if (k !== 'pub' && !(k in snap)) delete play[k];
+  Object.assign(play, snap);
   if (pub) play.pub = pub; else delete play.pub;
   if (branch !== null && branch >= opts().length) branch = null;
   stepIdx = Math.min(stepIdx, path().length - 1);
@@ -1315,6 +1320,7 @@ function renderAll() {
   if (document.activeElement !== $('name')) $('name').value = play.name;
   $('nameView').textContent = play.name || '(sans nom)';
   document.querySelectorAll('#category button').forEach(b => b.classList.toggle('on', b.dataset.v === play.category));
+  if (document.activeElement !== $('author')) $('author').value = play.author || '';
   document.querySelectorAll('#frame button').forEach(b => b.classList.toggle('on', b.dataset.v === (play.frame || '')));
   if (branch !== null && branch >= opts().length) branch = null;
   stepIdx = Math.max(0, Math.min(stepIdx, path().length - 1));
@@ -2028,6 +2034,14 @@ $('delStep').onclick = () => { closeAll(); deleteStep(); };
 
 $('name').oninput = e => { play.name = e.target.value; save(); renderLibrary(); renderPubState(); };
 $('name').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+/* the play's author (optional): shown under its name, on the play's own screen only; the device remembers the
+   last name typed and puts it on the plays it creates */
+const myAuthor = () => { try { return localStorage.getItem('ultiPlaybook.author') || ''; } catch (e) { return ''; } };
+$('author').onchange = () => {
+  const v = $('author').value.trim().slice(0, 40);
+  try { if (v) localStorage.setItem('ultiPlaybook.author', v); } catch (e) {}
+  if ((play.author || '') !== v) mutate(() => { if (v) play.author = v; else delete play.author; });
+};
 document.querySelectorAll('#category button').forEach(b => b.onclick = () => {
   if (play.category !== b.dataset.v) mutate(() => { play.category = b.dataset.v; });
 });
@@ -2044,6 +2058,7 @@ $('search').oninput = renderLibrary;
 $('btnNew').onclick = () => createPlay(play.category || 'Attaque');
 function createPlay(cat) {
   const p = makePlay('Nouveau système', cat);
+  if (myAuthor()) p.author = myAuthor();
   if (p.category === 'Attaque') p.frame = 'top';   // an attack starts on the attacking half
   lib.plays.push(p); save(); hideHome(); selectPlay(p); closeAll();
   if (isView()) setMode('edit');   // from a team play (read-only), the new one opens ready to edit
@@ -2422,6 +2437,8 @@ async function syncFromSite() {
     // a draft that differs is left alone
     if (local && !local.pub && !restore.has(e.id)) {
       if (hashPlay(local) === pub.hash) { local.pub = pub; changed = true; }
+      // same content, the author set at publication only (the draft had none or another): the published one replaces it
+      else if (hashPlay({ ...local, author: remote.author }) === pub.hash) { replacePlay(local, remote, pub); if (local === play) undo = []; changed = true; }
       continue;
     }
     if (local) { replacePlay(local, remote, pub); if (local === play) undo = []; }
@@ -2619,9 +2636,10 @@ function renderPubState() {
   $('btnShare').innerHTML = play.pub ? '<span class="e">🔗</span>Lien' : '<span class="e">📄</span>Fichier JSON';
   $('btnShare').title = play.pub ? 'Copier ou partager le lien du système' : 'Envoyer ce système en fichier JSON (il n\'est pas publié)';
   const txt = { draft: 'brouillon, non publié', modified: 'modifications non publiées', published: 'publié' }[st];
-  $('catLabel').textContent = isLocked() ? `${play.category || 'Attaque'} · système de l'équipe`
-    : isView() ? `${play.category || 'Attaque'}${st === 'draft' ? ' · non publié' : st === 'modified' ? ' · modifié, non publié' : ''}`
-    : `${play.category || 'Attaque'} · ${txt}`;
+  const cat = (play.category || 'Attaque') + (play.author ? ` · par ${play.author}` : '');
+  $('catLabel').textContent = isLocked() ? `${cat} · système de l'équipe`
+    : isView() ? `${cat}${st === 'draft' ? ' · non publié' : st === 'modified' ? ' · modifié, non publié' : ''}`
+    : `${cat} · ${txt}`;
   $('btnPublish').hidden = !editor;
   $('btnPublish').disabled = busy || st === 'published';
   $('btnPublish').classList.toggle('dirty', st !== 'published');

@@ -1,0 +1,214 @@
+{
+ "id": "r84xiqr",
+ "name": "Française",
+ "category": "Attaque",
+ "force": "bh",
+ "pieces": [
+  {
+   "id": "o1",
+   "type": "o",
+   "label": "1"
+  },
+  {
+   "id": "o2",
+   "type": "o",
+   "label": "2"
+  },
+  {
+   "id": "o3",
+   "type": "o",
+   "label": "3"
+  },
+  {
+   "id": "o4",
+   "type": "o",
+   "label": "4"
+  },
+  {
+   "id": "o5",
+   "type": "o",
+   "label": "5"
+  },
+  {
+   "id": "d7npobtc",
+   "type": "d",
+   "label": "1"
+  },
+  {
+   "id": "dts4hbjs",
+   "type": "d",
+   "label": "2"
+  },
+  {
+   "id": "d3weo2ac",
+   "type": "d",
+   "label": "3"
+  },
+  {
+   "id": "dhexhzgz",
+   "type": "d",
+   "label": "4"
+  },
+  {
+   "id": "d8qqx9ik",
+   "type": "d",
+   "label": "5"
+  },
+  {
+   "id": "disces31ls2",
+   "type": "disc"
+  }
+ ],
+ "steps": [
+  {
+   "note": "Attaque avec un stack horizontal",
+   "pos": {
+    "o1": [
+     58.77,
+     16.39
+    ],
+    "o2": [
+     58.47,
+     31.87
+    ],
+    "o3": [
+     72.32,
+     30.95
+    ],
+    "o4": [
+     72.43,
+     18.45
+    ],
+    "o5": [
+     72.18,
+     3.28
+    ],
+    "d7npobtc": [
+     60.16,
+     19.43
+    ],
+    "dts4hbjs": [
+     59.93,
+     28.73
+    ],
+    "d3weo2ac": [
+     69.59,
+     27.57
+    ],
+    "dhexhzgz": [
+     75.94,
+     15.56
+    ],
+    "d8qqx9ik": [
+     67.1,
+     7.34
+    ],
+    "disces31ls2": [
+     57.37,
+     16.34
+    ]
+   }
+  },
+  {
+   "note": "Les deux middles côté ouvert font un appel dans le fond.",
+   "pos": {
+    "o1": [
+     58.77,
+     16.39
+    ],
+    "o2": [
+     58.47,
+     31.87
+    ],
+    "o3": [
+     69.87,
+     34.4
+    ],
+    "o4": [
+     83.32,
+     27.09
+    ],
+    "o5": [
+     82.76,
+     16.23
+    ],
+    "d7npobtc": [
+     60.42,
+     18.31
+    ],
+    "dts4hbjs": [
+     59.93,
+     28.73
+    ],
+    "d3weo2ac": [
+     67.64,
+     30.74
+    ],
+    "dhexhzgz": [
+     86.2,
+     23.51
+    ],
+    "d8qqx9ik": [
+     79.07,
+     16.63
+    ],
+    "disces31ls2": [
+     57.37,
+     16.34
+    ]
+   }
+  },
+  {
+   "note": "Le troisième middle (côté fermé) fait son appel dans l'ouvert. Le handler passe au middle n°3 dans l'ouvert. Continuité dans l'ouvert avec un middle au fond.",
+   "pos": {
+    "o1": [
+     58.77,
+     16.39
+    ],
+    "o2": [
+     58.47,
+     31.87
+    ],
+    "o3": [
+     69.29,
+     8.9
+    ],
+    "o4": [
+     87.32,
+     19.06
+    ],
+    "o5": [
+     86.81,
+     8.81
+    ],
+    "d7npobtc": [
+     60.42,
+     18.31
+    ],
+    "dts4hbjs": [
+     59.93,
+     28.73
+    ],
+    "d3weo2ac": [
+     66.8,
+     16.3
+    ],
+    "dhexhzgz": [
+     88.12,
+     15.52
+    ],
+    "d8qqx9ik": [
+     82.46,
+     9
+    ],
+    "disces31ls2": [
+     68.1,
+     9.64
+    ]
+   },
+   "bend": -7.44
+  }
+ ],
+ "frame": "top",
+ "author": "Ben"
+}

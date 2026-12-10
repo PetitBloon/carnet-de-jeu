@@ -35,6 +35,69 @@
    "share": "s/cut-en-7-middle/",
    "steps": 3,
    "updated": "2026-12-07T16:55:40.000Z"
+  },
+  {
+   "id": "ffwzk9x",
+   "name": "Sexy",
+   "category": "Attaque",
+   "path": "plays/attaque/sexy.json",
+   "share": "s/sexy/",
+   "steps": 3,
+   "updated": "2026-12-10T17:47:01.000Z"
+  },
+  {
+   "id": "h6eyv6f",
+   "name": "Zipper",
+   "category": "Attaque",
+   "path": "plays/attaque/zipper.json",
+   "share": "s/zipper/",
+   "steps": 3,
+   "updated": "2026-12-10T17:47:01.000Z"
+  },
+  {
+   "id": "rf3n1lx",
+   "name": "Whisky",
+   "category": "Attaque",
+   "path": "plays/attaque/whisky.json",
+   "share": "s/whisky/",
+   "steps": 5,
+   "updated": "2026-12-10T17:47:01.000Z"
+  },
+  {
+   "id": "r84xiqr",
+   "name": "Française",
+   "category": "Attaque",
+   "path": "plays/attaque/francaise.json",
+   "share": "s/francaise/",
+   "steps": 3,
+   "updated": "2026-12-10T17:47:01.000Z"
+  },
+  {
+   "id": "k9sffus",
+   "name": "Beta",
+   "category": "Attaque",
+   "path": "plays/attaque/beta.json",
+   "share": "s/beta/",
+   "steps": 4,
+   "updated": "2026-12-10T17:47:01.000Z"
+  },
+  {
+   "id": "anhumyv",
+   "name": "Side Stack",
+   "category": "Attaque",
+   "path": "plays/attaque/side-stack.json",
+   "share": "s/side-stack/",
+   "steps": 2,
+   "updated": "2026-12-10T17:47:01.000Z"
+  },
+  {
+   "id": "g0moyts",
+   "name": "Système",
+   "category": "Attaque",
+   "path": "plays/attaque/systeme.json",
+   "share": "s/systeme/",
+   "steps": 4,
+   "updated": "2026-12-10T17:47:01.000Z"
   }
  ]
 }
